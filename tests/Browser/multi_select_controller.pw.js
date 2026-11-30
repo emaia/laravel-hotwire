@@ -187,6 +187,7 @@ test("fixed strategy lets the panel cross drawer clipping boundaries", async ({ 
                 height: 320px;
                 border: 1px solid black;
                 will-change: transform;
+                overflow: hidden;
             }
             [data-slot="drawer-content"] { height: 100%; overflow: hidden; }
             [data-slot="drawer-body"] { height: 100%; overflow-y: auto; padding: 24px; }
@@ -220,23 +221,26 @@ test("fixed strategy lets the panel cross drawer clipping boundaries", async ({ 
 
     await installControllers(page);
 
-    const drawer = page.locator('[data-slot="drawer-popup"]');
     const content = page.locator('[data-multi-select-target="content"]');
 
     await page.locator('[data-multi-select-target="trigger"]').click();
-    await expect(content).toBeVisible();
+    // The panel has a layout box before it can receive pointer events.
+    await expect(content).toHaveAttribute("data-state", "open");
 
-    const drawerBox = await drawer.boundingBox();
-    const contentBox = await content.boundingBox();
-    expect(contentBox.x).toBeLessThan(drawerBox.x);
+    const { hitX, drawerLeft, hitsPanel } = await content.evaluate((panel) => {
+        const { left, top } = panel.getBoundingClientRect();
+        const hitX = left + 8;
+        const drawer = panel.closest('[data-slot="drawer-popup"]');
 
-    const hit = await page.evaluate(() => {
-        const panel = document.querySelector('[data-multi-select-target="content"]');
-        const box = panel.getBoundingClientRect();
-        return document.elementFromPoint(box.left + 8, box.top + 8)?.closest('[data-multi-select-target="content"]') === panel;
+        return {
+            hitX,
+            drawerLeft: drawer.getBoundingClientRect().left,
+            hitsPanel: panel.contains(document.elementFromPoint(hitX, top + 8)),
+        };
     });
 
-    expect(hit).toBe(true);
+    expect(hitX).toBeLessThan(drawerLeft);
+    expect(hitsPanel).toBe(true);
 });
 
 test("preserves managed focus when open content is morphed", async ({ page }) => {
