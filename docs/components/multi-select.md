@@ -105,11 +105,16 @@ specific icon set:
 | `name` | `null` | Submitted field name. Appends `[]` automatically when missing. |
 | `id` | derived | String or model trigger id; see [stable component ids](../recipes/stable-component-ids.md). |
 | `options` | `[]` | Value/label options. |
-| `selected` | `[]` | Initially selected values, merged with `old()` by default. |
+| `selected` | `[]` | Initially selected values; flashed old input takes precedence when `old` is enabled. |
+| `error-key` | `null` (derived) | Override the Laravel validation and old-input lookup key. By default, derives from `name` or inherits the enclosing Field's key. |
+| `old` | `true` | Restore selected values from `old($errorKey, $selected)`; set `:old="false"` to use only `selected`. |
 | `placeholder` | `Select options` | Trigger text when nothing is selected. |
 | `search` | `true` | Render the search input. |
+| `search-placeholder` | `Search...` | Placeholder and accessible label for the search input when `search` is enabled. |
 | `empty-text` | `No options found.` | Message shown when the option list is empty or the search has no matches. |
 | `select-all` | `false` | Render a select-all action button before the listbox. |
+| `select-all-text` | `Select all` | Label for the `select-all` button when not all visible options are selected. |
+| `deselect-all-text` | `Clear all` | Label for the `select-all` button when all visible options are selected; activating it clears those options. |
 | `max` | `null` | Maximum selected options. |
 | `list-all` | `false` | Show selected labels instead of a count. |
 | `list-all-limit` | `3` | Maximum labels shown when `list-all` is enabled before appending the hidden count text; use `0` to show every label. |
@@ -127,6 +132,7 @@ specific icon set:
 | `width` | `''` | Content width classes. |
 | `trigger-class` | `''` | Additional classes on the trigger button. |
 | `content-class` | `''` | Additional classes on the floating content panel. |
+| `stimulus` | `null` | Additional bindings from [`stimulus()`](../stimulus-helpers.md), merged with the internal controller on the root. Pass via `:stimulus="..."`. |
 
 ## Styling hooks
 
