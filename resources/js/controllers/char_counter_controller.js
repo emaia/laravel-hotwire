@@ -10,6 +10,13 @@ export default class extends Controller {
     }
 
     connect() {
+        if (!this.hasInputTarget) {
+            console.warn(
+                '[char-counter] Missing data-char-counter-target="input"; the counter will start updating once the target is available.',
+                this.element,
+            );
+        }
+
         if (!this.hasCounterTarget) {
             console.warn(
                 '[char-counter] Missing data-char-counter-target="counter"; counter output will remain static until the target is available.',
@@ -17,18 +24,29 @@ export default class extends Controller {
             );
         }
 
-        this.update();
-        this.inputTarget.addEventListener("input", this.update);
         document.addEventListener("turbo:render", this.update);
     }
 
     disconnect() {
-        this.inputTarget.removeEventListener("input", this.update);
         document.removeEventListener("turbo:render", this.update);
     }
 
-    update() {
-        if (!this.hasCounterTarget) return;
+    inputTargetConnected(input) {
+        input.addEventListener("input", this.update);
+        this.update();
+    }
+
+    inputTargetDisconnected(input) {
+        input.removeEventListener("input", this.update);
+    }
+
+    counterTargetConnected() {
+        this.update();
+    }
+
+    update(event) {
+        if (!this.element.isConnected || !this.hasInputTarget || !this.hasCounterTarget) return;
+        if (event?.type === "input" && event.currentTarget !== this.inputTarget) return;
 
         this.counterTarget.innerHTML = this.count.toLocaleString();
     }
