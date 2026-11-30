@@ -63,12 +63,8 @@ Countdown mode requires a `maxlength` attribute on the input and displays the nu
 
 In count-up mode, the counter displays the current input length. In countdown mode, it displays the remaining characters and requires `maxlength`.
 
-The controller re-syncs the counter on every `turbo:render` event. When the page is morphed, such as after a validation redirect with `<hw:meta refresh />` or `data-turbo-action="morph"`, idiomorph preserves the controller and its targets but rewrites the counter span's `innerHTML` back to the server-rendered initial value, typically `"0"`. The listener re-runs `update()` so the counter reflects the current input value after the morph completes.
-
-If the `counter` target is absent, updates are skipped without preventing the input and Turbo listeners from being
-registered. This keeps custom static output non-fatal and allows a counter target added later to receive subsequent
-updates. The controller emits a console warning when it connects without that target so the incomplete markup remains
-visible during development.
+The count stays in sync when Turbo Streams or morphs replace the field or the counter. Keep the `input` and `counter`
+targets inside the same `char-counter` wrapper.
 
 ## Values
 
