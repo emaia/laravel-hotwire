@@ -6,15 +6,27 @@ const PREV_DISABLED = "data-conditional-fields-prev-disabled";
 export default class extends Controller {
     static targets = ["dependent"];
 
-    connect() {
+    initialize() {
         this.handleTriggerEvent = this.handleTriggerEvent.bind(this);
+        // Target callbacks run before connect(), including when the same controller reconnects.
+        this.rules = new Map();
+    }
 
-        this.rules = this.dependentTargets.map((dependent) => ({
+    dependentTargetConnected(dependent) {
+        const rule = {
             element: dependent,
             conditions: this.parseConditions(dependent),
             unlessConditions: this.parseConditions(dependent, "data-unless-"),
-        }));
+        };
+        this.rules.set(dependent, rule);
+        this.evaluateRule(rule);
+    }
 
+    dependentTargetDisconnected(dependent) {
+        this.rules.delete(dependent);
+    }
+
+    connect() {
         this.element.addEventListener("change", this.handleTriggerEvent);
         this.element.addEventListener("input", this.handleTriggerEvent);
 
@@ -24,6 +36,7 @@ export default class extends Controller {
     disconnect() {
         this.element.removeEventListener("change", this.handleTriggerEvent);
         this.element.removeEventListener("input", this.handleTriggerEvent);
+        this.rules.clear();
     }
 
     handleTriggerEvent() {
@@ -31,15 +44,19 @@ export default class extends Controller {
     }
 
     evaluateAll() {
-        for (const rule of this.rules) {
-            const hasUnlessTriggers = rule.unlessConditions.every(({ name }) => this.findFields(name).length > 0);
-            const visible =
-                this.matchesAll(rule.conditions) &&
-                hasUnlessTriggers &&
-                (rule.unlessConditions.length === 0 || !this.matchesAll(rule.unlessConditions));
-
-            this.applyVisibility(rule.element, visible);
+        for (const rule of this.rules.values()) {
+            this.evaluateRule(rule);
         }
+    }
+
+    evaluateRule(rule) {
+        const hasUnlessTriggers = rule.unlessConditions.every(({ name }) => this.findFields(name).length > 0);
+        const visible =
+            this.matchesAll(rule.conditions) &&
+            hasUnlessTriggers &&
+            (rule.unlessConditions.length === 0 || !this.matchesAll(rule.unlessConditions));
+
+        this.applyVisibility(rule.element, visible);
     }
 
     parseConditions(dependent, prefix = "data-when-") {

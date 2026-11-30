@@ -119,7 +119,13 @@ The recommended dependent element is `<fieldset>`. Setting `fieldset.disabled = 
 
 For `<div>` or any non-`<fieldset>`, the controller walks descendant controls, saves each field's original `disabled` state in `data-conditional-fields-prev-disabled`, then forces `disabled = true`. On show, it restores the saved values, including controls that were disabled before the dependent was hidden. This is runtime behavior only: without JavaScript, a wrapper's `disabled` attribute cascades to descendants only when the wrapper is a `<fieldset>`, which is why the component recommends its default fieldset.
 
-The evaluation runs on `connect()` and on every `change` / `input` event inside the controller's scope. The events are delegated; no per-field listener attachment is needed.
+The evaluation runs on connection and on every `change` / `input` event inside the controller's scope. The events are delegated; no per-field listener attachment is needed.
+
+### Dynamic Updates
+
+Dependent blocks inserted by Turbo Streams or morphs beneath a preserved controller root are evaluated against the current trigger values without waiting for another input event. Removed dependents stop being evaluated. If a dependent returns, its rules are read again; reconnecting the controller also evaluates the current dependents without duplicating event listeners.
+
+Keep `data-conditional-fields-target="dependent"` on inserted blocks, just as on the initial markup. Targets inside a nested `conditional-fields` controller belong to that nested controller, not its parent.
 
 ## Limitations
 
@@ -127,6 +133,7 @@ The evaluation runs on `connect()` and on every `change` / `input` event inside 
 - No comparison operators (`>`, `<=`, regex). For complex predicates, write a small custom controller.
 - Bracketed nested names like `user[email]` are not supported as trigger names because the data attribute name would be invalid. Top-level names, including `name[]` array names, work.
 - Trigger values containing a literal `|` clash with the OR separator. Normalize such values (slug, code) before using them as triggers. `:when="['country' => $user->country_code]"` is safer than matching a free-text label with `|` in it.
+- Changing only `data-when-*` / `data-unless-*` attributes on an existing target does not reload its rules. Replace the dependent to reload them.
 - No animation. Visibility flips synchronously; `hidden` is binary.
 
 ## Targets
