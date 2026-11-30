@@ -1,5 +1,8 @@
 <?php
 
+use Emaia\LaravelHotwire\Registry\HotwireRegistry;
+use Emaia\LaravelHotwire\Support\ControllerResolver;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\File;
 
 beforeEach(function () {
@@ -43,6 +46,71 @@ it('lets app controllers override package controller locations', function () {
     $locations = $json['completions'][0]['options']['stringsWithLocation'];
 
     expect($locations['chart'])->toBe('resources/js/controllers/chart_controller.js');
+});
+
+it('uses resolver identifiers for reserved and nested controller paths', function (string $relative, string $identifier, string $extension) {
+    $relative .= '_controller.'.$extension;
+    File::ensureDirectoryExists(dirname(resource_path('js/controllers/'.$relative)));
+    File::put(resource_path('js/controllers/'.$relative), "export default class {}\n");
+
+    $this->artisan('hotwire:ide-json')->assertSuccessful();
+
+    $json = json_decode(File::get(base_path('ide.json')), true, 512, JSON_THROW_ON_ERROR);
+    $locations = $json['completions'][0]['options']['stringsWithLocation'];
+    $resolver = new ControllerResolver(new Filesystem, HotwireRegistry::make(), resource_path('js/controllers'));
+
+    expect($resolver->resolve($identifier)->loaderPath)->toBe('./'.$relative)
+        ->and($locations)->toHaveKey($identifier)
+        ->and($locations[$identifier])->toBe('resources/js/controllers/'.$relative.':1');
+})->with([
+    'nested' => ['admin/photo_grid', 'admin--photo-grid'],
+    'controllers prefix' => ['admin/controllers/photo_grid', 'photo-grid'],
+    'components prefix' => ['admin/components/photo_grid', 'photo-grid'],
+    'first reserved prefix only' => ['controllers/admin/components/photo_grid', 'admin--components--photo-grid'],
+    'components before controllers' => ['components/admin/controllers/photo_grid', 'admin--controllers--photo-grid'],
+    'non-reserved directory' => ['my_controllers/photo_grid', 'my-controllers--photo-grid'],
+])->with(['js', 'ts']);
+
+it('rejects ambiguous controller locations without replacing ide json', function (array $paths, string $identifier) {
+    $original = '{"custom":"preserved"}';
+    File::put(base_path('ide.json'), $original);
+
+    foreach (array_reverse($paths) as $path) {
+        File::ensureDirectoryExists(dirname(resource_path('js/controllers/'.$path)));
+        File::put(resource_path('js/controllers/'.$path), "export default class {}\n");
+    }
+
+    sort($paths);
+    $candidates = array_map(fn (string $path): string => './'.$path, $paths);
+    $message = "Controller [{$identifier}] is ambiguous; found conventional candidates: ".implode(', ', $candidates).'.';
+    $resolver = new ControllerResolver(new Filesystem, HotwireRegistry::make(), resource_path('js/controllers'));
+
+    expect(fn () => $resolver->resolve($identifier))->toThrow(RuntimeException::class, $message);
+
+    $this->artisan('hotwire:ide-json')
+        ->expectsOutputToContain($message)
+        ->assertFailed();
+
+    expect(File::get(base_path('ide.json')))->toBe($original);
+})->with([
+    'extension collision' => [['admin/photo_grid_controller.js', 'admin/photo_grid_controller.ts'], 'admin--photo-grid'],
+    'normalized name collision' => [['photo_grid_controller.js', 'photo-grid_controller.js'], 'photo-grid'],
+    'reserved prefix collision' => [['admin/controllers/photo_grid_controller.js', 'photo_grid_controller.ts'], 'photo-grid'],
+    'ambiguous package override' => [['admin/components/chart_controller.js', 'chart_controller.ts'], 'chart'],
+    'three candidates' => [['a/components/photo_grid_controller.js', 'photo_grid_controller.js', 'photo_grid_controller.ts'], 'photo-grid'],
+]);
+
+it('reports the first ambiguous identifier in sorted order without creating ide json', function () {
+    foreach (['z_controller.ts', 'z_controller.js', 'a_controller.ts', 'a_controller.js'] as $path) {
+        File::ensureDirectoryExists(resource_path('js/controllers'));
+        File::put(resource_path('js/controllers/'.$path), "export default class {}\n");
+    }
+
+    $this->artisan('hotwire:ide-json')
+        ->expectsOutputToContain('Controller [a] is ambiguous; found conventional candidates: ./a_controller.js, ./a_controller.ts.')
+        ->assertFailed();
+
+    expect(File::exists(base_path('ide.json')))->toBeFalse();
 });
 
 it('merges hotwire metadata into an existing ide json', function () {

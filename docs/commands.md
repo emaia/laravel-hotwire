@@ -271,6 +271,15 @@ locations and writes the root `ide.json`. Application controllers override packa
 identifier. Package Blade component metadata is supplied separately by the Composer package, so this command does not
 duplicate those entries in `ide.json`.
 
-The installer runs this command automatically after JavaScript setup.
+Identifiers follow the lazy-loader: remove the path through the first `controllers/` or `components/` directory,
+then convert remaining `/` separators to `--` and underscores to hyphens. For example,
+`admin/components/photo_grid_controller.ts` becomes `photo-grid`.
+
+If multiple application files map to one identifier (including `.js`/`.ts` duplicates), generation fails with the
+identifier and sorted candidate paths, leaving any existing `ide.json` unchanged. Rename or remove the conflicting
+files before retrying; the command does not choose a candidate or fall back to a package controller.
+
+The installer runs this command automatically after JavaScript setup. If metadata generation fails, installation
+continues with a warning; resolve the conflicting controllers and re-run `hotwire:ide-json`.
 See [Advanced installation](installation.md#laravel-idea-metadata)
 for the resulting metadata layout.

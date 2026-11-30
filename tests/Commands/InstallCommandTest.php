@@ -567,9 +567,13 @@ it('ignores ambiguous local controllers unrelated to the install policy', functi
     File::ensureDirectoryExists(resource_path('js/controllers/components'));
     File::put(resource_path('js/controllers/foo_controller.js'), 'export default class {}');
     File::put(resource_path('js/controllers/components/foo_controller.js'), 'export default class {}');
+    File::put(base_path('ide.json'), '{"custom":"preserved"}');
 
     $this->artisan('hotwire:install --only=js --no-interaction')
+        ->expectsOutputToContain('Laravel Idea metadata was not updated. Run hotwire:ide-json to resolve controller discovery errors.')
         ->assertSuccessful();
+
+    expect(File::get(base_path('ide.json')))->toBe('{"custom":"preserved"}');
 });
 
 // --- Phase 4: --only filter ---

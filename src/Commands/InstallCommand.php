@@ -124,7 +124,9 @@ class InstallCommand extends Command
                 self::VITE_ALIAS_PATH,
             );
 
-            $this->callSilent('hotwire:ide-json', ['--no-interaction' => true]);
+            if ($this->callSilent('hotwire:ide-json', ['--no-interaction' => true]) !== self::SUCCESS) {
+                warning('Laravel Idea metadata was not updated. Run hotwire:ide-json to resolve controller discovery errors.');
+            }
         }
 
         $this->showSummary($copied, $depsAdded, $aliasResult);

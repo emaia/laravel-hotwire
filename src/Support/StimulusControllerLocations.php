@@ -3,18 +3,25 @@
 namespace Emaia\LaravelHotwire\Support;
 
 use Illuminate\Filesystem\Filesystem;
+use RuntimeException;
 use Symfony\Component\Finder\Finder;
 
 final class StimulusControllerLocations
 {
-    /** @return array<string, string> */
+    /**
+     * Discover navigable application controllers and reject identifiers with multiple candidates.
+     *
+     * @return array<string, string>
+     *
+     * @throws RuntimeException When multiple application files map to the same identifier.
+     */
     public static function discoverApp(Filesystem $files, string $basePath, string $controllersPath): array
     {
         if (! $files->isDirectory($controllersPath)) {
             return [];
         }
 
-        $locations = [];
+        $candidates = [];
 
         $finder = Finder::create()
             ->files()
@@ -24,19 +31,34 @@ final class StimulusControllerLocations
 
         foreach ($finder as $file) {
             $relative = str_replace('\\', '/', $file->getRelativePathname());
-            $identifier = self::identifierFromRelativePath($relative);
+            $identifier = StimulusControllerPath::identifier($relative);
 
             if ($identifier === null) {
                 continue;
             }
 
-            $locations[$identifier] = self::withClassDeclarationLine(
-                self::projectRelativePath($basePath, $file->getPathname()),
-                $file->getPathname(),
-            );
+            $candidates[$identifier][$relative] = $file->getPathname();
         }
 
-        ksort($locations);
+        ksort($candidates);
+        $locations = [];
+
+        foreach ($candidates as $identifier => $paths) {
+            ksort($paths);
+
+            if (count($paths) > 1) {
+                throw new RuntimeException(
+                    "Controller [{$identifier}] is ambiguous; found conventional candidates: "
+                    .implode(', ', array_map(fn (string $path): string => './'.$path, array_keys($paths))).'.',
+                );
+            }
+
+            $sourcePath = reset($paths);
+            $locations[$identifier] = self::withClassDeclarationLine(
+                self::projectRelativePath($basePath, $sourcePath),
+                $sourcePath,
+            );
+        }
 
         return $locations;
     }
@@ -65,17 +87,6 @@ final class StimulusControllerLocations
         }
 
         return $location;
-    }
-
-    private static function identifierFromRelativePath(string $relative): ?string
-    {
-        $name = preg_replace('/_controller\.(js|ts)$/', '', $relative);
-
-        if ($name === null || $name === $relative) {
-            return null;
-        }
-
-        return str_replace(['/', '_'], ['--', '-'], $name);
     }
 
     private static function projectRelativePath(string $basePath, string $path): string

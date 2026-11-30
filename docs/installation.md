@@ -274,7 +274,13 @@ completion blocks, then adds package controllers plus local controllers discover
 `resources/js/controllers/**/*_controller.{js,ts}`. Local controllers take precedence when they use the same identifier
 as a package controller.
 
-`hotwire:install` runs `hotwire:ide-json` automatically for JS installs. Re-run it after adding, removing or renaming
+Identifiers use the lazy-loader's first reserved `controllers/` or `components/` directory prefix, so
+`admin/components/photo_grid_controller.ts` is named `photo-grid`, not `admin--components--photo-grid`.
+If multiple local files produce the same identifier, the command reports the sorted candidates and stops without
+changing `ide.json`; rename or remove the duplicates and run it again.
+
+`hotwire:install` runs `hotwire:ide-json` automatically for JS installs, warning without blocking installation if
+metadata generation fails. Re-run it after resolving duplicates or after adding, removing or renaming
 local Stimulus controllers if you rely on PhpStorm/Laravel Idea completion for `stimulus_controller()`,
 `stimulus()->controller()`,
 `stimulus_action()` or `stimulus_target()`.

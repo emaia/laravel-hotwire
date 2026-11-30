@@ -62,16 +62,12 @@ final class ControllerResolver
         foreach ($this->files->allFiles($this->appControllersPath) as $file) {
             $relative = str_replace('\\', '/', $file->getRelativePathname());
 
-            if (! preg_match('/_controller\.(js|ts)$/', $relative)) {
+            $identifier = StimulusControllerPath::identifier($relative);
+
+            if ($identifier === null) {
                 continue;
             }
 
-            $logical = self::logicalPath($relative);
-            $identifier = str_replace(
-                ['/', '_'],
-                ['--', '-'],
-                (string) preg_replace('/_controller\.(js|ts)$/', '', $logical),
-            );
             $candidates[$identifier][] = './'.$relative;
         }
 
@@ -98,18 +94,10 @@ final class ControllerResolver
         return $this->applicationControllers = $controllers;
     }
 
+    /** Normalize a controller path using the lazy-loader's reserved directory prefixes. */
     public static function logicalPath(string $path): string
     {
-        $path = str_replace('\\', '/', $path);
-
-        if (preg_match('#(?:^|/)(?:controllers|components)/#', $path, $match, PREG_OFFSET_CAPTURE) !== 1) {
-            return $path;
-        }
-
-        $matched = $match[0][0];
-        $offset = $match[0][1];
-
-        return substr($path, $offset + strlen($matched));
+        return StimulusControllerPath::logicalPath($path);
     }
 
     /** Resolve a registry definition to its Vite loader path. */

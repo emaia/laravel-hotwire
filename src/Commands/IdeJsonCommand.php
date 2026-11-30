@@ -7,7 +7,9 @@ use Emaia\LaravelHotwire\Support\LaravelIdeaMetadataFile;
 use Emaia\LaravelHotwire\Support\StimulusControllerLocations;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
+use RuntimeException;
 
+use function Laravel\Prompts\error;
 use function Laravel\Prompts\info;
 
 class IdeJsonCommand extends Command
@@ -23,11 +25,17 @@ class IdeJsonCommand extends Command
 
     public function handle(): int
     {
-        $controllers = StimulusControllerLocations::discoverApp(
-            $this->files,
-            base_path(),
-            resource_path('js/controllers'),
-        );
+        try {
+            $controllers = StimulusControllerLocations::discoverApp(
+                $this->files,
+                base_path(),
+                resource_path('js/controllers'),
+            );
+        } catch (RuntimeException $exception) {
+            error($exception->getMessage());
+
+            return self::FAILURE;
+        }
 
         $metadata = LaravelIdeaMetadata::make(
             controllerLocations: $controllers,
