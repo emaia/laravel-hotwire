@@ -2,6 +2,48 @@
 
 All notable changes to `laravel-hotwire` will be documented in this file.
 
+## 0.92.0 - 2026-11-30
+
+### Navigation Menu, public HTML caching and conditional fields
+
+Build site navigation with an animated shared viewport, opt in to guarded caching for public HTML, and keep conditional fields and character counters in sync through Turbo updates.
+
+##### Navigation Menu
+
+`<hw:navigation-menu>` combines direct links and rich submenus in one floating viewport. Anchor it to the active trigger for compact menus or use `anchor="menu"` for a mega menu. Horizontal and vertical layouts support keyboard, pointer and touch interaction, and Nova and Bloom respect reduced motion. A submenu can load its content from a Turbo Frame on first open.
+
+See the [Navigation Menu guide](https://github.com/emaia/laravel-hotwire/blob/0.92.0/docs/components/navigation-menu.md).
+
+##### Guarded caching for public HTML
+
+Opt-in middleware preserves explicit shared-cache headers on eligible, session-free HTML `GET` and `HEAD` responses. Managed responses that depend on Turbo request headers or visitor state are marked `private, no-store`. The guard does not assign a TTL or store responses; an optional adapter adds origin caching with Spatie ResponseCache 8.7.x on PHP 8.4 or later.
+
+See [Cache public HTML with Hotwire](https://github.com/emaia/laravel-hotwire/blob/0.92.0/docs/recipes/http-caching.md) for route setup, conditional requests and cache boundaries.
+
+##### Conditional fields
+
+Use `unless="status=completed"` to hide a block when a rule matches. Combine it with `when` to show the block only when the positive rule matches and the exclusion does not. The same rules apply to the server-rendered form and in the browser. Blocks added by Turbo Streams or morphs evaluate against the current form values as soon as they appear.
+
+See the [Conditional Field guide](https://github.com/emaia/laravel-hotwire/blob/0.92.0/docs/components/conditional-field.md#negating-a-rule) and the [dynamic updates reference](https://github.com/emaia/laravel-hotwire/blob/0.92.0/docs/controllers/conditional-fields.md#dynamic-updates).
+
+##### Character Counter
+
+The character count stays in sync when Turbo replaces the field or the counter, including after validation responses. Counting resumes as soon as both targets are available.
+
+See the [Char Counter reference](https://github.com/emaia/laravel-hotwire/blob/0.92.0/docs/controllers/char-counter.md).
+
+##### Multi Select reference
+
+The [Multi Select prop reference](https://github.com/emaia/laravel-hotwire/blob/0.92.0/docs/components/multi-select.md#props) now covers old-input precedence, validation keys, customizable labels and additional Stimulus bindings.
+
+##### Upgrade notes
+
+- Laravel Hotwire now requires `emaia/laravel-hotwire-turbo` `^0.13.0`.
+- Malformed conditional-field string rules now throw an `InvalidArgumentException`. Use `field=value` without spaces around `=`, or use the array form for values containing spaces.
+- `<hw:meta.csrf />` omits the meta tag when the request has no session token. See the [Meta component reference](https://github.com/emaia/laravel-hotwire/blob/0.92.0/docs/components/meta.md).
+
+**Full Changelog**: https://github.com/emaia/laravel-hotwire/compare/0.91.0...0.92.0
+
 ## 0.91.0 - 2026-11-23
 
 ### Map dark mode, overlay close sources and safer unsaved-change warnings
@@ -1716,6 +1758,7 @@ Laravel Hotwire now defaults to the `hw` prefix and supports the preferred short
 
 
 
+
 ```
 The configured `hotwire.prefix` remains customizable for apps that want another prefix.
 
@@ -1727,6 +1770,7 @@ Apps can also generate project-specific Stimulus helper metadata with:
 
 ```bash
 php artisan hotwire:ide-json
+
 
 
 
@@ -1997,6 +2041,7 @@ export default class extends CarouselController {
 
 
 
+
 ```
 Brace-aware injection respects an existing `resolve:` block. See [`docs/extending-controllers.md`](docs/extending-controllers.md).
 
@@ -2006,6 +2051,7 @@ Single canonical command for the greenfield case:
 
 ```bash
 php artisan hotwire:install
+
 
 
 
@@ -2234,6 +2280,7 @@ New `<x-hwc::map>` Blade component and `map` Stimulus controller — a Leaflet w
 
 
 
+
 ```
 - Default OpenStreetMap tiles with the required attribution automatically set
 - Inline markers with optional popups, or a `url` returning a GeoJSON `FeatureCollection`
@@ -2257,6 +2304,7 @@ The `chart` controller now supports a `poll` value (milliseconds) — when set w
 
 ```blade
 <x-hwc::chart url="/api/charts/sales" :poll="30_000" height="320px" />
+
 
 
 
@@ -2477,6 +2525,7 @@ Apache ECharts ^6.1.0 wrapper with server-rendered or URL-fetched options, Resiz
 
 
 
+
 ```
 #### Controller features
 
@@ -2543,6 +2592,7 @@ New `conditional-fields` Stimulus controller shows or hides dependent blocks bas
         ...
     </fieldset>
 </form>
+
 
 
 
@@ -2721,6 +2771,7 @@ Recommended path — encodes the rule once on the server, renders `hidden disabl
 
 
 
+
 ```
 #### Edit forms — the `:model` prop
 
@@ -2730,6 +2781,7 @@ Pass the same model your `<x-hwc::input>` / `<x-hwc::select>` / `<x-hwc::textare
 <x-hwc::conditional-field :model="$message" :when="['reason' => 'other']">
     <x-hwc::input name="other_reason" :value="$message->other_reason" />
 </x-hwc::conditional-field>
+
 
 
 
@@ -2905,6 +2957,7 @@ New `disclosure` Stimulus controller — collapsible inline content with proper 
 
 
 
+
 ```
 Two-way `open` value (default `false`), idempotent `toggle` / `open` / `close` actions, and a `disclosure:change` event with `{ open: bool }` for hooking analytics, icon swaps, or chained UI off transitions. The `content` target is required; the `trigger` target is optional and receives `aria-expanded` sync when present.
 
@@ -2918,6 +2971,7 @@ static outlets = ["disclosure"];
 revealHelp() {
     this.disclosureOutlet.open();
 }
+
 
 
 
@@ -3101,6 +3155,7 @@ New `password-visibility` Stimulus controller toggles a password input between h
 
 
 
+
 ```
 `aria-label` is driven by the `show-label` / `hide-label` values (defaults `Show password` / `Hide password`). A `password-visibility:change` event with `{ visible: bool }` fires on every transition so a small companion controller — or another listener — can swap icons. `connect()` always forces `type="password"`: visibility is never persisted across Turbo morphs or Drive navigations.
 
@@ -3113,6 +3168,7 @@ New `autofocus` Stimulus controller focuses the first matching field on `connect
 <form data-controller="autofocus" action="/messages" method="POST">
     <input type="text" name="title" autofocus/>
 </form>
+
 
 
 
@@ -3208,6 +3264,7 @@ New `back-to-top` Stimulus controller toggles `data-visible="true|false"` on its
            data-[visible=true]:opacity-100"
     aria-label="Back to top"
 >↑</button>
+
 
 
 
@@ -3397,6 +3454,7 @@ Single `size` prop replaces the previous `allow-small-width` and `allow-full-wid
 
 
 
+
 ```
 `allow-small-width` and `allow-full-width` are removed. Use `size="auto"` to keep the old "no width constraints" behavior, or `size="50vw"` to keep the old "half viewport" default. The migration table in `docs/components/modal.md` maps every previous combination to the new prop.
 
@@ -3498,6 +3556,7 @@ New `<x-hwc::frame-or-page>` component renders a view as a Turbo Frame payload o
 
 
 
+
 ```
 #### Model-aware frame ids
 
@@ -3507,6 +3566,7 @@ Pass a Model instead of a string; the component calls `dom_id()` to derive the f
 <x-hwc::frame-or-page :frame="$message" layout="layouts.dashboard">
     ...
 </x-hwc::frame-or-page>
+
 
 
 
@@ -3690,12 +3750,14 @@ The `<x-hwc::carousel>` component now supports an opt-in progress bar and slide 
 
 
 
+
 ```
 #### Slide counter
 
 ```blade
 <x-hwc::carousel :counter="true"
                  counter-class="text-sm">
+
 
 
 
@@ -3882,12 +3944,14 @@ export default class extends CarouselController {
 
 
 
+
 ```
 ```blade
 <x-hwc::carousel controller="gallery">
     <div>slide 1</div>
     <div>slide 2</div>
 </x-hwc::carousel>
+
 
 
 
