@@ -137,7 +137,7 @@ request's concrete primary Frame is also supported and waits for exit motion; a 
 
 | Prop                  | Default                                           | Description                                                    |
 |-----------------------|---------------------------------------------------|----------------------------------------------------------------|
-| `id`                  | auto                                              | String or model root id; see [stable component ids](../recipes/stable-component-ids.md). |
+| `id`                  | auto                                              | String or model root id. With `frame`, defaults to `hw-sheet-host-{frame}`; see [stable component ids](../recipes/stable-component-ids.md). |
 | `side`                | `right`                                           | Physical `left`, `right`, `top`, or `bottom`; the side does not mirror in RTL. |
 | `size`                | `75%` for side sheets, `auto` for vertical sheets | CSS length assigned to `--sheet-width` or `--sheet-height`.    |
 | `frame`               | `null`                                            | String/object Turbo Frame id for layout-shared, server-loaded content. |

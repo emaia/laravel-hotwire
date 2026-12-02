@@ -19,6 +19,11 @@ Frame has its own namespace so a lazy frame does not collide with the surroundin
 An eager frame first rendered as part of a full page and later refreshed as an individual frame crosses response roots.
 Pass a model or explicit string in that case, just as you would for a Turbo Stream fragment.
 
+A Modal, Sheet or Drawer with a `frame` takes its automatic id from that frame instead of the sequence:
+`<hw:modal frame="modal">` renders `id="hw-modal-host-modal"`. Only one host may own a frame in the document, so a layout
+host keeps its id however many automatic overlays the page renders before it, and a morph updates the host instead of
+replacing it.
+
 The ordinal also assumes that earlier automatic components with the same prefix stay in the same order. If a conditional
 sibling of the same component type appears before another, both receive new semantic positions: during a morph, the old
 ID can match the new sibling and mix their state instead of merely losing it. Give the affected components model-derived
@@ -89,6 +94,7 @@ model-derived and explicit IDs are checked too, including when the same model-ba
 | Situation | Recommended id |
 | --- | --- |
 | Stable component rendered repeatedly from the same page or frame root | Omit `id` |
+| Modal, Sheet or Drawer that hosts a `frame` | Omit `id`; it derives from the frame |
 | A conditional component can appear before another with the same automatic prefix | Pass a model or explicit string to both |
 | Component in a list, eager frame refresh, reordered collection, or cross-request fragment | Pass a persisted model with `:id="$record"` |
 | Component targeted by CSS, JavaScript, tests, or Turbo Streams | Pass an explicit string |

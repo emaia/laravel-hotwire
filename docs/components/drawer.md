@@ -128,7 +128,7 @@ other open drafts. See [frame-backed overlay instances](./frame-or-page.md#frame
 
 | Prop                  | Default                                                      | Description                                                                              |
 |-----------------------|--------------------------------------------------------------|------------------------------------------------------------------------------------------|
-| `id`                  | auto                                                         | String or model root id; see [stable component ids](../recipes/stable-component-ids.md). |
+| `id`                  | auto                                                         | String or model root id. With `frame`, defaults to `hw-drawer-host-{frame}`; see [stable component ids](../recipes/stable-component-ids.md). |
 | `direction`           | `down`                                                       | Physical `up`, `right`, `down`, or `left`; the direction does not mirror in RTL.         |
 | `side`                | `null`                                                       | Legacy alias for `direction`; `top` maps to `up`, `bottom` maps to `down`.               |
 | `size`                | `75vw`/`24rem` for side drawers, `auto` for vertical drawers | CSS length assigned to the drawer width or height variable.                              |

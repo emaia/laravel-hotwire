@@ -95,3 +95,39 @@ it('routes Carousel model ids through the shared stable-key rules', function () 
     expect((new Carousel(id: $record))->id)
         ->toBe(dom_class($record, 'carousel').'_0');
 });
+
+// --- Frame-backed overlay hosts ---
+
+it('derives a frame-backed overlay host id from its frame', function (Closure $make, string $prefix) {
+    app()->forgetScopedInstances();
+
+    expect($make('modal')->id)->toBe("hw-{$prefix}-host-modal")
+        ->and($make('settings panel')->id)->toBe("hw-{$prefix}-host-settings-panel");
+})->with([
+    'modal' => [fn (string $frame) => new Modal(frame: $frame), 'modal'],
+    'sheet' => [fn (string $frame) => new Sheet(frame: $frame), 'sheet'],
+    'drawer' => [fn (string $frame) => new Drawer(frame: $frame), 'drawer'],
+]);
+
+it('keeps a layout overlay host id stable when the page renders a different number of overlays', function () {
+    $layout = '@foreach (range(1, $count) as $index)<x-hw::modal>Page {{ $index }}</x-hw::modal>@endforeach'
+        .'<x-hw::modal frame="modal" />';
+
+    app()->forgetScopedInstances();
+    $before = (string) $this->blade($layout, ['count' => 1]);
+
+    app()->forgetScopedInstances();
+    $after = (string) $this->blade($layout, ['count' => 3]);
+
+    expect($before)->toContain('id="hw-modal-host-modal"', 'id="hw-modal-page-1"')
+        ->and($after)->toContain('id="hw-modal-host-modal"', 'id="hw-modal-page-3"')
+        ->not->toContain('id="hw-modal-page-4"');
+});
+
+it('lets an explicit or model id override the frame-derived host id', function () {
+    $record = new StatefulComponentIdRecord;
+    $record->id = 42;
+
+    expect((new Modal(id: 'modal-shell', frame: 'modal'))->id)->toBe('modal-shell')
+        ->and((new Sheet(id: $record, frame: 'settings-panel'))->id)->toBe(dom_id($record, 'sheet'));
+});
