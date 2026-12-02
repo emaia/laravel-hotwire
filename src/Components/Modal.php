@@ -45,8 +45,8 @@ class Modal extends Component
         public ?string $ariaDescribedby = null,
         public string $initialFocus = 'auto',
     ) {
-        $this->id = app(ComponentId::class)->resolve($this->id, 'hw-modal', 'modal');
         $this->frame = FrameTarget::normalize($this->frame);
+        $this->id = app(ComponentId::class)->resolve($this->id, 'hw-modal', 'modal', $this->frame);
 
         if ($this->frame !== null && $this->frame === $this->id) {
             throw new \InvalidArgumentException('The modal root id and frame id must be different.');

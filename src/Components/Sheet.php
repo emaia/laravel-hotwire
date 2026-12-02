@@ -49,8 +49,8 @@ class Sheet extends Component
         public ?string $ariaDescribedby = null,
         public string $initialFocus = 'auto',
     ) {
-        $this->id = app(ComponentId::class)->resolve($this->id, 'hw-sheet', 'sheet');
         $this->frame = FrameTarget::normalize($this->frame);
+        $this->id = app(ComponentId::class)->resolve($this->id, 'hw-sheet', 'sheet', $this->frame);
 
         if ($this->frame !== null && $this->frame === $this->id) {
             throw new \InvalidArgumentException('The sheet root id and frame id must be different.');

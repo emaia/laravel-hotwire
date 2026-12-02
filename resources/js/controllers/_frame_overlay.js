@@ -63,7 +63,9 @@ export function createFrameOverlay(controller) {
     }
 
     function clearContent() {
-        if (hasDynamicContent()) dynamicContent().innerHTML = "";
+        // Content leaves with a detached overlay. Emptying it there hides its controllers from Stimulus, which would
+        // never disconnect them.
+        if (hasDynamicContent() && controller.element.isConnected) dynamicContent().innerHTML = "";
         contentState = "";
         syncAccessibleName();
     }

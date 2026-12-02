@@ -290,7 +290,7 @@ content, and `size="full"` keeps each row at its natural height while the combin
 
 | Prop               | Type                          | Default     | Description                                                                                |
 |--------------------|-------------------------------|-------------|--------------------------------------------------------------------------------------------|
-| `id`               | `string\|object`              | generated   | Root id. Pass a model for a [stable cross-request id](../recipes/stable-component-ids.md). |
+| `id`               | `string\|object`              | generated   | Root id. With `frame`, defaults to `hw-modal-host-{frame}`. Pass a model for a [stable cross-request id](../recipes/stable-component-ids.md). |
 | `size`             | `string`                      | `'md'`      | Preset (`sm`/`md`/`lg`/`xl`/`full`/`auto`) or arbitrary width (`800px`, `60vw`)            |
 | `class`            | `string`                      | `''`        | Additional CSS classes on the panel                                                        |
 | `close-button`     | `bool`                        | `true`      | Shows the X close icon                                                                     |

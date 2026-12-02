@@ -17,14 +17,23 @@ final class ComponentId
 
     public function __construct(private readonly Request $request) {}
 
-    /** Resolve an explicit string or model identity, falling back to the current render sequence. */
-    public function resolve(string|object|null $id, string $prefix, ?string $modelPrefix = null): string
+    /**
+     * Resolve an explicit string or model identity, falling back to the current render sequence.
+     *
+     * A frame-backed overlay host passes its frame: the frame is unique in the document, so the host keeps its id
+     * whatever the page renders before it and a morph updates it instead of replacing it.
+     */
+    public function resolve(string|object|null $id, string $prefix, ?string $modelPrefix = null, ?string $hostFrame = null): string
     {
         if (is_object($id)) {
             return $this->modelId($id, $modelPrefix ?? $prefix);
         }
 
-        return $id !== null && $id !== '' ? $id : $this->next($prefix);
+        if ($id !== null && $id !== '') {
+            return $id;
+        }
+
+        return $hostFrame === null ? $this->next($prefix) : "{$prefix}-host-{$this->segment($hostFrame)}";
     }
 
     /** Allocate the next deterministic id for this prefix in the current render scope. */
@@ -85,9 +94,12 @@ final class ComponentId
             return 'page';
         }
 
-        $scope = preg_replace('/\s+/u', '-', trim($frame));
+        return 'frame-'.$this->segment($frame);
+    }
 
-        return 'frame-'.rawurlencode($scope ?? $frame);
+    private function segment(string $value): string
+    {
+        return rawurlencode(preg_replace('/\s+/u', '-', trim($value)) ?? $value);
     }
 
     private function modelId(object $model, string $prefix): string

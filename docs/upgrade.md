@@ -6,6 +6,15 @@ Manual steps required when upgrading to a release that introduces a breaking cha
 
 ## Unreleased
 
+### Frame-backed overlay hosts derive their id from the frame
+
+A Modal, Sheet or Drawer with a `frame` and no `id` now renders `hw-{family}-host-{frame}` (for example
+`hw-modal-host-modal`) instead of a sequence id such as `hw-modal-page-3`. The old id depended on how many automatic
+overlays the page rendered before the host, so a morph that changed that count replaced the host instead of updating it.
+Automatic ids are not a selector contract; if CSS, scripts or tests targeted the old value, give the host an explicit
+`id`. Automatic overlays of the same type rendered after a host in the same response move down one position in the
+sequence.
+
 ### Stimulus installs from a pinned build
 
 `hotwire:install` now adds `@hotwired/stimulus` from the [pinned build `f45f6138ea0e`](https://github.com/emaia/laravel-hotwire/releases/tag/stimulus-f45f6138ea0e)

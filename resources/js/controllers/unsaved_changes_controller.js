@@ -28,6 +28,8 @@ export default class extends Controller {
     }
 
     leavingPage(event) {
+        if (!this.element.isConnected) return;
+
         if (this.formChanges(this.element).length > 0 && this.allow === false) {
             if (event.type === "turbo:before-visit") {
                 if (!window.confirm(LEAVING_PAGE_MESSAGE)) {
