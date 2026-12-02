@@ -110,6 +110,21 @@ test.serial("removes listeners on disconnect and restores them once on reconnect
     expect(mounted.controller.allow).toBe(true);
 });
 
+test.serial("does not guard navigation for a form that left the document", async () => {
+    await mountForm();
+    let warnings = 0;
+    window.confirm = () => {
+        warnings++;
+        return false;
+    };
+
+    // Checked before Stimulus observes the removal, as when the form is removed from an already detached subtree.
+    mounted.root.remove();
+
+    expect(navigationIsBlocked()).toBe(false);
+    expect(warnings).toBe(0);
+});
+
 async function mount(html) {
     mounted = await mountController("unsaved-changes", UnsavedChangesController, html);
 }
