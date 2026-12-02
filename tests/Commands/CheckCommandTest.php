@@ -1785,10 +1785,12 @@ it('ignores core dependencies', function () {
     writePackageJson(['name' => 'app', 'devDependencies' => []]);
     writeView('page.blade.php', '<x-hw::chart />');
 
-    $this->artisan('hotwire:check --no-interaction')
-        ->doesntExpectOutputToContain('@hotwired/stimulus')
-        ->doesntExpectOutputToContain('@hotwired/turbo')
-        ->doesntExpectOutputToContain('@emaia/stimulus-lazy-loader');
+    Artisan::call('hotwire:check --no-interaction');
+
+    expect(Artisan::output())
+        ->not->toContain('@hotwired/stimulus')
+        ->not->toContain('@hotwired/turbo')
+        ->not->toContain('@emaia/stimulus-lazy-loader');
 });
 
 it('reports an incompatible v1 lazy loader dependency', function () {
