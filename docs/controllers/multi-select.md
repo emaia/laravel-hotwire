@@ -155,3 +155,9 @@ settlement waits for relevant custom or deferred stream renderers.
 - `multi-select:change`
 - `multi-select:select-all`
 - `multi-select:deselect-all`
+
+ Each user change also dispatches a native `change` event that bubbles from the hidden `<select>`, after
+`multi-select:change`. Native listeners such as `auto-submit`, conditional fields or the application's own form
+handlers react to it as they would to any other field. Select all and clear all dispatch it once, and not at all when
+nothing changed. No `input` event is dispatched, so a form listening to both does not handle the change twice. Form
+resets, restored Turbo snapshots and selection baselines restored after validation stay silent.
