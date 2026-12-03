@@ -101,6 +101,8 @@ A frame-backed overlay root already owns its frame. Do not render another frame 
 When the form GET URL and mutation URL differ, combine `{!! $component('form') !!}` `track-frame-src` with
 `Emaia\LaravelHotwireTurbo\Http\Requests\TurboFormRequest`. On validation failure it chooses a validated frame source and
 redirects to a URL that can render the matching frame. Keep a normal redirect fallback for full-page/non-JavaScript use.
+Rethrow a `ValidationException` raised after the rules pass, such as an optimistic-lock conflict, through
+`$request->withValidationRedirect($exception)` so it reaches the same destination.
 
 ## Optimistic updates
 

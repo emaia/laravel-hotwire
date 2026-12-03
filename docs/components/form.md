@@ -261,6 +261,21 @@ For example, a board visible at `/tasks` can open a modal from `/tasks/create` a
 must redirect to `/tasks/create`, not the board. `TurboFormRequest` validates the hidden source and redirects there so
 the response contains the matching frame and its errors.
 
+Some failures only surface after the rules pass, such as a task that changed since the form opened. Rethrow them
+through `withValidationRedirect()` so they reach the same frame, with their errors next to the form's validation
+errors:
+
+```php
+try {
+    $action->handle($task, $request->validated());
+} catch (ValidationException $exception) {
+    throw $request->withValidationRedirect($exception);
+}
+```
+
+See [Failures After Validation](https://github.com/emaia/laravel-hotwire-turbo#failures-after-validation) for how it
+treats a redirect or response the exception already carries.
+
 For client-side fallback when the hidden input is unavailable, use the standalone `turbo--frame-src` controller. It
 prefers the nearest frame source, falls back to the document URL only when no frame ancestor has a source, scopes itself
 to descendant form requests, and never overwrites an explicit header. See

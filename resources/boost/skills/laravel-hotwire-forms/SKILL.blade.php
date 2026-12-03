@@ -192,6 +192,8 @@ return redirect()->route('registration.complete');
 When a frame's form GET URL differs from its mutation URL, add `track-frame-src` and extend
 `Emaia\LaravelHotwireTurbo\Http\Requests\TurboFormRequest`. It validates the source and redirects failed validation back
 to the URL that can render the matching frame. Use `frame="id"` when the form must submit into a specific frame.
+For a failure raised after the rules pass, such as a stale version, catch the `ValidationException` and rethrow
+`$request->withValidationRedirect($exception)` so it reaches the same frame instead of the previous page.
 
 ```blade
 {!! $open('modal', 'id="post-modal-shell" frame="post-modal"') !!}
