@@ -3,6 +3,7 @@
 namespace Emaia\LaravelHotwire\Components;
 
 use Emaia\LaravelHotwire\Components\BaseComponent as Component;
+use Emaia\LaravelHotwire\Support\InvalidOverlayContextException;
 use Emaia\LaravelHotwire\Support\OverlayFrameContext;
 use Emaia\LaravelHotwire\Support\OverlayPresentation;
 use Illuminate\Support\Facades\Blade;
@@ -69,7 +70,7 @@ class FrameOrPage extends Component
             ? $this->activeFrameHost
             : null;
         if ($overlayContext !== null && $this->activeFrameHost === null && $layout === null) {
-            throw new InvalidArgumentException('This frame-only view is not configured for the requested overlay host.');
+            throw new InvalidOverlayContextException('This frame-only view is not configured for the requested overlay host.');
         }
         if ($this->activeFrameHost === null && $layout === null && $overlayContext === null) {
             $this->activeFrameHost = $this->frameId;

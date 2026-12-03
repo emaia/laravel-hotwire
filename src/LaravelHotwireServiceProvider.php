@@ -20,13 +20,16 @@ use Emaia\LaravelHotwire\Support\ComponentAliases;
 use Emaia\LaravelHotwire\Support\ComponentId;
 use Emaia\LaravelHotwire\Support\CssModuleManifest;
 use Emaia\LaravelHotwire\Support\HotwireTagCompiler;
+use Emaia\LaravelHotwire\Support\InvalidOverlayContextException;
 use Emaia\LaravelHotwire\Support\OverlayFrameContext;
 use Emaia\LaravelHotwire\Support\OverlayResponse;
 use Emaia\LaravelHotwire\Support\SessionToast;
 use Emaia\LaravelHotwire\Support\ViteControllerAssetResolver;
 use Emaia\LaravelHotwire\Support\ViteManifestCache;
 use Emaia\LaravelHotwireTurbo\TurboStreamBuilder;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Foundation\Vite;
 use Illuminate\Foundation\ViteException;
 use Illuminate\Http\RedirectResponse;
@@ -37,8 +40,10 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\View\ViewException;
 use InvalidArgumentException;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\Response;
 use WeakMap;
 
 class LaravelHotwireServiceProvider extends ServiceProvider
@@ -112,6 +117,7 @@ class LaravelHotwireServiceProvider extends ServiceProvider
         $this->registerOverlayResponseMacros();
         $this->registerOverlayOriginMacro();
         $this->registerOverlayRequestMacro();
+        $this->registerOverlayContextExceptionRendering();
         $this->registerRedirectToastMacro();
         $this->registerViteControllerPreloadsMacro();
     }
@@ -245,6 +251,30 @@ class LaravelHotwireServiceProvider extends ServiceProvider
         Request::macro('overlayOrigin', function (): ?string {
             /** @var Request $this */
             return OverlayFrameContext::origin($this);
+        });
+    }
+
+    /**
+     * Render invalid overlay context wrapped in Blade's ViewException as 400 from layouts and frame-or-page.
+     *
+     * A render callback runs after the application's exception mappers and passes unrelated exceptions on, so the
+     * application's own ViewException handling is preserved.
+     */
+    private function registerOverlayContextExceptionRendering(): void
+    {
+        $this->callAfterResolving(ExceptionHandler::class, function (ExceptionHandler $handler): void {
+            if (! $handler instanceof Handler) {
+                return;
+            }
+
+            $handler->renderable(function (ViewException $exception, Request $request) use ($handler): ?Response {
+                $cause = $exception->getPrevious();
+                while ($cause instanceof ViewException) {
+                    $cause = $cause->getPrevious();
+                }
+
+                return $cause instanceof InvalidOverlayContextException ? $handler->render($request, $cause) : null;
+            });
         });
     }
 

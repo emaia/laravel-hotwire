@@ -6,6 +6,14 @@ Manual steps required when upgrading to a release that introduces a breaking cha
 
 ## Unreleased
 
+### Invalid overlay headers answer 400
+
+Malformed or contradictory `X-Hotwire-Overlay-*` headers now throw `InvalidOverlayContextException` from
+`wasFromOverlay()`, `overlayOrigin()` and `frame-or-page`, which Laravel answers with HTTP 400 and leaves out of error
+reporting instead of a reported 500. So does a frame-only `frame-or-page` asked for an overlay host it does not declare.
+The class extends `InvalidArgumentException`, so existing `catch` blocks and `rescue()` wrappers keep working and can be
+removed. An invalid `host:` filter is still a plain `InvalidArgumentException`.
+
 ### Frame-backed overlay hosts derive their id from the frame
 
 A Modal, Sheet or Drawer with a `frame` and no `id` now renders `hw-{family}-host-{frame}` (for example

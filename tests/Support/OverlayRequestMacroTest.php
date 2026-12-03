@@ -1,6 +1,7 @@
 <?php
 
 use Emaia\LaravelHotwire\LaravelHotwireServiceProvider;
+use Emaia\LaravelHotwire\Support\InvalidOverlayContextException;
 use Illuminate\Http\Request;
 
 beforeEach(function () {
@@ -74,8 +75,9 @@ it('matches the exact originating host without inferring a family or an ancestor
 it('rejects invalid context even when the host filter would not match', function (array $headers) {
     $this->overlayRequest->headers->add($headers);
 
-    expect(fn () => $this->overlayRequest->wasFromOverlay())->toThrow(InvalidArgumentException::class)
-        ->and(fn () => $this->overlayRequest->wasFromOverlay(host: 'another-host'))->toThrow(InvalidArgumentException::class);
+    expect(fn () => $this->overlayRequest->wasFromOverlay())->toThrow(InvalidOverlayContextException::class)
+        ->and(fn () => $this->overlayRequest->wasFromOverlay(host: 'another-host'))->toThrow(InvalidOverlayContextException::class)
+        ->and(fn () => $this->overlayRequest->overlayOrigin())->toThrow(InvalidOverlayContextException::class);
 })->with([
     'partial primary' => [['X-Hotwire-Overlay-Host' => 'modal']],
     'malformed internal origin' => [['X-Hotwire-Overlay-Origin' => 'modal']],
