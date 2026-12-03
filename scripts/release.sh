@@ -33,6 +33,13 @@ fail() {
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "version must be X.Y.Z, got '$version'"
 [[ -s $notes_src ]] || fail "notes file '$notes_src' is missing or empty"
 
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+# Copy before changing directory so a relative notes path still resolves.
+source_notes="$work/source.md"
+cp "$notes_src" "$source_notes"
+
 cd "$(git rev-parse --show-toplevel)"
 
 [[ $(git branch --show-current) == main ]] || fail "run from main"
@@ -52,21 +59,18 @@ previous=$(git tag --list '[0-9]*.[0-9]*.[0-9]*' | grep -E '^[0-9]+\.[0-9]+\.[0-
 
 grep -qE "^## ${version//./\\.} " CHANGELOG.md && fail "CHANGELOG.md already has an entry for $version"
 
-first_line=$(grep -m 1 -v '^[[:space:]]*$' "$notes_src")
+first_line=$(grep -m 1 -v '^[[:space:]]*$' "$source_notes")
 [[ $first_line == '## '* ]] || fail "notes must start with a '## Title' heading"
-
-work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
 
 notes="$work/notes.md"
 full_changelog="**Full Changelog**: $repo_url/compare/$previous...$version"
 
-if grep -q '\*\*Full Changelog\*\*' "$notes_src"; then
-    grep -qF "$full_changelog" "$notes_src" \
+if grep -q '\*\*Full Changelog\*\*' "$source_notes"; then
+    grep -qF "$full_changelog" "$source_notes" \
         || fail "Full Changelog line must be: $full_changelog"
-    cp "$notes_src" "$notes"
+    cp "$source_notes" "$notes"
 else
-    sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' "$notes_src" > "$notes"
+    sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' "$source_notes" > "$notes"
     printf '\n%s\n' "$full_changelog" >> "$notes"
 fi
 
@@ -96,7 +100,7 @@ awk -v entry="$entry" '
 mv "$work/CHANGELOG.md" CHANGELOG.md
 
 git add CHANGELOG.md
-git commit --quiet -m "Release $version"
+git commit --quiet -m "Update CHANGELOG"
 git tag -a "$version" -m "$version"
 
 if ! git push --atomic origin main "refs/tags/$version"; then

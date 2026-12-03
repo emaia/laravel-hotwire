@@ -193,7 +193,7 @@ catalog, and any visual ownership must also be registered in styles.php**, or th
     - `**Full Changelog**: https://github.com/emaia/laravel-hotwire/compare/<prev>...<version>` at the end (appended
       by the script when omitted)
 - Publish with `scripts/release.sh X.Y.Z <notes-file>` once the notes are validated. In one run it prepends the
-  notes to `CHANGELOG.md`, commits `Release X.Y.Z` on `main`, creates the annotated tag on that commit, pushes both
+  notes to `CHANGELOG.md`, commits `Update CHANGELOG` on `main`, creates the annotated tag on that commit, pushes both
   atomically and creates the GitHub release with the same notes, so the tagged tree ships its own changelog entry.
   `--dry-run` runs the checks and prints the CHANGELOG entry without changing anything. Approving the notes and the
   release covers the whole run.
