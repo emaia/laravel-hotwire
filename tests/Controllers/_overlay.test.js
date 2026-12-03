@@ -130,7 +130,7 @@ for (const state of ["empty", "readonly", "disabled", "no-capability", "text", "
     test(`capture-phase Escape still closes when the search is ${state}`, async () => {
         const { modal, backdrop, dialog } = elements();
         dialog.innerHTML = `<span>
-            ${state === "textarea" ? '<textarea data-hotwire-escape-clear>Trees</textarea>' : '<input type="search" class="clear-input--touched" data-hotwire-escape-clear value="Trees">'}
+            ${state === "textarea" ? '<textarea data-hotwire-escape-clear>Trees</textarea>' : '<input type="search" data-clear-input-filled data-hotwire-escape-clear value="Trees">'}
         </span>`;
         const input = dialog.querySelector("input, textarea");
         if (state === "empty") input.value = "";

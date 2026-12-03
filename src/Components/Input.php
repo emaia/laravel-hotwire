@@ -39,6 +39,7 @@ class Input extends Component
         public string $class = '',
         public string $wrapperClass = '',
         public ?Htmlable $stimulus = null,
+        public bool $clearTabbable = false,
     ) {
         $this->type = strtolower($type);
     }
@@ -152,7 +153,7 @@ class Input extends Component
         $elementAction = trim(implode(' ', array_filter([
             AutoSubmit::action($this->autoSubmit, $autoSubmitEvent, $autoSubmitMode),
             (! $isCheckable && $this->clearable && AutoSubmit::enabled($this->autoSubmit))
-                ? 'inputCleared->auto-submit#submit'
+                ? 'clear-input:cleared->auto-submit#submit'
                 : null,
         ])));
 

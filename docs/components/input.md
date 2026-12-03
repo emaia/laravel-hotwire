@@ -28,6 +28,7 @@ Renders an `<input>` with:
 | `errorKey`          | `string\|null`      | derived from `name` | Override for arrays where HTML `name` ≠ validation key       |
 | `old`               | `bool`              | `true`              | Disable `old()` auto-merge                                   |
 | `clearable`         | `bool\|null`        | `null`              | Clear button; defaults to enabled for `type="search"`, disabled otherwise |
+| `clear-tabbable`    | `bool`              | `false`             | Keep the clear button in the tab order; by default it is reachable by pointer only |
 | `auto-select`       | `bool`              | `false`             | Selects content on focus (controller `auto-select`)          |
 | `mask`              | `string\|null`      | `null`              | Preset (`cpf`, `phone-br`, ...) or raw Maska string          |
 | `auto-submit`       | `bool\|string`      | `false`             | Add auto-submit wiring; text inputs default to debounced     |
@@ -78,6 +79,14 @@ Escape reads the current value even if application code changed it without an `i
 on keyboard interaction and browser `pageshow`, rather than being used to decide whether the controller is connected.
 IME composition and keys already handled by another control are left alone. Multi Select retains its own Escape-to-close
 behavior rather than adopting Escape-to-clear inside its popup.
+
+Like the browser's own search cancel button, the clear button stays out of the tab order: Tab moves from the field to
+the next control, and keyboard users clear a search with Escape. On other clearable types, where Escape does not clear,
+or wherever the button should stay reachable with Tab, add `clear-tabbable`:
+
+```blade
+<hw:input name="code" clearable clear-tabbable />
+```
 
 Use `:clearable="false"` to keep only the browser's native search UI. The component root stays unchanged:
 

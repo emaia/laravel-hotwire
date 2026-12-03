@@ -25,8 +25,8 @@ for (const pinned of [false, true]) {
             const copy = window.Turbo.session.view.getCachedSnapshotForLocation(new URL("/one", location.href)).element;
             return {
                 connected: copy.querySelector("#search-input").hasAttribute("data-hotwire-escape-clear"),
-                touched: copy.querySelector("#search-input").classList.contains("clear-input--touched"),
-                buttonHidden: copy.querySelector("#search-clear").classList.contains("hidden"),
+                touched: copy.querySelector("#search-input").hasAttribute("data-clear-input-filled"),
+                buttonHidden: copy.querySelector("#search-clear").dataset.state === "hidden",
             };
         })).toEqual({ connected: true, touched: true, buttonHidden: false });
 
@@ -48,7 +48,7 @@ for (const pinned of [false, true]) {
         await input.fill("Search again");
         await page.evaluate(() => {
             window.clearEvents = 0;
-            document.addEventListener("inputCleared", () => window.clearEvents++);
+            document.addEventListener("clear-input:cleared", () => window.clearEvents++);
             window.registerSearch();
         });
         await expect(input).toHaveAttribute("data-hotwire-escape-clear", "");
@@ -358,7 +358,7 @@ async function start(page, { output = "html", pinned = false, inside = false, ac
             </div>
             ${search ? `<span id="search" data-slot="input-wrapper" data-clearable="true" data-controller="clear-input" class="app-search">
                 <input id="search-input" type="search" data-slot="input" data-clear-input-target="input" class="app-input" value="Server query">
-                <button id="search-clear" type="button" data-slot="clear-input-button" data-clear-input-target="clearButton" class="hidden app-clear">Clear</button>
+                <button id="search-clear" type="button" data-slot="clear-input-button" data-clear-input-target="clearButton" class="app-clear" data-state="hidden">Clear</button>
             </span>` : ""}
             <turbo-frame id="results"><a id="next" href="/two" ${action ? `data-turbo-action="${action}"` : ""}>Next</a><span>${route.request().url().endsWith("/two") ? "Two" : "One"}</span>${inside ? editor : ""}</turbo-frame>
             </body></html>` });

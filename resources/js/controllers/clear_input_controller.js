@@ -4,6 +4,7 @@ import { isComposing } from "./_composition.js";
 import { rememberSnapshotState } from "./_snapshot.js";
 
 const ESCAPE_ATTRIBUTE = "data-hotwire-escape-clear";
+const FILLED_ATTRIBUTE = "data-clear-input-filled";
 
 export default class extends Controller {
     static targets = ["clearButton", "input"];
@@ -41,11 +42,7 @@ export default class extends Controller {
         // Target callbacks can see siblings before their snapshot baselines have been recorded.
         if (!this.#snapshotTargets.has(this.inputTarget) || !this.#snapshotTargets.has(this.clearButtonTarget)) return;
 
-        if (this.inputTarget.value.length > 0) {
-            this.inputTarget.classList.add("clear-input--touched");
-        } else {
-            this.inputTarget.classList.remove("clear-input--touched");
-        }
+        this.inputTarget.toggleAttribute(FILLED_ATTRIBUTE, this.inputTarget.value.length > 0);
 
         this.#syncButtonVisibility();
     }
@@ -80,11 +77,11 @@ export default class extends Controller {
 
         this.inputTarget.value = "";
         this.inputTarget.focus();
-        this.inputTarget.classList.remove("clear-input--touched");
-        this.clearButtonTarget.classList.add("hidden");
+        this.inputTarget.removeAttribute(FILLED_ATTRIBUTE);
+        this.clearButtonTarget.dataset.state = "hidden";
 
         this.inputTarget.dispatchEvent(new Event("input", { bubbles: true }));
-        this.inputTarget.dispatchEvent(new CustomEvent("inputCleared", { detail: event.detail, bubbles: true }));
+        this.dispatch("cleared", { target: this.inputTarget, detail: event.detail });
         return true;
     }
 
@@ -94,12 +91,12 @@ export default class extends Controller {
 
     handleFocusOut(event) {
         if (this.hasClearButtonTarget && !this.element.contains(event.relatedTarget)) {
-            this.clearButtonTarget.classList.add("hidden");
+            this.clearButtonTarget.dataset.state = "hidden";
         }
     }
 
     inputTargetConnected(input) {
-        rememberSnapshotState(input, { attributes: [ESCAPE_ATTRIBUTE], classes: ["clear-input--touched"] });
+        rememberSnapshotState(input, { attributes: [ESCAPE_ATTRIBUTE, FILLED_ATTRIBUTE] });
         this.#snapshotTargets.add(input);
         this.#syncEscapeCapability();
         this.resyncAfterMorph();
@@ -108,13 +105,13 @@ export default class extends Controller {
     inputTargetDisconnected(input) {
         this.#snapshotTargets.delete(input);
         input.removeAttribute(ESCAPE_ATTRIBUTE);
-        input.classList.remove("clear-input--touched");
-        if (this.hasClearButtonTarget) this.clearButtonTarget.classList.add("hidden");
+        input.removeAttribute(FILLED_ATTRIBUTE);
+        if (this.hasClearButtonTarget) this.clearButtonTarget.dataset.state = "hidden";
         this.#syncEscapeCapability();
     }
 
     clearButtonTargetConnected(button) {
-        rememberSnapshotState(button, { classes: ["hidden"] });
+        rememberSnapshotState(button, { attributes: ["data-state"] });
         this.#snapshotTargets.add(button);
         this.#syncEscapeCapability();
         this.resyncAfterMorph();
@@ -122,8 +119,8 @@ export default class extends Controller {
 
     clearButtonTargetDisconnected(button) {
         this.#snapshotTargets.delete(button);
-        button.classList.add("hidden");
-        if (this.hasInputTarget) this.inputTarget.classList.remove("clear-input--touched");
+        button.dataset.state = "hidden";
+        if (this.hasInputTarget) this.inputTarget.removeAttribute(FILLED_ATTRIBUTE);
         this.#syncEscapeCapability();
     }
 
@@ -155,9 +152,9 @@ export default class extends Controller {
         if (!this.hasInputTarget || !this.hasClearButtonTarget) return;
 
         if (this.inputTarget.value.length > 0 && this.element.contains(document.activeElement)) {
-            this.clearButtonTarget.classList.remove("hidden");
+            this.clearButtonTarget.dataset.state = "visible";
         } else if (this.inputTarget.value.length === 0) {
-            this.clearButtonTarget.classList.add("hidden");
+            this.clearButtonTarget.dataset.state = "hidden";
         }
     }
 

@@ -116,7 +116,6 @@ export default class extends Controller {
 
     applyActive(targets, active) {
         targets.forEach((btn) => {
-            btn.classList.toggle("is-active", active);
             btn.setAttribute("aria-pressed", active ? "true" : "false");
         });
     }

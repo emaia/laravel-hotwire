@@ -242,7 +242,7 @@ it('can set a per-input auto-submit delay', function () {
 it('submits immediately when a clearable auto-submit input is cleared', function () {
     $view = $this->blade('<x-hw::input name="search" auto-submit clearable />');
 
-    $view->assertSee('data-action="input->auto-submit#debouncedSubmit inputCleared->auto-submit#submit"', false);
+    $view->assertSee('data-action="input->auto-submit#debouncedSubmit clear-input:cleared->auto-submit#submit"', false);
 });
 
 it('can force immediate auto-submit on text inputs', function () {
@@ -283,7 +283,7 @@ it('lets search inputs opt out of custom clearing without changing their root', 
 it('wires search clearing to immediate auto-submit when explicitly enabled', function () {
     $view = $this->blade('<x-hw::input name="q" type="search" auto-submit />');
 
-    $view->assertSee('data-action="input->auto-submit#debouncedSubmit inputCleared->auto-submit#submit"', false);
+    $view->assertSee('data-action="input->auto-submit#debouncedSubmit clear-input:cleared->auto-submit#submit"', false);
 });
 
 it('keeps immutable state on the native input without latching it onto the clear button', function (string $attribute) {
@@ -318,12 +318,33 @@ it('renders clear button with type=button', function () {
     $view->assertSee('type="button"', false);
 });
 
-it('renders clear button hidden state as a removable class', function () {
-    $html = (string) $this->blade('<x-hw::input name="q" clearable />');
+function clearButtonTag(string $html): string
+{
+    preg_match('/<button[^>]*data-slot="clear-input-button"[^>]*>/s', $html, $match);
 
-    expect($html)
-        ->toContain('data-slot="clear-input-button"')
-        ->toMatch('/<button[^>]*\bclass="[^"]*\bhidden\b[^"]*"[^>]*data-slot="clear-input-button"|<button[^>]*data-slot="clear-input-button"[^>]*\bclass="[^"]*\bhidden\b[^"]*"/');
+    return $match[0] ?? '';
+}
+
+it('renders the clear button hidden through its state attribute', function () {
+    $button = clearButtonTag((string) $this->blade('<x-hw::input name="q" clearable />'));
+
+    expect($button)->toContain('data-state="hidden"')
+        ->not->toContain('class=')
+        ->not->toMatch('/\shidden(\s|>)/');
+});
+
+it('keeps the clear button out of the tab order by default', function (string $markup) {
+    expect(clearButtonTag((string) $this->blade($markup)))->toContain('tabindex="-1"');
+})->with([
+    'search' => '<x-hw::input name="q" type="search" />',
+    'text' => '<x-hw::input name="q" clearable />',
+]);
+
+it('puts the clear button back in the tab order with clear-tabbable', function () {
+    $button = clearButtonTag((string) $this->blade('<x-hw::input name="q" type="search" clear-tabbable />'));
+
+    expect($button)->toContain('data-slot="clear-input-button"')
+        ->not->toContain('tabindex');
 });
 
 // --- Wrapper: combination ---

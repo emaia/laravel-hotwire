@@ -79,12 +79,12 @@ for (const preset of ["nova", "bloom"]) {
             await expect(input).toBeVisible();
             for (const restored of [false, true]) {
                 await input.evaluate((input) => (input.value = "Restored without input"));
-                await expect(input).not.toHaveClass(/clear-input--touched/);
+                await expect(input).not.toHaveAttribute("data-clear-input-filled");
                 if (restored) {
                     await page.evaluate(() =>
                         window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })),
                     );
-                    await expect(input).toHaveClass(/clear-input--touched/);
+                    await expect(input).toHaveAttribute("data-clear-input-filled", "");
                 }
                 await page.keyboard.press("Escape");
                 await expect(input).toHaveValue("");
@@ -100,7 +100,7 @@ for (const preset of ["nova", "bloom"]) {
                     if (state === "unmanaged") input.parentElement.removeAttribute("data-controller");
                     else input.setAttribute(state, "");
                 }, state);
-                if (state === "unmanaged") await expect(input).not.toHaveClass(/clear-input--touched/);
+                if (state === "unmanaged") await expect(input).not.toHaveAttribute("data-clear-input-filled");
                 if (state !== "disabled") await input.focus();
                 // Dispatch on disabled controls too: capture handlers must not mistake them for a pending clear.
                 await input.dispatchEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
@@ -134,7 +134,7 @@ for (const preset of ["nova", "bloom"]) {
         await page.addScriptTag({ content: bundle });
         await expect(clear).toBeVisible();
         await input.locator("..").evaluate((node) => node.removeAttribute("data-controller"));
-        await expect(input).not.toHaveClass(/clear-input--touched/);
+        await expect(input).not.toHaveAttribute("data-clear-input-filled");
         await expect(clear).toBeHidden();
         await clickNativeCancel(page, input);
         await expect(input).toHaveValue("");
@@ -167,7 +167,7 @@ for (const preset of ["nova", "bloom"]) {
         await expect(page.locator('#filters [data-slot="clear-input-button"]')).toBeHidden();
     });
 
-    test(`${preset}: search clearing is tabbable, retains focus and cancels pending debounce`, async ({ page }) => {
+    test(`${preset}: search clearing skips the tab order, retains focus and cancels pending debounce`, async ({ page }) => {
         await mount(page, preset);
         const input = page.getByRole("searchbox", { name: "Search parks" });
         const clear = page.locator('#filters [data-slot="clear-input-button"]');
@@ -175,13 +175,9 @@ for (const preset of ["nova", "bloom"]) {
         await expect(input).toBeFocused();
         await input.fill("Oak");
         await page.keyboard.press("Tab");
-        await expect(clear).toBeFocused();
-        const focus = await clear.evaluate((node) => {
-            const style = getComputedStyle(node);
-            return (style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0) || style.boxShadow !== "none";
-        });
-        expect(focus).toBe(true);
-        await page.keyboard.press("Enter");
+        await expect(page.locator("#after-query")).toBeFocused();
+        await input.focus();
+        await clear.click();
         await expect(input).toHaveValue("");
         await expect(input).toBeFocused();
         await expect(clear).toBeHidden();
@@ -278,6 +274,23 @@ for (const preset of ["nova", "bloom"]) {
         }
     });
 
+    test(`${preset}: clear-tabbable keeps a visibly focused clear button in the tab order`, async ({ page }) => {
+        await mount(page, preset);
+        const input = page.locator("#tabbable-search");
+        const clear = page.locator('[data-slot="input-wrapper"]:has(> #tabbable-search) > button');
+        await input.focus();
+        await page.keyboard.press("Tab");
+        await expect(clear).toBeFocused();
+        const focus = await clear.evaluate((node) => {
+            const style = getComputedStyle(node);
+            return (style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0) || style.boxShadow !== "none";
+        });
+        expect(focus).toBe(true);
+        await page.keyboard.press("Enter");
+        await expect(input).toHaveValue("");
+        await expect(input).toBeFocused();
+    });
+
     test(`${preset}: native opt-out and Modal, Dropdown and Frame composition keep working`, async ({ page }) => {
         await mount(page, preset);
         const native = page.locator("#native-search");
@@ -317,7 +330,7 @@ for (const preset of ["nova", "bloom"]) {
         await search.fill("Pine");
         await search.evaluate((node) => {
             window.searchClearEvents = 0;
-            node.addEventListener("inputCleared", () => window.searchClearEvents++);
+            node.addEventListener("clear-input:cleared", () => window.searchClearEvents++);
         });
         await page.keyboard.press("Escape");
         await expect(page.locator('[data-slot="multi-select-content"]')).toBeHidden();
@@ -332,10 +345,7 @@ async function clearWithin(page, id) {
     await expect(input.locator("xpath=ancestor-or-self::*[@inert]")).toHaveCount(0);
     await input.focus();
     await expect(input).toBeFocused();
-    await page.keyboard.press("Tab");
-    const clear = page.locator(`[data-slot="input-wrapper"]:has(> #${id}) > button`);
-    await expect(clear).toBeFocused();
-    await page.keyboard.press("Enter");
+    await page.locator(`[data-slot="input-wrapper"]:has(> #${id}) > button`).click();
     await expect(input).toHaveValue("");
     await expect(input).toBeFocused();
 }
@@ -379,11 +389,11 @@ test("Turbo morph and controller reconnect retain clearing without duplicate eve
         next.querySelector("input").removeAttribute("data-hotwire-escape-clear");
         next.querySelector("input").className = "";
         next.querySelector("input").setAttribute("value", "Oak");
-        next.querySelector("button").classList.add("hidden");
+        next.querySelector("button").dataset.state = "hidden";
         window.Turbo.morphElements(frame, next);
         document.dispatchEvent(new Event("turbo:render"));
         window.clearEvents = 0;
-        frame.addEventListener("inputCleared", () => window.clearEvents++);
+        frame.addEventListener("clear-input:cleared", () => window.clearEvents++);
     });
     await expect(page.locator("#frame-search")).toHaveValue("Oak");
     const root = page.locator('[data-slot="input-wrapper"]:has(> #frame-search)');

@@ -6,6 +6,31 @@ Manual steps required when upgrading to a release that introduces a breaking cha
 
 ## Unreleased
 
+### Clear Input state moves to attributes and its event is renamed
+
+`clear-input` now announces clearing as `clear-input:cleared` instead of `inputCleared`, following the package's
+`identifier:event` convention. Update actions and listeners:
+
+```diff
+- data-action="inputCleared->auto-submit#submit"
++ data-action="clear-input:cleared->auto-submit#submit"
+```
+
+Its visual state no longer uses classes. The input carries `data-clear-input-filled` instead of `clear-input--touched`,
+and the clear button carries `data-state="hidden|visible"` instead of the `hidden` utility class. Replace
+`.clear-input--touched` in custom CSS with `[data-clear-input-filled]`. In hand-written markup, replace `class="hidden"`
+on the clear button with `data-state="hidden"`: the controller toggles that attribute, and the package stylesheet no
+longer safelists the `hidden` utility.
+
+The clear button rendered by `<hw:input>` is also out of the tab order now, as the browser's native search cancel button
+is: keyboard users clear a search with Escape. Add `clear-tabbable` to keep it reachable with Tab, for example on a
+clearable non-search input where Escape does not clear.
+
+### Rich Text Toolbar drops the `is-active` class
+
+`rich-text-toolbar` reflects the active formatting only through `aria-pressed="true|false"`. Replace `.is-active` in
+custom toolbar CSS with `[aria-pressed="true"]`.
+
 ### Invalid overlay headers answer 400
 
 Malformed or contradictory `X-Hotwire-Overlay-*` headers now throw `InvalidOverlayContextException` from

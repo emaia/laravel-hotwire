@@ -12,12 +12,11 @@
  * custom properties.
  */
 
-/* Utilities applied at runtime from strings Tailwind cannot see: `hidden` is toggled by
-   clear_input_controller.js, `overflow-hidden` arrives through the Stimulus Classes API
-   (data-*-lock-scroll-class). Everything a preset writes is resolved by @apply at build time, so
+/* Utilities applied at runtime from strings Tailwind cannot see: `overflow-hidden` arrives through
+   the Stimulus Classes API (data-*-lock-scroll-class). Everything a preset writes is resolved by @apply at build time, so
    this list only ever grows with package mechanics — which is why presets inherit it instead of
    restating it. */
-@source inline("hidden overflow-hidden");
+@source inline("overflow-hidden");
 
 /*
  * --- Shared primitives ---
@@ -257,17 +256,23 @@
         inline-size: 100%;
     }
 
-    [data-slot="input-wrapper"][data-clearable="true"] > input[type="search"].clear-input--touched::-webkit-search-cancel-button {
+    [data-slot="input-wrapper"][data-clearable="true"] > input[type="search"][data-clear-input-filled]::-webkit-search-cancel-button {
         display: none;
     }
 
-    .clear-input--touched:focus + :is([data-slot="clear-input-button"], [data-clear-input-target~="clearButton"]),
-    .clear-input--touched:hover + :is([data-slot="clear-input-button"], [data-clear-input-target~="clearButton"]),
-    .clear-input--touched + :is([data-slot="clear-input-button"], [data-clear-input-target~="clearButton"]):hover {
+    /* State lives in data-state rather than the native `hidden`: Tailwind's preflight makes `[hidden]` an important
+       base-layer rule, which no component rule could then override to reveal the button on focus or hover. */
+    :is([data-slot="clear-input-button"], [data-clear-input-target~="clearButton"])[data-state="hidden"] {
+        display: none !important;
+    }
+
+    [data-clear-input-filled]:focus + :is([data-slot="clear-input-button"], [data-clear-input-target~="clearButton"]),
+    [data-clear-input-filled]:hover + :is([data-slot="clear-input-button"], [data-clear-input-target~="clearButton"]),
+    [data-clear-input-filled] + :is([data-slot="clear-input-button"], [data-clear-input-target~="clearButton"]):hover {
         display: var(--clear-input-button-display, revert) !important;
     }
 
-    .clear-input--touched:is(:disabled, [readonly]) + :is([data-slot="clear-input-button"], [data-clear-input-target~="clearButton"]) {
+    [data-clear-input-filled]:is(:disabled, [readonly]) + :is([data-slot="clear-input-button"], [data-clear-input-target~="clearButton"]) {
         display: none !important;
     }
 }

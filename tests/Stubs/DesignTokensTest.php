@@ -459,7 +459,7 @@ it('leaves the runtime safelist to the structural stylesheet', function (string 
  */
 function runtimeAppliedClasses(): array
 {
-    $stateHooks = ['clear-input--touched', 'is-active'];
+    $stateHooks = [];
     $root = dirname(__DIR__, 2);
     $classes = [];
 
@@ -586,9 +586,12 @@ it('keeps clear input visibility in the foundation without prescribing its visua
 
     expect($declaration)->not->toMatch('/\bhidden\b/');
     expect($structural)
-        ->toContain('.clear-input--touched:focus + :is([data-slot="clear-input-button"], [data-clear-input-target~="clearButton"])')
-        ->toContain('.clear-input--touched:hover + :is([data-slot="clear-input-button"], [data-clear-input-target~="clearButton"])')
-        ->toContain('display: var(--clear-input-button-display, revert) !important');
+        ->toContain('[data-clear-input-filled]:focus + :is([data-slot="clear-input-button"], [data-clear-input-target~="clearButton"])')
+        ->toContain('[data-clear-input-filled]:hover + :is([data-slot="clear-input-button"], [data-clear-input-target~="clearButton"])')
+        ->toContain('display: var(--clear-input-button-display, revert) !important')
+        ->not->toContain('clear-input--touched');
+    expect(presetDeclaration($structural, ':is([data-slot="clear-input-button"], [data-clear-input-target~="clearButton"])[data-state="hidden"]'))
+        ->toContain('display: none !important');
     expect($wrapper)
         ->toContain('position: relative')
         ->not->toContain('padding-inline-end')
@@ -598,7 +601,7 @@ it('keeps clear input visibility in the foundation without prescribing its visua
 it('replaces native search clearing only when the custom control is present', function () {
     $structural = File::get(__DIR__.'/../../resources/css/structural.css');
 
-    expect(presetDeclaration($structural, '[data-slot="input-wrapper"][data-clearable="true"] > input[type="search"].clear-input--touched::-webkit-search-cancel-button'))
+    expect(presetDeclaration($structural, '[data-slot="input-wrapper"][data-clearable="true"] > input[type="search"][data-clear-input-filled]::-webkit-search-cancel-button'))
         ->toContain('display: none');
 });
 
