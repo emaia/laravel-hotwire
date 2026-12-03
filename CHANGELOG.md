@@ -2,6 +2,24 @@
 
 All notable changes to `laravel-hotwire` will be documented in this file.
 
+## 0.93.1 - 2026-12-03
+
+### Invalid overlay headers answer 400
+
+Malformed or contradictory overlay headers now return 400 instead of a reported 500.
+
+##### Client errors instead of server errors
+
+A stale or forged `X-Hotwire-Overlay-*` header no longer makes `wasFromOverlay()`, `overlayOrigin()` or `<hw:frame-or-page>` fail with a 500. They throw `InvalidOverlayContextException`, which Laravel answers with 400 and does not report, including from Blade layouts. An invalid `host:` filter is still a plain `InvalidArgumentException`.
+
+See [Detect an overlay for rendering](https://github.com/emaia/laravel-hotwire/blob/0.93.1/docs/recipes/overlay-responses.md#detect-an-overlay-for-rendering).
+
+##### Upgrade notes
+
+- The new exception extends `InvalidArgumentException`, so existing `catch` blocks and `rescue()` wrappers keep working and can be removed. See the [upgrade guide](https://github.com/emaia/laravel-hotwire/blob/0.93.1/docs/upgrade.md#invalid-overlay-headers-answer-400).
+
+**Full Changelog**: https://github.com/emaia/laravel-hotwire/compare/0.93.0...0.93.1
+
 ## 0.93.0 - 2026-12-03
 
 ### Redirects for failures after FormRequest validation
