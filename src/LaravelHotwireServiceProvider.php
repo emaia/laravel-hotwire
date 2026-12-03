@@ -43,7 +43,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\View\ViewException;
 use InvalidArgumentException;
 use RuntimeException;
-use Throwable;
+use Symfony\Component\HttpFoundation\Response;
 use WeakMap;
 
 class LaravelHotwireServiceProvider extends ServiceProvider
@@ -117,7 +117,7 @@ class LaravelHotwireServiceProvider extends ServiceProvider
         $this->registerOverlayResponseMacros();
         $this->registerOverlayOriginMacro();
         $this->registerOverlayRequestMacro();
-        $this->registerOverlayContextExceptionMapping();
+        $this->registerOverlayContextExceptionRendering();
         $this->registerRedirectToastMacro();
         $this->registerViteControllerPreloadsMacro();
     }
@@ -255,22 +255,25 @@ class LaravelHotwireServiceProvider extends ServiceProvider
     }
 
     /**
-     * Unwrap invalid overlay context from Blade's ViewException so layouts and frame-or-page still answer 400.
+     * Render invalid overlay context wrapped in Blade's ViewException as 400 from layouts and frame-or-page.
+     *
+     * A render callback runs after the application's exception mappers and passes unrelated exceptions on, so the
+     * application's own ViewException handling is preserved.
      */
-    private function registerOverlayContextExceptionMapping(): void
+    private function registerOverlayContextExceptionRendering(): void
     {
         $this->callAfterResolving(ExceptionHandler::class, function (ExceptionHandler $handler): void {
             if (! $handler instanceof Handler) {
                 return;
             }
 
-            $handler->map(function (ViewException $exception): Throwable {
+            $handler->renderable(function (ViewException $exception, Request $request) use ($handler): ?Response {
                 $cause = $exception->getPrevious();
                 while ($cause instanceof ViewException) {
                     $cause = $cause->getPrevious();
                 }
 
-                return $cause instanceof InvalidOverlayContextException ? $cause : $exception;
+                return $cause instanceof InvalidOverlayContextException ? $handler->render($request, $cause) : null;
             });
         });
     }

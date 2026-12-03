@@ -4,6 +4,8 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\ViewException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 it('selects compact presentation in an HTTP action using the canonical overlay host', function (array $headers, bool $compact) {
     Route::get('/overlay-editor', function (Request $request) {
@@ -38,6 +40,14 @@ it('selects compact presentation in an HTTP action using the canonical overlay h
 ]);
 
 // --- Invalid overlay context ---
+
+/** Rebuild the handler so the application's configuration runs before the package's, as withExceptions() does. */
+function configureApplicationExceptions(Closure $configure): void
+{
+    $handlerClass = get_class(app(ExceptionHandler::class));
+    app()->singleton(ExceptionHandler::class, fn ($app) => tap(new $handlerClass($app), $configure));
+    app()->forgetInstance(ExceptionHandler::class);
+}
 
 function recordReportedExceptions(): ArrayObject
 {
@@ -95,4 +105,23 @@ it('keeps an invalid host filter a reported server error', function () {
 
     expect($reported)->toHaveCount(1)
         ->and($reported[0])->toBeInstanceOf(InvalidArgumentException::class);
+});
+
+it('preserves application exception mappers registered before the package', function (string $mapped) {
+    configureApplicationExceptions(fn ($handler) => $handler->map(
+        $mapped,
+        fn (Throwable $e) => new ConflictHttpException,
+    ));
+    Route::get('/overlay-surface', fn () => Blade::render('{{ throw new RuntimeException("Unrelated view failure") }}'));
+
+    $this->get('/overlay-surface')->assertStatus(409);
+})->with([ViewException::class, Exception::class]);
+
+it('lets later application render callbacks handle unrelated view failures', function () {
+    app(ExceptionHandler::class)->renderable(
+        fn (ViewException $e) => response('application page', 418),
+    );
+    Route::get('/overlay-surface', fn () => Blade::render('{{ throw new RuntimeException("Unrelated view failure") }}'));
+
+    $this->get('/overlay-surface')->assertStatus(418);
 });

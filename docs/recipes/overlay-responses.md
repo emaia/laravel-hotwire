@@ -138,7 +138,9 @@ Both request helpers validate the same context. Invalid or contradictory headers
 Laravel's exception handler answers HTTP 400 and does not report the exception, whether it is thrown from a controller,
 middleware, a form request or a Blade layout. It extends `InvalidArgumentException`, so existing `catch` blocks keep
 working; catch `Emaia\LaravelHotwire\Support\InvalidOverlayContextException` to treat a stale or forged header
-differently, for example by falling back to the page response.
+differently, for example by falling back to the page response. Blade wraps exceptions thrown while rendering in
+`ViewException`; an application that maps or renders `ViewException` itself keeps that handling, which takes
+precedence for failures raised from views.
 
 An empty or invalid host filter is a mistake in the calling code, not in the request: it throws a plain
 `InvalidArgumentException` and stays a reported server error. The filter must start with an ASCII letter or digit,
