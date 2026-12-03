@@ -182,18 +182,22 @@ catalog, and any visual ownership must also be registered in styles.php**, or th
 
 ### Tag and Release
 
-- Tags are created on `main` after the PR is merged remotely
+- Releases are cut from `main` after the PRs are merged remotely
 - Versioning follows `X.Y.Z` semver:
     - Patch (`X.Y.Z+1`): bugfixes
     - Minor (`X.Y+1.Z`): new features
-- Annotated tag: `git tag -a X.Y.Z -m "X.Y.Z"`
-- Release created via `gh release create X.Y.Z --title "X.Y.Z" --notes-file /tmp/release-notes.md`
 - Release notes format (following the `X.Y.Z` template):
     - Markdown title with feature name (e.g. `## Carousel progress bar and slide counter`)
     - One-sentence summary
     - Section per feature and referer docs for examples
-    - `**Full Changelog**: https://github.com/emaia/laravel-hotwire/compare/<prev>...<version>` at the end
-- CHANGELOG.md is updated automatically by the release workflow; do not edit manually
+    - `**Full Changelog**: https://github.com/emaia/laravel-hotwire/compare/<prev>...<version>` at the end (appended
+      by the script when omitted)
+- Publish with `scripts/release.sh X.Y.Z <notes-file>` once the notes are validated. In one run it prepends the
+  notes to `CHANGELOG.md`, commits `Release X.Y.Z` on `main`, creates the annotated tag on that commit, pushes both
+  atomically and creates the GitHub release with the same notes, so the tagged tree ships its own changelog entry.
+  `--dry-run` runs the checks and prints the CHANGELOG entry without changing anything. Approving the notes and the
+  release covers the whole run.
+- Write CHANGELOG entries only through the script; never move a published tag to include a later commit
 
 ### Turbo builds
 
@@ -206,7 +210,7 @@ has replaced (`Support\PinnedHotwireBuild`).
   checksum and provenance. It refuses commits whose Rollup config or `yarn.lock` layout changed.
 - **Publish:** one prerelease per build, tag `turbo-<sha12>`, the three files as assets:
   `gh release create turbo-<sha12> --prerelease --target main --title "Turbo build <sha12>" build/turbo/hotwired-turbo-<sha12>.*`.
-  A prerelease stays out of "Latest" and does not trigger the changelog workflow. Confirm the URL downloads without
+  A prerelease stays out of "Latest" and out of `CHANGELOG.md`. Confirm the URL downloads without
   authentication before pointing `package.json` at it. Never delete or replace a published asset: app lockfiles pin
   its integrity hash.
 - **Adopt a newer build:** publish it, update the URL in `package.json`, run `bun install` to refresh `bun.lock`, and add
@@ -235,7 +239,7 @@ has replaced (`Support\PinnedHotwireBuild`).
 - **Publish:** use a dedicated GitHub prerelease, never Latest. With approval, run
   `gh release create <tag> --prerelease --latest=false --target main --title "Stimulus build <sha12>"
   --notes-file <notes> build/stimulus/<tag>/hotwired-<tag>.*` with the tag printed by the build script. Use
-  `--prerelease` so the changelog workflow does not run. Never replace an asset. To repackage the same source,
+  `--prerelease` so the build stays out of Latest. Never replace an asset. To repackage the same source,
   pass an output directory and a new revision number (for example `build/stimulus 2`); the tag will end in `-r2`.
   If an older local build put the files under `<tag>/assets/`, rebuild in a fresh output directory before publishing.
 - **Adopt:** check the public download and checksum without authentication before updating `package.json` and `bun.lock`.

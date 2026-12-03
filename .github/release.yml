@@ -1,7 +1,6 @@
 # Configures the auto-generated release notes used by GitHub's
-# "Generate release notes" button. The body of a published release
-# is then consumed by the update-changelog workflow, so categories
-# here become the section headers in CHANGELOG.md.
+# "Generate release notes" button. Published releases use handwritten
+# notes through scripts/release.sh instead.
 #
 # Keep the category titles aligned with Keep a Changelog
 # (https://keepachangelog.com) so the changelog stays consistent
