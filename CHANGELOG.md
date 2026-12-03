@@ -2,6 +2,20 @@
 
 All notable changes to `laravel-hotwire` will be documented in this file.
 
+## 0.93.0 - 2026-12-03
+
+### Redirects for failures after FormRequest validation
+
+Failures raised after the rules pass now return to the same Turbo Frame as a failed validation.
+
+##### Failures after validation
+
+Some failures only surface after `rules()` passes, such as a record that changed since the form opened or a state transition that is no longer allowed. Rethrow the `ValidationException` through `$request->withValidationRedirect($exception)` and it reaches the same destination as a failed validation: inside a frame opened with `track-frame-src`, the URL that rendered the form, so the error shows next to the form's validation errors. Laravel Hotwire now requires `emaia/laravel-hotwire-turbo ^0.14.0`, which provides the method.
+
+See [Frame redirect resolution](https://github.com/emaia/laravel-hotwire/blob/0.93.0/docs/components/form.md#frame-redirect-resolution) and [Failures After Validation](https://github.com/emaia/laravel-hotwire-turbo#failures-after-validation).
+
+**Full Changelog**: https://github.com/emaia/laravel-hotwire/compare/0.92.1...0.93.0
+
 ## 0.92.1 - 2026-12-02
 
 ### Overlay forms released after a morph and stable overlay host ids
