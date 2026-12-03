@@ -57,7 +57,7 @@ describe("public CSS presets", () => {
             expect(css).toContain("--radius:");
             expect(css).toMatch(slotSelector("button"));
             expect(css).toMatch(carouselMechanic);
-            expect(css).toContain(".hidden{display:none}");
+            expect(css).not.toContain(".hidden{display:none}");
             expect(css).toContain(".overflow-hidden{overflow:hidden}");
         }
     });
@@ -324,7 +324,7 @@ describe("public CSS presets", () => {
             @import "../../vendor/emaia/laravel-hotwire/resources/css/structural.css";
         `);
 
-        expect(css).toContain(".hidden{display:none}");
+        expect(css).not.toContain(".hidden{display:none}");
         expect(css).toContain(".overflow-hidden{overflow:hidden}");
     });
 
