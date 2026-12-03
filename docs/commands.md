@@ -166,12 +166,17 @@ php artisan hotwire:components
 
 This command has no command-specific arguments or options.
 
-The output includes the component name, configured Blade tag, controller identifier and local publication status. The
-status is about customization files under `resources/js/controllers`, not controller availability:
+The output includes the component name, configured Blade tag, controller identifier and where each controller loads
+from. `hotwire:check` reports controllers with the same labels:
 
-- `not published` means the package controller will load directly from `vendor`;
+- `auto-loaded from vendor` means there is no local copy and the package controller loads directly from `vendor`, which
+  is the normal state;
 - `up to date` means the local published copy matches package source;
-- `outdated` means the local copy differs from package source.
+- `outdated` means a published copy still marked as coming from the package differs from package source;
+  `hotwire:check --fix` refreshes it;
+- `diverged (user-owned)` means the local copy was customized and no longer carries the package marker; it is left alone;
+- `application override (<path>)` means an application controller with the same identifier at another path under
+  `resources/js/controllers` replaces the package controller.
 
 Use `hotwire:docs --list --component` when you need the component catalog grouped by category rather than publication
 status.
