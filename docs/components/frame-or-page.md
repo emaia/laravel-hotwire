@@ -74,8 +74,9 @@ Keep the view bound to the canonical id:
 
 The `.frame target="modal"` branch still means **the canonical host**; the response wrapper uses the current
 instance's concrete id. The request carries matching `Turbo-Frame`, `X-Hotwire-Overlay-Host`, and
-`X-Hotwire-Overlay-Instance` headers. Invalid or inconsistent instance headers are rejected, and an unrelated host does
-not select this view's frame branch. Regular Frame requests without an instance retain their existing behavior. These
+`X-Hotwire-Overlay-Instance` headers. Invalid or inconsistent instance headers are rejected with HTTP 400, and an
+unrelated host does not select this view's frame branch; a frame-only view without `layout` has no page to fall back
+to, so it answers 400 as well. Regular Frame requests without an instance retain their existing behavior. These
 headers correlate the render; they do not authorize access to a route. Laravel policies and validation still apply.
 
 Default Frame navigation, pagination and forms inside an instance target its concrete Frame. If an element explicitly

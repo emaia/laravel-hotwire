@@ -19,7 +19,7 @@ final readonly class OverlayFrameContext
     {
         if ($origin !== null && (preg_match('/\A'.self::HOST_PATTERN.'--[a-f0-9]{32}\z/D', $origin) !== 1
             || ($host !== null && $origin !== $frameId))) {
-            throw new InvalidArgumentException('Invalid overlay origin context: the origin must identify the current overlay instance.');
+            throw new InvalidOverlayContextException('Invalid overlay origin context: the origin must identify the current overlay instance.');
         }
 
         if ($host === null && $instance === null) {
@@ -30,7 +30,7 @@ final readonly class OverlayFrameContext
             || ! self::isValidHost($host)
             || preg_match('/\A[a-f0-9]{32}\z/D', $instance) !== 1
             || $frameId !== "{$host}--{$instance}") {
-            throw new InvalidArgumentException('Invalid overlay instance context: the host, instance, and Turbo Frame must match.');
+            throw new InvalidOverlayContextException('Invalid overlay instance context: the host, instance, and Turbo Frame must match.');
         }
 
         return new self($host, $frameId);
@@ -39,7 +39,7 @@ final readonly class OverlayFrameContext
     /**
      * Resolve the owning overlay without mistaking an internal Frame for its primary Frame.
      *
-     * @throws InvalidArgumentException When overlay headers are malformed or contradictory.
+     * @throws InvalidOverlayContextException When overlay headers are malformed or contradictory.
      */
     public static function fromRequest(Request $request): ?self
     {
@@ -62,7 +62,7 @@ final readonly class OverlayFrameContext
     /**
      * Resolve the current overlay's concrete Frame, or null when the request carries no overlay context.
      *
-     * @throws InvalidArgumentException When overlay headers are malformed or contradictory.
+     * @throws InvalidOverlayContextException When overlay headers are malformed or contradictory.
      */
     public static function origin(Request $request): ?string
     {
@@ -72,7 +72,8 @@ final readonly class OverlayFrameContext
     /**
      * Match the owning overlay's canonical host without inferring its family.
      *
-     * @throws InvalidArgumentException When the host filter or overlay headers are invalid.
+     * @throws InvalidOverlayContextException When overlay headers are malformed or contradictory.
+     * @throws InvalidArgumentException When the host filter is invalid.
      */
     public static function matches(Request $request, ?string $host = null): bool
     {

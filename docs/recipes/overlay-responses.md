@@ -133,12 +133,17 @@ from internal Frames. A page or ordinary Frame returns `false`, even if the Fram
 An internal Frame retains its own `Turbo-Frame` id; detecting its owning overlay does not select the outer host's
 `frame-or-page` branch. For declarative page/Frame markup, prefer `frame-or-page.frame` and `frame-or-page.page`.
 
-Both request helpers validate the same context. Invalid or contradictory headers throw `InvalidArgumentException`,
-even when the host filter would not match. An empty or invalid host filter also throws; it must start with an ASCII
-letter or digit, contain only letters, digits, `_`, `.`, `:` or `-`, and be at most 100 characters long.
-In middleware or layouts, an old or forged inconsistent header can therefore cause HTTP 500 under default exception
-handling. This API does not translate those failures to HTTP 400. Neither helper authorizes access, authenticates the
-headers, nor proves that an instance is still open in the browser.
+Both request helpers validate the same context. Invalid or contradictory headers throw
+`InvalidOverlayContextException`, even when the host filter would not match. The headers come from the client, so
+Laravel's exception handler answers HTTP 400 and does not report the exception, whether it is thrown from a controller,
+middleware, a form request or a Blade layout. It extends `InvalidArgumentException`, so existing `catch` blocks keep
+working; catch `Emaia\LaravelHotwire\Support\InvalidOverlayContextException` to treat a stale or forged header
+differently, for example by falling back to the page response.
+
+An empty or invalid host filter is a mistake in the calling code, not in the request: it throws a plain
+`InvalidArgumentException` and stays a reported server error. The filter must start with an ASCII letter or digit,
+contain only letters, digits, `_`, `.`, `:` or `-`, and be at most 100 characters long. Neither helper authorizes access,
+authenticates the headers, nor proves that an instance is still open in the browser.
 
 The client already identifies the opening that owns the destination Frame, not the top of the stack. The server uses
 that validated origin without falling back to an ancestor. Static overlays without instance context cannot be inferred.

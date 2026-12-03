@@ -1,7 +1,9 @@
 <?php
 
+use Emaia\LaravelHotwire\Support\InvalidOverlayContextException;
 use Emaia\LaravelHotwire\Support\OverlayFrameContext;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 // --- Request resolution ---
 
@@ -71,8 +73,8 @@ it('rejects inconsistent request context through the shared header validation', 
     $request = Request::create('/');
     $request->headers->add($headers);
 
-    expect(fn () => OverlayFrameContext::fromRequest($request))->toThrow(InvalidArgumentException::class)
-        ->and(fn () => OverlayFrameContext::origin($request))->toThrow(InvalidArgumentException::class);
+    expect(fn () => OverlayFrameContext::fromRequest($request))->toThrow(InvalidOverlayContextException::class)
+        ->and(fn () => OverlayFrameContext::origin($request))->toThrow(InvalidOverlayContextException::class);
 })->with([
     'host only' => [['X-Hotwire-Overlay-Host' => 'modal']],
     'instance only' => [['X-Hotwire-Overlay-Instance' => str_repeat('a', 32)]],
@@ -105,3 +107,35 @@ it('rejects inconsistent request context through the shared header validation', 
     'invalid host start' => [['X-Hotwire-Overlay-Origin' => '-modal--'.str_repeat('a', 32)]],
     'trailing origin data' => [['X-Hotwire-Overlay-Origin' => 'modal--'.str_repeat('a', 32)."\n"]],
 ]);
+
+// --- Client errors ---
+
+it('reports invalid overlay context as a client error that existing InvalidArgumentException handlers still catch', function () {
+    $request = Request::create('/');
+    $request->headers->set('X-Hotwire-Overlay-Origin', 'bogus');
+
+    try {
+        OverlayFrameContext::fromRequest($request);
+    } catch (InvalidArgumentException $exception) {
+    }
+
+    expect($exception ?? null)->toBeInstanceOf(InvalidOverlayContextException::class)
+        ->toBeInstanceOf(HttpExceptionInterface::class)
+        ->and($exception->getStatusCode())->toBe(400)
+        ->and($exception->getHeaders())->toBe([]);
+});
+
+it('keeps an invalid host filter a developer error rather than a client error', function (bool $inOverlay) {
+    $request = Request::create('/');
+    if ($inOverlay) {
+        $request->headers->set('X-Hotwire-Overlay-Origin', 'modal--'.str_repeat('a', 32));
+    }
+
+    try {
+        OverlayFrameContext::matches($request, '-modal');
+    } catch (InvalidArgumentException $exception) {
+    }
+
+    expect($exception ?? null)->toBeInstanceOf(InvalidArgumentException::class)
+        ->not->toBeInstanceOf(InvalidOverlayContextException::class);
+})->with([false, true]);
