@@ -1327,7 +1327,7 @@ class CheckCommand extends Command
             $this->problemLines[] = $problem;
         }
 
-        if (! $localOverride) {
+        if (! $localOverride && $controllerStatus->copy !== PublishedCopy::Missing) {
             $this->reportSharedDeps($controller, $sourceFile, $controllersBase, $targetBase, $issues, $seenDeps);
         }
     }
@@ -1350,13 +1350,6 @@ class CheckCommand extends Command
         array &$issues,
         array &$seenDeps,
     ): void {
-        $controllerTarget = $controller->relativeDir() === ''
-            ? "$targetBase/{$controller->filename()}"
-            : "$targetBase/{$controller->relativeDir()}/{$controller->filename()}";
-
-        if (! $this->files->exists($controllerTarget)) {
-            return;
-        }
 
         $deps = $this->imports->sharedDependencies($sourceFile, $controllersBase);
         usort($deps, fn (string $a, string $b) => strcmp(basename($a), basename($b)));
@@ -1377,12 +1370,12 @@ class CheckCommand extends Command
 
             $line = "  <$color>$symbol</$color>  $name  $status  <fg=gray>(required by $controller->identifier)</>";
 
-            if ($status === 'up to date' || $status === 'auto-loaded from vendor') {
+            if ($copy === PublishedCopy::UpToDate) {
                 $this->okHelperLines[] = ['key' => $name, 'line' => $line];
             } else {
                 $problem = ['key' => $name, 'line' => $line];
 
-                if ($status !== 'diverged (user-owned)') {
+                if ($copy !== PublishedCopy::Diverged) {
                     $problem['fix'] = "controller:{$name}";
                     $issues[] = [
                         'identifier' => $name,

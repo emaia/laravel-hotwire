@@ -108,6 +108,16 @@ it('shows an application controller at another path as an override', function ()
         ->assertSuccessful();
 });
 
+it('fails when the application defines a component controller twice', function () {
+    File::ensureDirectoryExists($this->targetDir.'/custom/controllers');
+    File::put($this->targetDir.'/modal_controller.js', 'export default class {}');
+    File::put($this->targetDir.'/custom/controllers/modal_controller.js', 'export default class {}');
+
+    $this->artisan('hotwire:components')
+        ->expectsOutputToContain('Controller [modal] is ambiguous')
+        ->assertFailed();
+});
+
 it('shows up to date when installed controller matches package version', function () {
     $source = realpath(__DIR__.'/../../resources/js/controllers/modal_controller.js');
     $target = $this->targetDir.'/modal_controller.js';

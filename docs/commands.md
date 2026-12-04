@@ -141,10 +141,11 @@ php artisan hotwire:controllers [controllers...] [--all] [--outdated] [--force] 
 | `--all`      | `false` | Publish every package controller.                                           |
 | `--outdated` | `false` | Update published package-owned controllers that differ from package source. |
 | `--force`    | `false` | Replace differing package-owned files without prompting.                    |
-| `--list`     | `false` | Print the available controllers and local publication status.               |
+| `--list`     | `false` | Print the available controllers and where each one loads from.              |
 
 With no selection, the command opens a multiselect in an interactive terminal and prints the list in non-interactive
-mode. Publishing also copies shared package helpers imported by the selected controllers.
+mode. The list uses the same status labels as [`hotwire:components`](#hotwirecomponents). Publishing also copies shared
+package helpers imported by the selected controllers.
 
 Package controllers already auto-load from `vendor`; publishing is optional and intended only for source customization.
 The package marker is an explicit opt-in to future updates. A user-owned file without that marker is never overwritten,
@@ -167,7 +168,7 @@ php artisan hotwire:components
 This command has no command-specific arguments or options.
 
 The output includes the component name, configured Blade tag, controller identifier and where each controller loads
-from. `hotwire:check` reports controllers with the same labels:
+from. `hotwire:check` and `hotwire:controllers --list` report controllers with the same labels:
 
 - `auto-loaded from vendor` means there is no local copy and the package controller loads directly from `vendor`, which
   is the normal state;
