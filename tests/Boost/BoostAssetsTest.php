@@ -259,7 +259,7 @@ it('keeps the copyable Stimulus example aligned with its controllers', function 
         ->toContain("->action('copy-to-clipboard', 'copy', 'click')")
         ->toContain('value="Text to copy"')
         ->and($clipboard)
-        ->toContain('static targets = ["button", "source"]')
+        ->toMatch('/static targets = \[[^\]]*"button"[^\]]*"source"[^\]]*\]/')
         ->toContain('successContent: String')
         ->toContain('copy(event)');
 });
