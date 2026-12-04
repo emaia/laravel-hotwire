@@ -77,3 +77,23 @@ import { attachMorphRecovery } from "@hotwire/_turbo_morph_recovery.js";
 When you extend a vendor controller without forking, you typically don't need to import its helpers directly — they're already loaded as part of the parent class. Import them yourself only when you're composing a *new* controller from scratch and want to reuse the package's primitives.
 
 > The alias resolves to `vendor/emaia/laravel-hotwire/resources/js/controllers/` specifically. Files outside that folder (e.g. `resources/js/helpers/test_stimulus.js` or `resources/js/hotwire/stimulus.js`) are package-internal and aren't exposed via `@hotwire`; import via a vendor-relative path if you genuinely need one of them.
+
+## Events
+
+Package controllers announce public events as `identifier:event`, in kebab-case, through Stimulus `this.dispatch()`:
+`clear-input:cleared`, `multi-select:change`. They bubble from the controller element or from the target the event
+concerns, and each controller's page lists them under **Events**. Listen with a Stimulus action
+(`data-action="clear-input:cleared->auto-submit#submit"`) or `addEventListener`.
+
+A few events are dispatched directly instead: `money-input:change` fires on the input without bubbling, and
+`color-scheme:change` fires on `window`. Listen for them where their pages say they fire.
+
+A subclass registered under another identifier dispatches under that identifier unless the parent fixes the prefix;
+`rich-text` fixes it so `rich-text:*` keeps its name for any subclass.
+
+Controllers that change a form value also dispatch the native `input` or `change` event a browser would, so native
+listeners — `auto-submit`, conditional fields, the application's own handlers — keep working.
+
+Events in the `hotwire:` namespace (`hotwire:overlay-close`, `hotwire:focus-return`, `hotwire:top-layer:show`)
+coordinate package controllers with each other. They are internal and may change in any release; do not dispatch or
+listen to them from application code.

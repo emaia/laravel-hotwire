@@ -15,7 +15,7 @@ test.serial("does not rewrite snapshot metadata while handling keyboard input an
     await mount(`
         <span data-controller="clear-input">
             <input type="search" data-clear-input-target="input" value="Trees" />
-            <button data-clear-input-target="clearButton" class="hidden"></button>
+            <button data-clear-input-target="clearButton" data-state="hidden"></button>
         </span>
     `);
     const input = document.querySelector("input");
@@ -34,8 +34,8 @@ test.serial("does not rewrite snapshot metadata while handling keyboard input an
 
         expect(inputWrites.mock.calls.filter(([name]) => name === "data-hotwire-snapshot")).toHaveLength(0);
         expect(buttonWrites.mock.calls.filter(([name]) => name === "data-hotwire-snapshot")).toHaveLength(0);
-        expect(input.classList.contains("clear-input--touched")).toBe(true);
-        expect(button.classList.contains("hidden")).toBe(false);
+        expect(input.hasAttribute("data-clear-input-filled")).toBe(true);
+        expect(button.dataset.state).toBe("visible");
     } finally {
         inputWrites.mockRestore();
         buttonWrites.mockRestore();
@@ -55,15 +55,15 @@ test.serial("records both target baselines before synchronizing a search focused
         `
         <span data-controller="clear-input">
             <input type="search" data-clear-input-target="input" value="Trees" />
-            <button data-clear-input-target="clearButton" class="hidden"></button>
+            <button data-clear-input-target="clearButton" data-state="hidden"></button>
         </span>
     `,
     );
-    expect(document.querySelector("button").classList.contains("hidden")).toBe(false);
+    expect(document.querySelector("button").dataset.state).toBe("visible");
     const copy = mounted.root.cloneNode(true);
     normalizeSnapshot(copy);
-    expect(copy.querySelector("button").classList.contains("hidden")).toBe(true);
-    expect(copy.querySelector("input").classList.contains("clear-input--touched")).toBe(false);
+    expect(copy.querySelector("button").dataset.state).toBe("hidden");
+    expect(copy.querySelector("input").hasAttribute("data-clear-input-filled")).toBe(false);
 });
 
 test.serial(
@@ -72,7 +72,7 @@ test.serial(
         await mount(`
         <span data-controller="clear-input" class="app-root">
             <input type="search" data-clear-input-target="input" class="app-input" value="Trees" />
-            <button data-clear-input-target="clearButton" class="hidden app-button"></button>
+            <button data-clear-input-target="clearButton" class="app-button" data-state="hidden"></button>
         </span>
     `);
         const input = document.querySelector("input");
@@ -84,14 +84,15 @@ test.serial(
         expect(copy.className).toBe("app-root");
         expect(copy.querySelector("input").className).toBe("app-input");
         expect(copy.querySelector("input").value).toBe("Trees");
-        expect([...copy.querySelector("button").classList].sort()).toEqual(["app-button", "hidden"]);
+        expect(copy.querySelector("button").className).toBe("app-button");
+        expect(copy.querySelector("button").dataset.state).toBe("hidden");
         expect(input.hasAttribute("data-hotwire-escape-clear")).toBe(true);
-        expect(input.classList.contains("clear-input--touched")).toBe(true);
-        expect(document.querySelector("button").classList.contains("hidden")).toBe(false);
+        expect(input.hasAttribute("data-clear-input-filled")).toBe(true);
+        expect(document.querySelector("button").dataset.state).toBe("visible");
     },
 );
 
-test.serial("tracks connection independently of the input's visual touched state", async () => {
+test.serial("tracks connection independently of the input's visual filled state", async () => {
     await mount(`
         <span data-controller="clear-input">
             <input type="search" data-clear-input-target="input" />
@@ -101,12 +102,12 @@ test.serial("tracks connection independently of the input's visual touched state
 
     const input = document.querySelector("input");
     expect(input.hasAttribute("data-hotwire-escape-clear")).toBe(true);
-    expect(input.classList.contains("clear-input--touched")).toBe(false);
+    expect(input.hasAttribute("data-clear-input-filled")).toBe(false);
     mounted.application.unload("clear-input");
     expect(input.hasAttribute("data-hotwire-escape-clear")).toBe(false);
     input.value = "Trees";
     window.dispatchEvent(new Event("pageshow"));
-    expect(input.classList.contains("clear-input--touched")).toBe(false);
+    expect(input.hasAttribute("data-clear-input-filled")).toBe(false);
 });
 
 test.serial("does not advertise Escape clearing for a clearable text input", async () => {
@@ -126,7 +127,7 @@ test.serial("resynchronizes programmatic values on keydown without consuming nor
     await mount(`
         <span data-controller="clear-input">
             <input type="search" data-clear-input-target="input" />
-            <button data-clear-input-target="clearButton" class="hidden"></button>
+            <button data-clear-input-target="clearButton" data-state="hidden"></button>
         </span>
     `);
 
@@ -136,13 +137,13 @@ test.serial("resynchronizes programmatic values on keydown without consuming nor
     const event = new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true });
     input.dispatchEvent(event);
 
-    expect(input.classList.contains("clear-input--touched")).toBe(true);
-    expect(document.querySelector("button").classList.contains("hidden")).toBe(false);
+    expect(input.hasAttribute("data-clear-input-filled")).toBe(true);
+    expect(document.querySelector("button").dataset.state).toBe("visible");
     expect(input.value).toBe("Trees");
     expect(event.defaultPrevented).toBe(false);
 });
 
-test.serial("adds touched class on connect when input has a value", async () => {
+test.serial("adds filled state on connect when input has a value", async () => {
     await mount(`
         <span data-controller="clear-input">
             <input data-clear-input-target="input" value="hello" />
@@ -151,10 +152,10 @@ test.serial("adds touched class on connect when input has a value", async () => 
     `);
 
     const input = document.querySelector("input");
-    expect(input.classList.contains("clear-input--touched")).toBe(true);
+    expect(input.hasAttribute("data-clear-input-filled")).toBe(true);
 });
 
-test.serial("does not add touched class when input is empty", async () => {
+test.serial("does not add filled state when input is empty", async () => {
     await mount(`
         <span data-controller="clear-input">
             <input data-clear-input-target="input" />
@@ -163,7 +164,7 @@ test.serial("does not add touched class when input is empty", async () => {
     `);
 
     const input = document.querySelector("input");
-    expect(input.classList.contains("clear-input--touched")).toBe(false);
+    expect(input.hasAttribute("data-clear-input-filled")).toBe(false);
 });
 
 test.serial("leaves clear button visibility CSS to the shared foundation", async () => {
@@ -177,7 +178,7 @@ test.serial("leaves clear button visibility CSS to the shared foundation", async
     expect(document.head.querySelectorAll("style")).toHaveLength(0);
 });
 
-test.serial("re-applies touched class after turbo:render (morph scenario)", async () => {
+test.serial("re-applies filled state after turbo:render (morph scenario)", async () => {
     await mount(`
         <span data-controller="clear-input">
             <input data-clear-input-target="input" value="hello" />
@@ -186,21 +187,21 @@ test.serial("re-applies touched class after turbo:render (morph scenario)", asyn
     `);
 
     const input = document.querySelector("input");
-    expect(input.classList.contains("clear-input--touched")).toBe(true);
+    expect(input.hasAttribute("data-clear-input-filled")).toBe(true);
 
     // Simulate Turbo morph: idiomorph rewrites the class attribute from
-    // server HTML which does not contain the runtime-added clear-input--touched class.
-    input.classList.remove("clear-input--touched");
+    // server HTML which does not contain the runtime-added data-clear-input-filled attribute.
+    input.removeAttribute("data-clear-input-filled");
     // value remains because the morphed server HTML reflects old() input
     input.value = "morphed content";
 
     document.dispatchEvent(new Event("turbo:render", { bubbles: true }));
     await wait(0);
 
-    expect(input.classList.contains("clear-input--touched")).toBe(true);
+    expect(input.hasAttribute("data-clear-input-filled")).toBe(true);
 });
 
-test.serial("removes touched class after morph when input becomes empty", async () => {
+test.serial("removes filled state after morph when input becomes empty", async () => {
     await mount(`
         <span data-controller="clear-input">
             <input data-clear-input-target="input" value="hello" />
@@ -214,14 +215,14 @@ test.serial("removes touched class after morph when input becomes empty", async 
     document.dispatchEvent(new Event("turbo:render", { bubbles: true }));
     await wait(0);
 
-    expect(input.classList.contains("clear-input--touched")).toBe(false);
+    expect(input.hasAttribute("data-clear-input-filled")).toBe(false);
 });
 
 test.serial("shows button when input receives focus and has a value", async () => {
     await mount(`
         <span data-controller="clear-input">
             <input data-clear-input-target="input" value="hello" />
-            <button data-clear-input-target="clearButton" class="hidden"></button>
+            <button data-clear-input-target="clearButton" data-state="hidden"></button>
         </span>
     `);
 
@@ -231,14 +232,14 @@ test.serial("shows button when input receives focus and has a value", async () =
     input.focus();
     await wait(0);
 
-    expect(button.classList.contains("hidden")).toBe(false);
+    expect(button.dataset.state).toBe("visible");
 });
 
 test.serial("keeps button visible when focus moves to clear button within span", async () => {
     await mount(`
         <span data-controller="clear-input">
             <input data-clear-input-target="input" value="hello" />
-            <button data-clear-input-target="clearButton" class="hidden"></button>
+            <button data-clear-input-target="clearButton" data-state="hidden"></button>
         </span>
     `);
 
@@ -247,21 +248,21 @@ test.serial("keeps button visible when focus moves to clear button within span",
 
     input.focus();
     await wait(0);
-    expect(button.classList.contains("hidden")).toBe(false);
+    expect(button.dataset.state).toBe("visible");
 
     const focusoutEvent = new Event("focusout", { bubbles: true });
     focusoutEvent.relatedTarget = button;
     input.dispatchEvent(focusoutEvent);
     await wait(0);
 
-    expect(button.classList.contains("hidden")).toBe(false);
+    expect(button.dataset.state).toBe("visible");
 });
 
 test.serial("hides button when focus leaves the span", async () => {
     await mount(`
         <span data-controller="clear-input">
             <input data-clear-input-target="input" value="hello" />
-            <button data-clear-input-target="clearButton" class="hidden"></button>
+            <button data-clear-input-target="clearButton" data-state="hidden"></button>
         </span>
         <button id="outside">Outside</button>
     `);
@@ -272,21 +273,21 @@ test.serial("hides button when focus leaves the span", async () => {
 
     input.focus();
     await wait(0);
-    expect(button.classList.contains("hidden")).toBe(false);
+    expect(button.dataset.state).toBe("visible");
 
     const focusoutEvent = new Event("focusout", { bubbles: true });
     focusoutEvent.relatedTarget = outside;
     input.dispatchEvent(focusoutEvent);
     await wait(0);
 
-    expect(button.classList.contains("hidden")).toBe(true);
+    expect(button.dataset.state).toBe("hidden");
 });
 
 test.serial("hides button when input value becomes empty", async () => {
     await mount(`
         <span data-controller="clear-input">
             <input data-clear-input-target="input" value="hello" />
-            <button data-clear-input-target="clearButton" class="hidden"></button>
+            <button data-clear-input-target="clearButton" data-state="hidden"></button>
         </span>
     `);
 
@@ -295,16 +296,16 @@ test.serial("hides button when input value becomes empty", async () => {
 
     input.focus();
     await wait(0);
-    expect(button.classList.contains("hidden")).toBe(false);
+    expect(button.dataset.state).toBe("visible");
 
     input.value = "";
     input.dispatchEvent(new Event("input", { bubbles: true }));
     await wait(0);
 
-    expect(button.classList.contains("hidden")).toBe(true);
+    expect(button.dataset.state).toBe("hidden");
 });
 
-test.serial("dispatches native input before inputCleared when cleared", async () => {
+test.serial("dispatches native input before clear-input:cleared when cleared", async () => {
     await mount(`
         <span data-controller="clear-input">
             <input data-clear-input-target="input" value="hello" />
@@ -317,12 +318,17 @@ test.serial("dispatches native input before inputCleared when cleared", async ()
     const events = [];
 
     input.addEventListener("input", () => events.push(`input:${input.value}`));
-    input.addEventListener("inputCleared", () => events.push(`inputCleared:${input.value}`));
+    let detail;
+    input.addEventListener("clear-input:cleared", (event) => {
+        events.push(`cleared:${input.value}`);
+        detail = event.detail;
+    });
 
-    button.click();
+    button.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
 
     expect(input.value).toBe("");
-    expect(events).toEqual(["input:", "inputCleared:"]);
+    expect(events).toEqual(["input:", "cleared:"]);
+    expect(detail).toEqual({});
 });
 
 for (const attribute of ["disabled", "readonly"]) {
@@ -338,7 +344,7 @@ for (const attribute of ["disabled", "readonly"]) {
         const events = [];
         input.setAttribute(attribute, "");
         input.addEventListener("input", () => events.push("input"));
-        input.addEventListener("inputCleared", () => events.push("inputCleared"));
+        input.addEventListener("clear-input:cleared", () => events.push("clear-input:cleared"));
 
         document.querySelector("button").click();
 
@@ -357,12 +363,12 @@ test.serial("Escape emits the clear contract for search inputs and consumes only
     const input = document.querySelector("input");
     const events = [];
     input.addEventListener("input", () => events.push("input"));
-    input.addEventListener("inputCleared", () => events.push("inputCleared"));
+    input.addEventListener("clear-input:cleared", () => events.push("clear-input:cleared"));
     const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
     input.dispatchEvent(escape);
 
     expect(input.value).toBe("");
-    expect(events).toEqual(["input", "inputCleared"]);
+    expect(events).toEqual(["input", "clear-input:cleared"]);
     expect(escape.defaultPrevented).toBe(true);
     const emptyEscape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
     input.dispatchEvent(emptyEscape);

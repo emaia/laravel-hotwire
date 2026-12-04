@@ -238,9 +238,8 @@ test("syncButtons reflects editor.isActive on connected targets", async () => {
     const boldBtn = document.querySelector("[data-rich-text-toolbar-target='bold']");
     const italicBtn = document.querySelector("[data-rich-text-toolbar-target='italic']");
 
-    expect(boldBtn.classList.contains("is-active")).toBe(true);
     expect(boldBtn.getAttribute("aria-pressed")).toBe("true");
-    expect(italicBtn.classList.contains("is-active")).toBe(false);
+    expect(boldBtn.classList.contains("is-active")).toBe(false);
     expect(italicBtn.getAttribute("aria-pressed")).toBe("false");
 });
 
@@ -249,14 +248,14 @@ test("rich-text:state event from the editor element re-runs syncButtons", async 
     const boldBtn = document.querySelector("[data-rich-text-toolbar-target='bold']");
 
     // Start inactive.
-    expect(boldBtn.classList.contains("is-active")).toBe(false);
+    expect(boldBtn.getAttribute("aria-pressed")).toBe("false");
 
     // Flip the editor state and re-dispatch state.
     editorState.isActiveOverrides = { bold: true };
     const editorEl = document.querySelector("[data-controller~='rich-text']");
     editorEl.dispatchEvent(new CustomEvent("rich-text:state", { bubbles: false }));
 
-    expect(boldBtn.classList.contains("is-active")).toBe(true);
+    expect(boldBtn.getAttribute("aria-pressed")).toBe("true");
 });
 
 test("heading targets reflect isActive per level", async () => {
@@ -269,7 +268,7 @@ test("heading targets reflect isActive per level", async () => {
     await mount(customHtml);
 
     const headingBtn = document.querySelector("[data-rich-text-toolbar-target='heading']");
-    expect(headingBtn.classList.contains("is-active")).toBe(true);
+    expect(headingBtn.getAttribute("aria-pressed")).toBe("true");
 });
 
 // --- action delegation ---
@@ -396,10 +395,9 @@ test("subclass extends activeStates via spread and reflects new targets on syncB
     const tableBtn = document.querySelector("[data-rich-text-toolbar-target='table']");
     const boldBtn = document.querySelector("[data-rich-text-toolbar-target='bold']");
 
-    expect(tableBtn.classList.contains("is-active")).toBe(true);
     expect(tableBtn.getAttribute("aria-pressed")).toBe("true");
     // parent class targets still reflect — inheritance via spread did not drop them
-    expect(boldBtn.classList.contains("is-active")).toBe(true);
+    expect(boldBtn.getAttribute("aria-pressed")).toBe("true");
 });
 
 test("targets without an activeStates entry are skipped by syncButtons (undo/redo)", async () => {
@@ -410,9 +408,8 @@ test("targets without an activeStates entry are skipped by syncButtons (undo/red
     const redoBtn = document.querySelector("[data-rich-text-toolbar-target='redo']");
 
     // undo/redo do not have an isActive state in Tiptap, so they stay inert
-    expect(undoBtn.classList.contains("is-active")).toBe(false);
     expect(undoBtn.getAttribute("aria-pressed")).toBe(null);
-    expect(redoBtn.classList.contains("is-active")).toBe(false);
+    expect(redoBtn.getAttribute("aria-pressed")).toBe(null);
 });
 
 // --- disconnect ---
@@ -428,5 +425,5 @@ test("disconnect detaches the state listener so syncButtons no longer re-runs", 
     const editorEl = document.querySelector("[data-controller~='rich-text']");
     editorEl.dispatchEvent(new CustomEvent("rich-text:state", { bubbles: false }));
 
-    expect(boldBtn.classList.contains("is-active")).toBe(false);
+    expect(boldBtn.getAttribute("aria-pressed")).toBe("false");
 });

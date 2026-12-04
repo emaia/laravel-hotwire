@@ -63,10 +63,10 @@
     @if ($clearable)
     <button
         type="button"
-        class="hidden"
+        data-state="hidden"
         data-slot="{{ $clearButtonSlotName }}"
         data-clear-input-target="clearButton"
-        tabindex="0"
+        @unless ($clearTabbable) tabindex="-1" @endunless
         aria-label="Clear"
     >
         <x-hw::icon name="circle-x" />

@@ -6,6 +6,32 @@ Manual steps required when upgrading to a release that introduces a breaking cha
 
 ## Unreleased
 
+### Clear Input state moves to attributes and its event is renamed
+
+`clear-input` now announces clearing as `clear-input:cleared` instead of `inputCleared`, following the package's
+`identifier:event` convention. Update actions and listeners:
+
+```diff
+- data-action="inputCleared->auto-submit#submit"
++ data-action="clear-input:cleared->auto-submit#submit"
+```
+
+Its visual state no longer uses classes. The input carries `data-clear-input-filled` instead of `clear-input--touched`,
+and the clear button carries `data-state="hidden|visible"` instead of the `hidden` utility class. Replace
+`.clear-input--touched` in custom CSS with `[data-clear-input-filled]`. In hand-written markup, replace `class="hidden"`
+on the clear button with `data-state="hidden"`: the controller toggles that attribute, and the package stylesheet no
+longer safelists the `hidden` utility.
+
+On `type="search"`, the clear button rendered by `<hw:input>` is also out of the tab order now, as the browser's native
+search cancel button is: keyboard users clear a search with Escape. Other clearable types keep the button reachable
+with Tab. Set `clear-tabbable` to override either default. The `clear-input:cleared` event no longer carries the click's
+`detail`.
+
+### Rich Text Toolbar drops the `is-active` class
+
+`rich-text-toolbar` reflects the active formatting only through `aria-pressed="true|false"`. Replace `.is-active` in
+custom toolbar CSS with `[aria-pressed="true"]`.
+
 ### Multi Select dispatches native `change`
 
 Selecting or removing options in `<hw:multi-select>`, including select all and clear all, now dispatches a native

@@ -50,7 +50,7 @@ instance.
 | Event                    | Detail                       | Description                                              |
 |--------------------------|------------------------------|----------------------------------------------------------|
 | `rich-text:ready`        | `{ editor }`                 | Fires once after the Tiptap editor is constructed.        |
-| `rich-text:state`        | `{ editor }`                 | Fires after connect and on every selection or content change. Toolbars listen for this to resync `is-active` states. |
+| `rich-text:state`        | `{ editor }`                 | Fires after connect and on every selection or content change. Toolbars listen for this to resync `aria-pressed` states. |
 | `rich-text:change`       | `{ html, json }`             | Fires when the document changes (typing, command, paste). |
 | `rich-text:focus`        | —                            | Fires when the editor gains focus.                        |
 | `rich-text:blur`         | —                            | Fires when the editor loses focus.                        |

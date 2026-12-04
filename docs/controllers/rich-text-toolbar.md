@@ -3,7 +3,7 @@
 Optional toolbar paired with the [`rich-text`](rich-text.md) controller via a Stimulus outlet.
 Provides the standard formatting actions (bold, italic, underline, strike, inline code, lists,
 blockquote, code block, horizontal rule, link, headings, undo, redo) and keeps each button's
-`is-active` class + `aria-pressed` attribute
+`aria-pressed` attribute
 in sync with the editor's current selection.
 
 **Identifier:** `rich-text-toolbar`
@@ -37,8 +37,8 @@ toolbar's listener catches the event regardless of the editor's registered ident
 
 ## Targets
 
-Each button is registered as a target named after the action it triggers, so `syncButtons` can flip
-the `is-active` class without re-querying the DOM:
+Each button is registered as a target named after the action it triggers, so `syncButtons` can update
+`aria-pressed` without re-querying the DOM:
 
 | Target        | Reflects                                |
 |---------------|-----------------------------------------|
@@ -170,15 +170,11 @@ default is `type="submit"` and clicks submit the surrounding form instead of tog
 
 ## Styling the active state
 
-`syncButtons` toggles two things on each tracked target:
-
-- The CSS class `is-active`
-- The attribute `aria-pressed="true|false"`
-
-Style either one to communicate the current state:
+`syncButtons` sets `aria-pressed="true|false"` on each tracked target. It is both the accessible state and the styling
+hook:
 
 ```css
-.my-toolbar button.is-active {
+.my-toolbar button[aria-pressed="true"] {
     background: var(--accent);
     color: white;
 }

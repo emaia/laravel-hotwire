@@ -1663,7 +1663,7 @@ test.serial("clearable search reset restores filtered options", async () => {
     expect(option("paused").hidden).toBe(true);
 
     search.value = "";
-    search.dispatchEvent(new CustomEvent("inputCleared", { bubbles: true }));
+    search.dispatchEvent(new CustomEvent("clear-input:cleared", { bubbles: true }));
 
     expect(option("paused").hidden).toBe(false);
 });
@@ -1851,7 +1851,7 @@ async function mount({ values = "", options = null, optionMarkup = null, validat
     const searchMarkup = clearableSearch
         ? `<span data-controller="clear-input">
             <input data-multi-select-target="search" data-clear-input-target="input" type="text">
-            <button type="button" class="hidden" data-slot="clear-input-button" data-clear-input-target="clearButton">Clear</button>
+            <button type="button" data-state="hidden" data-slot="clear-input-button" data-clear-input-target="clearButton">Clear</button>
         </span>`
         : '<input data-multi-select-target="search" type="text">';
 

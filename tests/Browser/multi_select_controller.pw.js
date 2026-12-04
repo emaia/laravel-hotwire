@@ -4,7 +4,7 @@ import { readControllerSource as readFile } from "./support/controller_source.js
 test("search clear button is tabbable and Space toggles focused options", async ({ page }) => {
     await page.setContent(`
         <style>
-            .hidden { display: none; }
+            [data-clear-input-target="clearButton"][data-state="hidden"] { display: none; }
             [data-multi-select-target="trigger"] { width: 180px; }
             [data-multi-select-target="content"] { width: var(--anchor-width); }
         </style>
@@ -21,7 +21,7 @@ test("search clear button is tabbable and Space toggles focused options", async 
             <div data-multi-select-target="content" data-state="closed" data-motion="default" hidden inert>
                 <span data-controller="clear-input">
                     <input data-slot="multi-select-search" data-multi-select-target="search" data-clear-input-target="input" type="text">
-                    <button type="button" class="hidden" data-slot="clear-input-button" data-clear-input-target="clearButton">Clear</button>
+                    <button type="button" data-state="hidden" data-slot="clear-input-button" data-clear-input-target="clearButton">Clear</button>
                 </span>
                 <button type="button" data-multi-select-target="selectAll" aria-pressed="false">Select all</button>
                 <div role="listbox" aria-multiselectable="true">

@@ -227,8 +227,8 @@ test("structural component selectors work before their controllers connect", asy
             <span id="system-icon" data-slot="color-scheme-icon" data-mode-icon="system"></span>
         </button>
         <span id="input-wrapper" data-slot="input-wrapper" data-clearable="true">
-            <input id="clearable" class="clear-input--touched" data-slot="input" data-clear-input-target="input" value="Search">
-            <button id="clear" class="hidden" data-slot="clear-input-button" data-clear-input-target="clearButton">Clear</button>
+            <input id="clearable" data-clear-input-filled data-slot="input" data-clear-input-target="input" value="Search">
+            <button id="clear" data-state="hidden" data-slot="clear-input-button" data-clear-input-target="clearButton">Clear</button>
         </span>
         <div id="embed" data-slot="video-embed"><iframe id="frame" data-slot="video-embed-frame"></iframe></div>
     `);
@@ -241,6 +241,7 @@ test("structural component selectors work before their controllers connect", asy
     await expect(page.locator("#system-icon")).toHaveCSS("display", "none");
 
     await expect(page.locator("#input-wrapper")).toHaveCSS("position", "relative");
+    await expect(page.locator("#clear")).toBeHidden();
     await page.locator("#clearable").hover();
     await expect(page.locator("#clear")).toBeVisible();
 
@@ -458,16 +459,16 @@ test("clear input visibility supports structural-only slot and target hooks", as
     await page.setContent(`
         <style>${foundationCss}</style>
         <span>
-            <input id="slot-input" class="clear-input--touched" value="Slot">
-            <button id="slot-clear" class="hidden" data-slot="clear-input-button">Clear slot</button>
+            <input id="slot-input" data-clear-input-filled value="Slot">
+            <button id="slot-clear" data-state="hidden" data-slot="clear-input-button">Clear slot</button>
         </span>
         <span>
-            <input id="target-input" class="clear-input--touched" value="Target">
-            <button id="target-clear" class="hidden" data-clear-input-target="clearButton">Clear target</button>
+            <input id="target-input" data-clear-input-filled value="Target">
+            <button id="target-clear" data-state="hidden" data-clear-input-target="clearButton">Clear target</button>
         </span>
         <span style="--clear-input-button-display: grid">
-            <input id="custom-input" class="clear-input--touched" value="Custom">
-            <button id="custom-clear" class="hidden" data-slot="clear-input-button">Clear custom</button>
+            <input id="custom-input" data-clear-input-filled value="Custom">
+            <button id="custom-clear" data-state="hidden" data-slot="clear-input-button">Clear custom</button>
         </span>
     `);
 

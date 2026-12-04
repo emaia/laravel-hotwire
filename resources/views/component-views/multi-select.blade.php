@@ -104,6 +104,7 @@
                     error-key=""
                     :old="false"
                     type="search"
+                    :clear-tabbable="true"
                     data-slot="{{ $searchSlotName }}"
                     data-multi-select-target="search"
                     placeholder="{{ $searchPlaceholder }}"

@@ -3,7 +3,7 @@
 Enhances server-rendered multi-select markup with open/close behavior, search, multi-value selection, select-all,
 maximum selection limits, validation proxy updates and Floating UI positioning.
 
-When the search input is rendered with the package `clear-input` controller, `inputCleared` resets the option filter.
+When the search input is rendered with the package `clear-input` controller, `clear-input:cleared` resets the option filter.
 The optional select-all target is treated as a button action, and the empty target is a status message outside the
 listbox option semantics.
 

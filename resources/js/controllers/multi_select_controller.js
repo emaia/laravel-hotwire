@@ -124,7 +124,7 @@ export default class extends Controller {
         }
         if (this.hasSearchTarget) {
             this.searchTarget.removeEventListener("input", this.onSearchInput);
-            this.searchTarget.removeEventListener("inputCleared", this.onSearchInput);
+            this.searchTarget.removeEventListener("clear-input:cleared", this.onSearchInput);
             this.searchTarget.removeEventListener("keydown", this.onSearchKeydown);
         }
         this.element.removeAttribute("data-hotwire-escape-scope");
@@ -172,13 +172,13 @@ export default class extends Controller {
 
     searchTargetConnected(search) {
         search.addEventListener("input", this.onSearchInput);
-        search.addEventListener("inputCleared", this.onSearchInput);
+        search.addEventListener("clear-input:cleared", this.onSearchInput);
         search.addEventListener("keydown", this.onSearchKeydown);
     }
 
     searchTargetDisconnected(search) {
         search.removeEventListener("input", this.onSearchInput);
-        search.removeEventListener("inputCleared", this.onSearchInput);
+        search.removeEventListener("clear-input:cleared", this.onSearchInput);
         search.removeEventListener("keydown", this.onSearchKeydown);
     }
 
