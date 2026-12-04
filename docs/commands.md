@@ -141,10 +141,11 @@ php artisan hotwire:controllers [controllers...] [--all] [--outdated] [--force] 
 | `--all`      | `false` | Publish every package controller.                                           |
 | `--outdated` | `false` | Update published package-owned controllers that differ from package source. |
 | `--force`    | `false` | Replace differing package-owned files without prompting.                    |
-| `--list`     | `false` | Print the available controllers and local publication status.               |
+| `--list`     | `false` | Print the available controllers and where each one loads from.              |
 
 With no selection, the command opens a multiselect in an interactive terminal and prints the list in non-interactive
-mode. Publishing also copies shared package helpers imported by the selected controllers.
+mode. The list uses the same status labels as [`hotwire:components`](#hotwirecomponents). Publishing also copies shared
+package helpers imported by the selected controllers.
 
 Package controllers already auto-load from `vendor`; publishing is optional and intended only for source customization.
 The package marker is an explicit opt-in to future updates. A user-owned file without that marker is never overwritten,
@@ -166,12 +167,17 @@ php artisan hotwire:components
 
 This command has no command-specific arguments or options.
 
-The output includes the component name, configured Blade tag, controller identifier and local publication status. The
-status is about customization files under `resources/js/controllers`, not controller availability:
+The output includes the component name, configured Blade tag, controller identifier and where each controller loads
+from. `hotwire:check` and `hotwire:controllers --list` report controllers with the same labels:
 
-- `not published` means the package controller will load directly from `vendor`;
+- `auto-loaded from vendor` means there is no local copy and the package controller loads directly from `vendor`, which
+  is the normal state;
 - `up to date` means the local published copy matches package source;
-- `outdated` means the local copy differs from package source.
+- `outdated` means a published copy still marked as coming from the package differs from package source;
+  `hotwire:check --fix` refreshes it;
+- `diverged (user-owned)` means the local copy was customized and no longer carries the package marker; it is left alone;
+- `application override (<path>)` means an application controller with the same identifier at another path under
+  `resources/js/controllers` replaces the package controller.
 
 Use `hotwire:docs --list --component` when you need the component catalog grouped by category rather than publication
 status.

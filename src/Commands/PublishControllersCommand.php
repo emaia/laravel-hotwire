@@ -4,10 +4,13 @@ namespace Emaia\LaravelHotwire\Commands;
 
 use Emaia\LaravelHotwire\Registry\HotwireRegistry;
 use Emaia\LaravelHotwire\Support\ControllerImports;
+use Emaia\LaravelHotwire\Support\ControllerResolver;
+use Emaia\LaravelHotwire\Support\ControllerStatusInspector;
 use Emaia\LaravelHotwire\Support\PackageMarker;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Filesystem\Filesystem;
+use RuntimeException;
 
 use function Laravel\Prompts\confirm;
 use function Laravel\Prompts\info;
@@ -60,28 +63,38 @@ class PublishControllersCommand extends Command
     {
         if ($this->option('list') || ! $this->input->isInteractive()) {
             $targetBase = resource_path('js/controllers');
-
-            $this->table(
-                ['Namespace', 'Controller', 'Stimulus Identifier', 'File', 'Status'],
-                collect($available)->map(function ($controller) use ($targetBase) {
-                    $targetFile = $this->targetFile($targetBase, $controller);
-
-                    $status = match (true) {
-                        ! $this->files->exists($targetFile) => '-',
-                        $this->files->hash($controller['source_file']) === $this->files->hash($targetFile) => 'up to date',
-                        ! $this->marker->isPackageOwned($targetFile) => 'outdated (user-owned)',
-                        default => 'outdated',
-                    };
-
-                    return [
-                        $controller['relative_dir'] ?: '(top-level)',
-                        $controller['name'],
-                        $controller['identifier'],
-                        $controller['filename'],
-                        $status,
-                    ];
-                })->toArray()
+            $registry = HotwireRegistry::make();
+            $inspector = new ControllerStatusInspector(
+                $this->files,
+                $this->marker,
+                new ControllerResolver($this->files, $registry, $targetBase),
+                $targetBase,
+                $registry->basePath(),
             );
+
+            $rows = [];
+
+            foreach ($available as $controller) {
+                $definition = $registry->requireController($controller['identifier']);
+
+                try {
+                    $status = $inspector->controller($definition)->label();
+                } catch (RuntimeException $exception) {
+                    warning($exception->getMessage());
+
+                    return self::FAILURE;
+                }
+
+                $rows[] = [
+                    $controller['relative_dir'] ?: '(top-level)',
+                    $controller['name'],
+                    $controller['identifier'],
+                    $controller['filename'],
+                    $status,
+                ];
+            }
+
+            $this->table(['Namespace', 'Controller', 'Stimulus Identifier', 'File', 'Status'], $rows);
 
             if ($this->option('list')) {
                 $this->line('');

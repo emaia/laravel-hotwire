@@ -317,12 +317,37 @@ it('shows up to date and outdated statuses in --list', function () {
 
     $outdated = targetFor($this->targetDir, 'auto-select');
     File::ensureDirectoryExists(dirname($outdated));
-    File::put($outdated, '// modified');
+    File::put($outdated, "// @hotwire-package\n// modified");
 
     $this->artisan('hotwire:controllers --list')
         ->expectsOutputToContain('up to date')
         ->expectsOutputToContain('outdated')
         ->assertSuccessful();
+});
+
+it('shows controllers without a published copy as auto-loaded from vendor in --list', function () {
+    $this->artisan('hotwire:controllers --list')
+        ->expectsOutputToContain('auto-loaded from vendor')
+        ->assertSuccessful();
+});
+
+it('shows an application controller at another path as an override in --list', function () {
+    File::ensureDirectoryExists($this->targetDir.'/custom/controllers');
+    File::put($this->targetDir.'/custom/controllers/modal_controller.js', 'export default class {}');
+
+    $this->artisan('hotwire:controllers --list')
+        ->expectsOutputToContain('application override (custom/controllers/modal_controller.js)')
+        ->assertSuccessful();
+});
+
+it('fails --list when the application defines a package controller twice', function () {
+    File::ensureDirectoryExists($this->targetDir.'/custom/controllers');
+    File::put($this->targetDir.'/modal_controller.js', 'export default class {}');
+    File::put($this->targetDir.'/custom/controllers/modal_controller.js', 'export default class {}');
+
+    $this->artisan('hotwire:controllers --list')
+        ->expectsOutputToContain('Controller [modal] is ambiguous')
+        ->assertFailed();
 });
 
 // --- Shared dep lifecycle ---
@@ -592,12 +617,13 @@ it('excludes user-owned controllers from --outdated', function () {
         ->assertSuccessful();
 });
 
-it('labels user-owned controllers as "outdated (user-owned)" in --list', function () {
+it('labels user-owned controllers as "diverged (user-owned)" in --list', function () {
     $userFile = targetFor($this->targetDir, 'modal');
     File::ensureDirectoryExists(dirname($userFile));
     File::put($userFile, "// user code\nexport default class {}\n");
 
     $this->artisan('hotwire:controllers --list')
-        ->expectsOutputToContain('outdated (user-owned)')
+        ->expectsOutputToContain('diverged (user-owned)')
+        ->doesntExpectOutputToContain('outdated (user-owned)')
         ->assertSuccessful();
 });

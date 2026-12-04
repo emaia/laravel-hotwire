@@ -11,6 +11,7 @@ use Emaia\LaravelHotwire\Support\ControllerLoadConfiguration;
 use Emaia\LaravelHotwire\Support\ControllerLoadPlan;
 use Emaia\LaravelHotwire\Support\ControllerOrigin;
 use Emaia\LaravelHotwire\Support\ControllerResolver;
+use Emaia\LaravelHotwire\Support\ControllerStatusInspector;
 use Emaia\LaravelHotwire\Support\CssImports;
 use Emaia\LaravelHotwire\Support\CssModuleManifest;
 use Emaia\LaravelHotwire\Support\CssPresetFiles;
@@ -21,6 +22,7 @@ use Emaia\LaravelHotwire\Support\PackageMarker;
 use Emaia\LaravelHotwire\Support\PinnedHotwireBuild;
 use Emaia\LaravelHotwire\Support\PresetSourceException;
 use Emaia\LaravelHotwire\Support\PresetSourceResolver;
+use Emaia\LaravelHotwire\Support\PublishedCopy;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Filesystem\Filesystem;
@@ -73,6 +75,8 @@ class CheckCommand extends Command
 
     private ?ControllerResolver $controllerResolver = null;
 
+    private ?ControllerStatusInspector $statusInspector = null;
+
     public function __construct(
         private readonly Filesystem $files,
         private readonly PackageInstaller $packageInstaller,
@@ -111,6 +115,13 @@ class CheckCommand extends Command
         try {
             $configuration = ControllerLoadConfiguration::fromConfig();
             $this->controllerResolver = new ControllerResolver($this->files, $registry, $targetBase);
+            $this->statusInspector = new ControllerStatusInspector(
+                $this->files,
+                $this->marker,
+                $this->controllerResolver,
+                $targetBase,
+                $registry->basePath(),
+            );
             $this->validateLazyLoaderVersion();
             $policyDrift = $this->detectControllerLoaderDrift($registry, $configuration);
             $configuredControllers = $this->configuredPackageControllers($registry, $configuration);
@@ -259,6 +270,7 @@ class CheckCommand extends Command
         $this->viewOverrideLines = [];
         $this->styleFixes = [];
         $this->controllerResolver = null;
+        $this->statusInspector = null;
     }
 
     /**
@@ -490,16 +502,21 @@ class CheckCommand extends Command
                 continue;
             }
 
-            $targetFile = $controller->relativeDir() === ''
-                ? resource_path('js/controllers/'.$controller->filename())
-                : resource_path('js/controllers/'.$controller->relativeDir().'/'.$controller->filename());
-
-            if (! $this->isApplicationOverride($controller, resource_path('js/controllers'), $targetFile)) {
+            if ($this->statusInspector()->controller($controller)->overridePath === null) {
                 $controllers[$identifier] = $controller;
             }
         }
 
         return $controllers;
+    }
+
+    private function statusInspector(): ControllerStatusInspector
+    {
+        if ($this->statusInspector === null) {
+            throw new LogicException('Controller status inspector has not been initialized.');
+        }
+
+        return $this->statusInspector;
     }
 
     private function resolver(): ControllerResolver
@@ -1208,7 +1225,7 @@ class CheckCommand extends Command
         ksort($standaloneControllers);
 
         foreach ($standaloneControllers as $controller) {
-            $this->checkController($controller, $targetBase, $controllersBase, $registry->basePath(), 'standalone', $issues, $controllers, $seenDeps);
+            $this->checkController($controller, $targetBase, $controllersBase, 'standalone', $issues, $controllers, $seenDeps);
         }
 
         return ['issues' => $issues, 'controllers' => $controllers];
@@ -1248,7 +1265,7 @@ class CheckCommand extends Command
 
             foreach ($registry->controllersForComponent($component) as $controller) {
                 $reported[$controller->identifier] = true;
-                $this->checkController($controller, $targetBase, $controllersBase, $registry->basePath(), $tag, $issues, $controllers, $seenDeps);
+                $this->checkController($controller, $targetBase, $controllersBase, $tag, $issues, $controllers, $seenDeps);
             }
         }
 
@@ -1269,31 +1286,26 @@ class CheckCommand extends Command
         ControllerDefinition $controller,
         string $targetBase,
         string $controllersBase,
-        string $packageBasePath,
         string $origin,
         array &$issues,
         array &$controllers,
         array &$seenDeps,
     ): void {
-        $sourceFile = $controller->sourcePath($packageBasePath);
-        $targetFile = $controller->relativeDir() === ''
-            ? "$targetBase/{$controller->filename()}"
-            : "$targetBase/{$controller->relativeDir()}/{$controller->filename()}";
-
-        $localOverride = $this->isApplicationOverride(
-            $controller,
-            $targetBase,
-            $targetFile,
-        );
+        $controllerStatus = $this->statusInspector()->controller($controller);
+        $sourceFile = $controllerStatus->sourceFile;
+        $targetFile = $controllerStatus->targetFile;
+        $localOverride = $controllerStatus->overridePath !== null;
 
         if (! $localOverride) {
             $controllers[$controller->identifier] = $controller;
         }
-        [$status, $symbol, $color] = $this->resolveStatus($targetFile, $sourceFile);
+
+        $status = $controllerStatus->label();
+        [$symbol, $color] = $this->statusPresentation($controllerStatus->copy, $localOverride);
 
         $line = "  <$color>$symbol</$color>  $controller->identifier  $status  <fg=gray>(used by $origin)</>";
 
-        if ($status === 'up to date' || $status === 'auto-loaded from vendor') {
+        if ($localOverride || in_array($controllerStatus->copy, [PublishedCopy::Missing, PublishedCopy::UpToDate], true)) {
             if ($origin === 'standalone') {
                 $this->okStandaloneLines[] = $line;
             } else {
@@ -1303,7 +1315,7 @@ class CheckCommand extends Command
             $problem = ['key' => $controller->identifier, 'line' => $line];
 
             // User-owned divergence is informational: --fix can't (and shouldn't) touch it.
-            if ($status !== 'diverged (user-owned)') {
+            if ($controllerStatus->needsAttention()) {
                 $problem['fix'] = "controller:{$controller->identifier}";
                 $issues[] = [
                     'identifier' => $controller->identifier,
@@ -1315,25 +1327,9 @@ class CheckCommand extends Command
             $this->problemLines[] = $problem;
         }
 
-        if (! $localOverride) {
+        if (! $localOverride && $controllerStatus->copy !== PublishedCopy::Missing) {
             $this->reportSharedDeps($controller, $sourceFile, $controllersBase, $targetBase, $issues, $seenDeps);
         }
-    }
-
-    private function isApplicationOverride(
-        ControllerDefinition $controller,
-        string $targetBase,
-        string $packageTargetFile,
-    ): bool {
-        $resolved = $this->resolver()->resolve($controller->identifier);
-
-        if ($resolved->origin !== ControllerOrigin::Application) {
-            return false;
-        }
-
-        $applicationFile = $targetBase.'/'.substr($resolved->loaderPath, 2);
-
-        return $applicationFile !== $packageTargetFile;
     }
 
     /**
@@ -1354,13 +1350,6 @@ class CheckCommand extends Command
         array &$issues,
         array &$seenDeps,
     ): void {
-        $controllerTarget = $controller->relativeDir() === ''
-            ? "$targetBase/{$controller->filename()}"
-            : "$targetBase/{$controller->relativeDir()}/{$controller->filename()}";
-
-        if (! $this->files->exists($controllerTarget)) {
-            return;
-        }
 
         $deps = $this->imports->sharedDependencies($sourceFile, $controllersBase);
         usort($deps, fn (string $a, string $b) => strcmp(basename($a), basename($b)));
@@ -1374,16 +1363,19 @@ class CheckCommand extends Command
             $seenDeps[$depTarget] = true;
 
             $name = basename($depSource);
-            [$status, $symbol, $color] = $this->resolveStatus($depTarget, $depSource, true);
+            $copy = $this->statusInspector()->publishedCopy($depTarget, $depSource);
+            // The controller is published, so its relative import needs the helper beside it.
+            $status = $copy === PublishedCopy::Missing ? 'not published' : $copy->label();
+            [$symbol, $color] = $copy === PublishedCopy::Missing ? ['✗', 'error'] : $this->statusPresentation($copy, false);
 
             $line = "  <$color>$symbol</$color>  $name  $status  <fg=gray>(required by $controller->identifier)</>";
 
-            if ($status === 'up to date' || $status === 'auto-loaded from vendor') {
+            if ($copy === PublishedCopy::UpToDate) {
                 $this->okHelperLines[] = ['key' => $name, 'line' => $line];
             } else {
                 $problem = ['key' => $name, 'line' => $line];
 
-                if ($status !== 'diverged (user-owned)') {
+                if ($copy !== PublishedCopy::Diverged) {
                     $problem['fix'] = "controller:{$name}";
                     $issues[] = [
                         'identifier' => $name,
@@ -1397,24 +1389,14 @@ class CheckCommand extends Command
         }
     }
 
-    /** @return array{string, string, string} [status, symbol, color] */
-    private function resolveStatus(string $targetFile, string $sourceFile, bool $isRequired = false): array
+    /** @return array{string, string} [symbol, color] */
+    private function statusPresentation(PublishedCopy $copy, bool $override): array
     {
-        if (! $this->files->exists($targetFile)) {
-            return $isRequired
-                ? ['not published', '✗', 'error']
-                : ['auto-loaded from vendor', '✓', 'info'];
-        }
-
-        if ($this->files->exists($sourceFile) && $this->files->hash($sourceFile) !== $this->files->hash($targetFile)) {
-            if (! $this->marker->isPackageOwned($targetFile)) {
-                return ['diverged (user-owned)', '~', 'comment'];
-            }
-
-            return ['outdated', '!', 'comment'];
-        }
-
-        return ['up to date', '✓', 'info'];
+        return match (true) {
+            $override, $copy === PublishedCopy::Missing, $copy === PublishedCopy::UpToDate => ['✓', 'info'],
+            $copy === PublishedCopy::Outdated => ['!', 'comment'],
+            default => ['~', 'comment'],
+        };
     }
 
     /**

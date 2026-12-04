@@ -82,10 +82,40 @@ it('shows dash for component with no controller dependency', function () {
         ->assertSuccessful();
 });
 
-it('shows not published when controller file is absent', function () {
+it('shows controllers without a published copy as auto-loaded from vendor', function () {
+    Artisan::call('hotwire:components');
+    $output = Artisan::output();
+
+    expect($output)->toContain('auto-loaded from vendor')
+        ->not->toContain('not published');
+});
+
+it('shows a user-owned published controller as diverged rather than outdated', function () {
+    File::ensureDirectoryExists($this->targetDir);
+    File::put($this->targetDir.'/modal_controller.js', 'export default class {}');
+
     $this->artisan('hotwire:components')
-        ->expectsOutputToContain('not published')
+        ->expectsOutputToContain('diverged (user-owned)')
         ->assertSuccessful();
+});
+
+it('shows an application controller at another path as an override', function () {
+    File::ensureDirectoryExists($this->targetDir.'/custom/controllers');
+    File::put($this->targetDir.'/custom/controllers/modal_controller.js', 'export default class {}');
+
+    $this->artisan('hotwire:components')
+        ->expectsOutputToContain('application override (custom/controllers/modal_controller.js)')
+        ->assertSuccessful();
+});
+
+it('fails when the application defines a component controller twice', function () {
+    File::ensureDirectoryExists($this->targetDir.'/custom/controllers');
+    File::put($this->targetDir.'/modal_controller.js', 'export default class {}');
+    File::put($this->targetDir.'/custom/controllers/modal_controller.js', 'export default class {}');
+
+    $this->artisan('hotwire:components')
+        ->expectsOutputToContain('Controller [modal] is ambiguous')
+        ->assertFailed();
 });
 
 it('shows up to date when installed controller matches package version', function () {
@@ -102,7 +132,7 @@ it('shows up to date when installed controller matches package version', functio
 it('shows outdated when installed controller differs from package version', function () {
     $target = $this->targetDir.'/modal_controller.js';
     File::ensureDirectoryExists(dirname($target));
-    File::put($target, '// modified');
+    File::put($target, "// @hotwire-package\n// modified");
 
     $this->artisan('hotwire:components')
         ->expectsOutputToContain('outdated')

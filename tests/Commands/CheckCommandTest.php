@@ -1239,6 +1239,18 @@ it('does not double-report a controller used by both a component and standalone'
         ->and(substr_count($output, 'used by standalone'))->toBe(0);
 });
 
+it('reports a local override at another path as an application override', function () {
+    File::ensureDirectoryExists($this->targetDir.'/custom/controllers');
+    File::put($this->targetDir.'/custom/controllers/modal_controller.js', 'export default class {}');
+    writeView('page.blade.php', '<x-hw::modal>x</x-hw::modal>');
+
+    Artisan::call('hotwire:check --no-interaction');
+    $output = Artisan::output();
+
+    expect($output)->toContain('modal  application override (custom/controllers/modal_controller.js)')
+        ->not->toContain('modal  auto-loaded from vendor');
+});
+
 it('does not double-report a local override used by both a component and standalone', function () {
     File::ensureDirectoryExists($this->targetDir.'/custom/controllers');
     File::put($this->targetDir.'/custom/controllers/modal_controller.js', 'export default class {}');
