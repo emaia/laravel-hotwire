@@ -112,8 +112,8 @@ state:
 
 A new `src` supersedes the old request. Disconnect cancels work; reconnecting the same element restarts interrupted
 work and keeps a result that was already ready or unavailable. When the page refreshes with a Turbo morph, a ready
-image stays in place and an unavailable one tries again, so refreshing the page once the thumbnail is generated
-shows it.
+image stays in place, an unavailable one tries again, and a pending one that now renders with `ready` is checked
+right away, so refreshing the page once the thumbnail is generated shows it.
 
 The component retries the same URL and puts the successfully decoded request node in the page. It neither
 cache-busts the URL nor assigns a second `src` to display the result. Configure pending responses to allow retries

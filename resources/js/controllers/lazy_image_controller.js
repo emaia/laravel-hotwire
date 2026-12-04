@@ -24,7 +24,7 @@ export default class extends Controller {
         if (this.managed) {
             rememberSnapshotState(this.element, { attributes: ["data-state", "data-lazy-image-active"] });
             this.element.addEventListener("turbo:before-morph-attribute", this.keepRuntimeAttribute);
-            this.element.addEventListener("turbo:morph-element", this.retryAfterMorph);
+            this.element.addEventListener("turbo:morph-element", this.reconcileAfterMorph);
             this.element.ownerDocument.addEventListener("visibilitychange", this.followPageVisibility);
         }
         this.syncSource();
@@ -34,7 +34,7 @@ export default class extends Controller {
         this.connected = false;
         this.stop();
         this.element.removeEventListener("turbo:before-morph-attribute", this.keepRuntimeAttribute);
-        this.element.removeEventListener("turbo:morph-element", this.retryAfterMorph);
+        this.element.removeEventListener("turbo:morph-element", this.reconcileAfterMorph);
         this.element.ownerDocument.removeEventListener("visibilitychange", this.followPageVisibility);
     }
 
@@ -55,15 +55,26 @@ export default class extends Controller {
         const { attributeName } = event.detail;
         if (
             (event.target === this.element && ["data-state", "data-lazy-image-active"].includes(attributeName)) ||
-            (event.target === this.result?.image && attributeName === "src")
+            (event.target === (this.run?.image ?? this.result?.image) && attributeName === "src")
         ) event.preventDefault();
     };
 
-    retryAfterMorph = (event) => {
-        if (event.target !== this.element || this.element.dataset.state !== "unavailable") return;
-        this.result = null;
-        this.syncSource();
+    reconcileAfterMorph = (event) => {
+        if (event.target !== this.element) return;
+        if (this.element.dataset.state === "unavailable") {
+            this.result = null;
+            this.syncSource();
+        } else if (event.detail?.newElement?.dataset.state === "ready") {
+            this.checkNow(this.run);
+        }
     };
+
+    checkNow(run) {
+        if (!run?.started || run.paused || run.probe || !this.isCurrent(run)) return;
+        if (run.retry !== undefined) this.clearRetryTimer(run.retry);
+        run.retry = undefined;
+        this.poll();
+    }
 
     followPageVisibility = () => {
         const run = this.run;

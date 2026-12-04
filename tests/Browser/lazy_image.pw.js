@@ -178,6 +178,23 @@ test("the viewer strip hides a pending thumbnail until the image is ready", asyn
     await expect(pending).toHaveCSS("visibility", "visible");
 });
 
+test("a morph that renders the same source as ready checks it right away instead of waiting for the next attempt", async ({ page }) => {
+    let requests = 0;
+    await page.route(`${url}/miniature.svg`, (route) => ++requests === 1
+        ? route.fulfill({ status: 404, headers: { "Cache-Control": "no-store" } })
+        : route.fulfill(picture(80, 60)));
+    const thumb = await setup(page, "slow");
+    await expect.poll(() => requests).toBe(1);
+    await expect(thumb).toHaveAttribute("data-state", "loading");
+
+    await morph(page, "/miniature.svg", "First photo", { ready: true });
+    await expect(thumb).toHaveAttribute("data-state", "ready", { timeout: 2000 });
+    await expect(thumb.locator(image)).toBeVisible();
+    await expect(thumb.locator(image)).toHaveJSProperty("naturalWidth", 80);
+    expect(requests).toBe(2);
+    expect(await events(page)).toEqual([{ state: "ready", src: "/miniature.svg", displayed: true }]);
+});
+
 test("waits until the image nears the viewport before requesting it", async ({ page }) => {
     let requests = 0;
     await page.route(`${url}/miniature.svg`, (route) => {
@@ -295,14 +312,18 @@ async function reattach(page) {
     )).toBe(true);
 }
 
-function morph(page, src, alt) {
-    return page.evaluate(({ src, alt }) => {
+function morph(page, src, alt, { ready = false } = {}) {
+    return page.evaluate(({ src, alt, ready }) => {
         const template = document.createElement("template");
         template.innerHTML = window.serverImage;
         template.content.firstElementChild.setAttribute("data-lazy-image-url-value", src);
         template.content.querySelector("img").alt = alt;
+        if (ready) {
+            template.content.firstElementChild.dataset.state = "ready";
+            template.content.querySelector("img").setAttribute("src", src);
+        }
         window.Turbo.renderStreamMessage(
             `<turbo-stream action="replace" method="morph" target="thumb"><template>${template.innerHTML}</template></turbo-stream>`,
         );
-    }, { src, alt });
+    }, { src, alt, ready });
 }
