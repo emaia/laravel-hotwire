@@ -3,6 +3,8 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { mountController, mountMultipleControllers, wait } from "../../resources/js/helpers/test_stimulus.js";
 import DrawerController from "../../resources/js/controllers/drawer_controller.js";
 import ModalController from "../../resources/js/controllers/modal_controller.js";
+import AutoSubmitController from "../../resources/js/controllers/auto_submit_controller.js";
+import ConditionalFieldsController from "../../resources/js/controllers/conditional_fields_controller.js";
 
 const floatingCleanup = mock(() => {});
 const autoUpdate = mock((_anchor, _floating, update) => {
@@ -33,6 +35,7 @@ mock.module("@floating-ui/dom", () => ({
 const { default: MultiSelectController } = await import("../../resources/js/controllers/multi_select_controller.js");
 
 let mounted;
+let bodyListeners = [];
 
 beforeEach(() => {
     floatingCleanup.mockClear();
@@ -48,9 +51,25 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
+    bodyListeners.forEach(([type, handler]) => document.body.removeEventListener(type, handler));
+    bodyListeners = [];
     await mounted?.cleanup();
     mounted = null;
 });
+
+function listenOnBody(type, handler) {
+    document.body.addEventListener(type, handler);
+    bodyListeners.push([type, handler]);
+}
+
+function countNativeChanges() {
+    const counter = { count: 0 };
+    listenOnBody("change", (event) => {
+        if (event.target === select()) counter.count += 1;
+    });
+
+    return counter;
+}
 
 const root = () => document.querySelector('[data-controller="multi-select"]');
 const trigger = () => document.querySelector('[data-multi-select-target="trigger"]');
@@ -1314,6 +1333,111 @@ test.serial("dispatches select, unselect and change events", async () => {
         ["unselect", "active"],
         ["change", []],
     ]);
+});
+
+test.serial("dispatches one bubbling native change per toggle and no input", async () => {
+    await mount();
+    const native = [];
+    listenOnBody("change", (event) => native.push([event.target, selectedValues()]));
+    listenOnBody("input", () => native.push(["input"]));
+
+    option("active").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    option("active").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+    expect(native).toEqual([
+        [select(), ["active"]],
+        [select(), []],
+    ]);
+});
+
+test.serial("dispatches one native change for select all and one for clear all", async () => {
+    await mount();
+    const changes = countNativeChanges();
+    const selectAll = document.querySelector('[data-multi-select-target="selectAll"]');
+
+    selectAll.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(changes.count).toBe(1);
+    expect(selectedValues()).toEqual(["active", "paused", "archived"]);
+
+    selectAll.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(changes.count).toBe(2);
+    expect(selectedValues()).toEqual([]);
+});
+
+test.serial("select all dispatches no native change when nothing matches the search", async () => {
+    await mount();
+    const changes = countNativeChanges();
+    const search = document.querySelector('[data-multi-select-target="search"]');
+    search.value = "nothing matches";
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+
+    document.querySelector('[data-multi-select-target="selectAll"]').dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+    expect(changes.count).toBe(0);
+});
+
+test.serial("select all dispatches no native change once max is reached", async () => {
+    await mount({ values: 'data-multi-select-max-value="2"' });
+    option("active").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    option("paused").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    const changes = countNativeChanges();
+
+    document.querySelector('[data-multi-select-target="selectAll"]').dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+    expect(changes.count).toBe(0);
+    expect(selectedValues()).toEqual(["active", "paused"]);
+});
+
+test.serial("form reset does not dispatch a native change", async () => {
+    await mount({ form: true });
+    option("active").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    const changes = countNativeChanges();
+
+    document.getElementById("multi-select-form").reset();
+    await wait(0);
+
+    expect(changes.count).toBe(0);
+});
+
+test.serial("drives conditional fields and auto-submit with a single submission per change", async () => {
+    mounted = await mountMultipleControllers(
+        {
+            "multi-select": MultiSelectController,
+            "auto-submit": AutoSubmitController,
+            "conditional-fields": ConditionalFieldsController,
+        },
+        `
+        <form data-controller="auto-submit conditional-fields">
+            <div data-controller="multi-select">
+                <select data-multi-select-target="select" name="status[]" multiple hidden data-action="change->auto-submit#submit">
+                    <option value="active">Active</option>
+                    <option value="archived">Archived</option>
+                </select>
+                <button type="button" data-multi-select-target="trigger" aria-expanded="false">
+                    <span data-multi-select-target="value">Select options</span>
+                </button>
+                <div data-multi-select-target="content" data-state="closed" hidden inert>
+                    <div data-multi-select-target="list" role="listbox" aria-multiselectable="true">
+                        <div data-multi-select-target="option" data-value="active" data-selected="false" role="option" aria-selected="false">Active</div>
+                        <div data-multi-select-target="option" data-value="archived" data-selected="false" role="option" aria-selected="false">Archived</div>
+                    </div>
+                </div>
+            </div>
+            <fieldset data-conditional-fields-target="dependent" data-when-status="archived" hidden disabled>
+                <input name="reason">
+            </fieldset>
+        </form>`,
+    );
+    const form = document.querySelector("form");
+    let submissions = 0;
+    form.requestSubmit = () => (submissions += 1);
+    const dependent = document.querySelector('[data-conditional-fields-target="dependent"]');
+
+    option("archived").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+    expect(submissions).toBe(1);
+    expect(dependent.hidden).toBe(false);
+    expect(dependent.disabled).toBe(false);
 });
 
 test.serial("select all toggles all options and respects max", async () => {

@@ -791,7 +791,7 @@ return [
             'docs' => 'docs/components/multi-select.md',
             'category' => 'forms',
             'description' => 'Searchable multi-value form control with selection limits and native submission',
-            'controllers' => ['multi-select', 'clear-input'],
+            'controllers' => ['multi-select', 'clear-input', 'auto-submit'],
             'styling' => [
                 'slots' => [
                     ['class' => MultiSelect::class],

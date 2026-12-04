@@ -34,6 +34,37 @@ message is a status message shown next to the list rather than a listbox option.
 />
 ```
 
+## Auto-submit
+
+Each selection change submits the enclosing auto-submit form once, including select all and clear all:
+
+```blade
+<hw:form method="get" action="/items" auto-submit>
+    <hw:multi-select name="status" :options="$statuses" auto-submit />
+</hw:form>
+```
+
+Changes submit immediately by default. To batch quick successive toggles, debounce explicitly:
+
+```blade
+<hw:multi-select name="status" :options="$statuses" auto-submit="debounced" auto-submit-delay="500" />
+```
+
+Typing in the search box filters options without submitting. Form resets and restored Turbo snapshots do not submit.
+
+A page-level submit replaces the whole page, so the open list closes after the first toggle. To keep it open while the
+results update, submit into a Turbo Frame that does not contain the multi-select:
+
+```blade
+<hw:form method="get" action="/items" frame="results" auto-submit>
+    <hw:multi-select name="status" :options="$statuses" auto-submit />
+</hw:form>
+
+<turbo-frame id="results">
+    ...
+</turbo-frame>
+```
+
 ## Field Labels
 
 Inside `<hw:field>`, Multi Select registers its visible trigger as the label target. Its optional search input belongs to
@@ -133,6 +164,8 @@ specific icon set:
 | `trigger-class` | `''` | Additional classes on the trigger button. |
 | `content-class` | `''` | Additional classes on the floating content panel. |
 | `stimulus` | `null` | Additional bindings from [`stimulus()`](../stimulus-helpers.md), merged with the internal controller on the root. Pass via `:stimulus="..."`. |
+| `auto-submit` | `false` | Submit the enclosing auto-submit form when the selection changes; immediate `change` submit by default, `debounced` to debounce. |
+| `auto-submit-delay` | `null` | Per-field debounce override when `auto-submit="debounced"` is used. |
 
 ## Styling hooks
 
@@ -170,4 +203,4 @@ applied directly to `data-slot="multi-select-content"`; `trigger-class` is appli
 
 Uses the `multi-select` controller, which depends on `@floating-ui/dom` and ships with `_composition.js`, `_floating.js`,
 `_form_errors.js`, `_frame_events.js`, `_presence.js`, and `_top_layer.js`. The component search also uses `clear-input`
-for its accessible clear button.
+for its accessible clear button. `auto-submit` is only required when the `auto-submit` prop is used.

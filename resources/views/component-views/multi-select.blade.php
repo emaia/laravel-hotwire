@@ -39,7 +39,7 @@
         'data-multi-select-strategy-value' => $strategy,
         'data-multi-select-flip-value' => $flip ? 'true' : 'false',
         'data-multi-select-shift-value' => $shift ? 'true' : 'false',
-    ], $attributes, $stimulus, except: ['required'], protectedPrefixes: ['data-multi-select-']);
+    ], $attributes, $stimulus, except: ['required', 'auto-submit', 'auto-submit-delay'], protectedPrefixes: $internalPrefixes);
 
     $contentClassValue = trim($width.' '.$contentClass);
 @endphp
@@ -49,6 +49,8 @@
         data-slot="{{ $nativeSlotName }}"
         data-multi-select-target="select"
         @if ($submissionName) name="{{ $submissionName }}" @endif
+        @if ($elementAction) data-action="{!! $elementAction !!}" @endif
+        @if ($autoSubmitDelayParam !== null) data-auto-submit-delay-param="{{ $autoSubmitDelayParam }}" @endif
         multiple
         hidden
         tabindex="-1"
