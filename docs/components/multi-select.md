@@ -52,6 +52,19 @@ Changes submit immediately by default. To batch quick successive toggles, deboun
 
 Typing in the search box filters options without submitting. Form resets and restored Turbo snapshots do not submit.
 
+A page-level submit replaces the whole page, so the open list closes after the first toggle. To keep it open while the
+results update, submit into a Turbo Frame that does not contain the multi-select:
+
+```blade
+<hw:form method="get" action="/items" frame="results" auto-submit>
+    <hw:multi-select name="status" :options="$statuses" auto-submit />
+</hw:form>
+
+<turbo-frame id="results">
+    ...
+</turbo-frame>
+```
+
 ## Field Labels
 
 Inside `<hw:field>`, Multi Select registers its visible trigger as the label target. Its optional search input belongs to
