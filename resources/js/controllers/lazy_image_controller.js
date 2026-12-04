@@ -70,10 +70,14 @@ export default class extends Controller {
     };
 
     checkNow(run) {
-        if (!run?.started || run.paused || run.probe || !this.isCurrent(run)) return;
-        if (run.retry !== undefined) this.clearRetryTimer(run.retry);
-        run.retry = undefined;
-        this.poll();
+        if (!run?.started || !this.isCurrent(run)) return;
+        if (run.probe) {
+            run.serverReady = true;
+        } else if (!run.paused) {
+            if (run.retry !== undefined) this.clearRetryTimer(run.retry);
+            run.retry = undefined;
+            this.poll();
+        }
     }
 
     followPageVisibility = () => {
@@ -153,6 +157,7 @@ export default class extends Controller {
         if (!this.isCurrent(run)) return;
         if (performance.now() >= run.deadline) return this.unavailable(run, "timeout");
         run.attempts++;
+        run.serverReady = false;
 
         const probe = new Image();
         run.probe = probe;
@@ -192,6 +197,10 @@ export default class extends Controller {
     failed(run, probe) {
         if (!this.isCurrent(run) || run.probe !== probe) return;
         this.releaseProbe(run);
+        if (run.serverReady) {
+            if (!run.paused) this.poll();
+            return;
+        }
         if (performance.now() >= run.deadline) return this.unavailable(run, "timeout");
         if (!(run.attempts < this.maxAttemptsValue)) return this.unavailable(run, "attempts-exhausted");
         if (run.paused) return;

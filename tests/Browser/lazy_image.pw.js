@@ -195,6 +195,25 @@ test("a morph that renders the same source as ready checks it right away instead
     expect(await events(page)).toEqual([{ state: "ready", src: "/miniature.svg", displayed: true }]);
 });
 
+test("a ready morph during a request that then fails checks again right away", async ({ page }) => {
+    const firstRequest = hold();
+    let requests = 0;
+    await page.route(`${url}/miniature.svg`, async (route) => {
+        if (++requests > 1) return route.fulfill(picture(80, 60));
+        await firstRequest.promise;
+        await route.fulfill({ status: 404, headers: { "Cache-Control": "no-store" } });
+    });
+    const thumb = await setup(page, "single");
+    await expect.poll(() => requests).toBe(1);
+
+    await morph(page, "/miniature.svg", "First photo", { ready: true });
+    firstRequest.release();
+    await expect(thumb).toHaveAttribute("data-state", "ready", { timeout: 2000 });
+    await expect(thumb.locator(image)).toHaveJSProperty("naturalWidth", 80);
+    expect(requests).toBe(2);
+    expect(await events(page)).toEqual([{ state: "ready", src: "/miniature.svg", displayed: true }]);
+});
+
 test("waits until the image nears the viewport before requesting it", async ({ page }) => {
     let requests = 0;
     await page.route(`${url}/miniature.svg`, (route) => {

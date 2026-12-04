@@ -285,6 +285,44 @@ test.serial("the component stops the timeout clock while the page is hidden", as
     expect(probes).toHaveLength(1);
 });
 
+test.serial("a ready morph received in a background tab checks again on failure after the person returns", async () => {
+    stubImage({ outcome: "pending" });
+    stubIntersectionObserver();
+    const scheduler = fakeRetryScheduler();
+    await mountComponent({ interval: 1000, scheduler });
+    observers[0].intersect();
+    const [probe] = probes;
+
+    setHidden(true);
+    const newElement = mounted.root.cloneNode(true);
+    newElement.dataset.state = "ready";
+    mounted.root.dispatchEvent(new CustomEvent("turbo:morph-element", { detail: { newElement } }));
+    setHidden(false);
+    probe.onerror();
+
+    expect(probes).toHaveLength(2);
+    expect(scheduler.pending()).toHaveLength(0);
+});
+
+test.serial("a ready signal keeps the last attempt open until the person returns to the tab", async () => {
+    stubImage({ outcome: "pending" });
+    stubIntersectionObserver();
+    await mountComponent({ maxAttempts: 1 });
+    observers[0].intersect();
+    const [probe] = probes;
+
+    setHidden(true);
+    const newElement = mounted.root.cloneNode(true);
+    newElement.dataset.state = "ready";
+    mounted.root.dispatchEvent(new CustomEvent("turbo:morph-element", { detail: { newElement } }));
+    probe.onerror();
+    expect(mounted.root.dataset.state).toBe("loading");
+    expect(probes).toHaveLength(1);
+
+    setHidden(false);
+    expect(probes).toHaveLength(2);
+});
+
 test.serial("the component keeps an image the server rendered as ready without requesting it", async () => {
     stubImage({ outcome: "error" });
     stubIntersectionObserver();

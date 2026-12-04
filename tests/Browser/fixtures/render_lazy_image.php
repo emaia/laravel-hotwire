@@ -22,7 +22,7 @@ $testCase = new class('runTest') extends TestCase
         try {
             $photo = Blade::render(<<<'BLADE'
                 <hw:lazy-image id="thumb" src="/miniature.svg" alt="First photo"
-                    :width="$width" :height="$height" fit="cover" :interval="$interval" max-attempts="2" :timeout="$timeout" :ready="$ready"
+                    :width="$width" :height="$height" fit="cover" :interval="$interval" :max-attempts="$maxAttempts" :timeout="$timeout" :ready="$ready"
                     :image-attributes="['data-image-key' => 'first']"
                     :labels="['unavailable' => 'The thumbnail is unavailable']" style="width: 160px; max-width: 100%">
                     @if ($custom)
@@ -40,7 +40,8 @@ $testCase = new class('runTest') extends TestCase
                 'custom' => in_array($surface, ['custom', 'gallery', 'strip'], true),
                 'gallery' => in_array($surface, ['gallery', 'strip'], true),
                 'ready' => $surface === 'ready',
-                'interval' => $surface === 'slow' ? 10000 : 60,
+                'interval' => in_array($surface, ['slow', 'single'], true) ? 10000 : 60,
+                'maxAttempts' => $surface === 'single' ? 1 : 2,
                 'width' => $surface === 'fluid' ? null : 160,
                 'height' => $surface === 'fluid' ? null : 120,
             ]);
