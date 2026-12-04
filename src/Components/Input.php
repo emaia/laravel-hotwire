@@ -39,7 +39,7 @@ class Input extends Component
         public string $class = '',
         public string $wrapperClass = '',
         public ?Htmlable $stimulus = null,
-        public bool $clearTabbable = false,
+        public ?bool $clearTabbable = null,
     ) {
         $this->type = strtolower($type);
     }
@@ -66,6 +66,7 @@ class Input extends Component
         }
 
         $this->clearable = $hasWrapper && ($this->clearable ?? $this->type === 'search');
+        $this->clearTabbable ??= $this->type !== 'search';
 
         $data = parent::data();
         $data['isCheckable'] = $isCheckable;

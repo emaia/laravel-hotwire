@@ -318,12 +318,17 @@ test.serial("dispatches native input before clear-input:cleared when cleared", a
     const events = [];
 
     input.addEventListener("input", () => events.push(`input:${input.value}`));
-    input.addEventListener("clear-input:cleared", () => events.push(`cleared:${input.value}`));
+    let detail;
+    input.addEventListener("clear-input:cleared", (event) => {
+        events.push(`cleared:${input.value}`);
+        detail = event.detail;
+    });
 
-    button.click();
+    button.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
 
     expect(input.value).toBe("");
     expect(events).toEqual(["input:", "cleared:"]);
+    expect(detail).toEqual({});
 });
 
 for (const attribute of ["disabled", "readonly"]) {

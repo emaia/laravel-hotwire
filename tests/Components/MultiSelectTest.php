@@ -243,6 +243,15 @@ it('keeps the internal clearable search input out of form submission and validat
         ->not->toContain('required');
 });
 
+it('keeps the search clear button in the tab order because Escape closes the list instead', function () {
+    $html = (string) $this->blade('<x-hw::multi-select name="status[]" :options="[\'active\' => \'Active\']" />');
+
+    preg_match('/<button[^>]*data-slot="clear-input-button"[^>]*>/s', $html, $matches);
+
+    expect($matches[0] ?? '')->toContain('data-clear-input-target="clearButton"')
+        ->not->toContain('tabindex');
+});
+
 it('omits search and select all controls when disabled', function () {
     $view = $this->blade('<x-hw::multi-select name="status[]" :options="[\'active\' => \'Active\']" :search="false" :select-all="false" />');
 

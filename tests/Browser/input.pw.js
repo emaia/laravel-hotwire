@@ -173,10 +173,12 @@ for (const preset of ["nova", "bloom"]) {
         const clear = page.locator('#filters [data-slot="clear-input-button"]');
         await page.getByText("Search parks", { exact: true }).click();
         await expect(input).toBeFocused();
-        await input.fill("Oak");
+        await expect(clear).toBeVisible();
         await page.keyboard.press("Tab");
         await expect(page.locator("#after-query")).toBeFocused();
         await input.focus();
+        // Click right after typing: the clear must land before the 150ms typing debounce fires.
+        await input.fill("Oak");
         await clear.click();
         await expect(input).toHaveValue("");
         await expect(input).toBeFocused();
@@ -274,22 +276,27 @@ for (const preset of ["nova", "bloom"]) {
         }
     });
 
-    test(`${preset}: clear-tabbable keeps a visibly focused clear button in the tab order`, async ({ page }) => {
-        await mount(page, preset);
-        const input = page.locator("#tabbable-search");
-        const clear = page.locator('[data-slot="input-wrapper"]:has(> #tabbable-search) > button');
-        await input.focus();
-        await page.keyboard.press("Tab");
-        await expect(clear).toBeFocused();
-        const focus = await clear.evaluate((node) => {
-            const style = getComputedStyle(node);
-            return (style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0) || style.boxShadow !== "none";
+    for (const [id, reason] of [
+        ["tabbable-search", "clear-tabbable"],
+        ["clearable-code", "a non-search type"],
+    ]) {
+        test(`${preset}: ${reason} keeps a visibly focused clear button in the tab order`, async ({ page }) => {
+            await mount(page, preset);
+            const input = page.locator(`#${id}`);
+            const clear = page.locator(`[data-slot="input-wrapper"]:has(> #${id}) > button`);
+            await input.focus();
+            await page.keyboard.press("Tab");
+            await expect(clear).toBeFocused();
+            const focus = await clear.evaluate((node) => {
+                const style = getComputedStyle(node);
+                return (style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0) || style.boxShadow !== "none";
+            });
+            expect(focus).toBe(true);
+            await page.keyboard.press("Enter");
+            await expect(input).toHaveValue("");
+            await expect(input).toBeFocused();
         });
-        expect(focus).toBe(true);
-        await page.keyboard.press("Enter");
-        await expect(input).toHaveValue("");
-        await expect(input).toBeFocused();
-    });
+    }
 
     test(`${preset}: native opt-out and Modal, Dropdown and Frame composition keep working`, async ({ page }) => {
         await mount(page, preset);
@@ -323,7 +330,10 @@ for (const preset of ["nova", "bloom"]) {
         await expect(search).toHaveAttribute("type", "search");
         await search.fill("Oak");
         await expect(page.getByRole("option", { name: "Pine", exact: true })).toBeHidden();
-        await page.locator('[data-slot="multi-select-content"] [data-slot="clear-input-button"]').click();
+        const clear = page.locator('[data-slot="multi-select-content"] [data-slot="clear-input-button"]');
+        await page.keyboard.press("Tab");
+        await expect(clear).toBeFocused();
+        await page.keyboard.press("Enter");
         await expect(search).toBeFocused();
         await expect(search).toHaveValue("");
         await expect(page.getByRole("option", { name: "Pine", exact: true })).toBeVisible();

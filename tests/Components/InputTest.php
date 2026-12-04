@@ -333,19 +333,26 @@ it('renders the clear button hidden through its state attribute', function () {
         ->not->toMatch('/\shidden(\s|>)/');
 });
 
-it('keeps the clear button out of the tab order by default', function (string $markup) {
-    expect(clearButtonTag((string) $this->blade($markup)))->toContain('tabindex="-1"');
-})->with([
-    'search' => '<x-hw::input name="q" type="search" />',
-    'text' => '<x-hw::input name="q" clearable />',
-]);
+it('keeps the search clear button out of the tab order, where Escape clears', function () {
+    expect(clearButtonTag((string) $this->blade('<x-hw::input name="q" type="search" />')))->toContain('tabindex="-1"');
+});
 
-it('puts the clear button back in the tab order with clear-tabbable', function () {
-    $button = clearButtonTag((string) $this->blade('<x-hw::input name="q" type="search" clear-tabbable />'));
+it('keeps the clear button in the tab order on types Escape does not clear', function (string $type) {
+    $button = clearButtonTag((string) $this->blade("<x-hw::input name=\"q\" type=\"{$type}\" clearable />"));
 
     expect($button)->toContain('data-slot="clear-input-button"')
         ->not->toContain('tabindex');
-});
+})->with(['text', 'email', 'tel']);
+
+it('overrides the clear button tab order with clear-tabbable', function (string $markup, bool $tabbable) {
+    $button = clearButtonTag((string) $this->blade($markup));
+
+    expect($button)->toContain('data-slot="clear-input-button"');
+    $tabbable ? expect($button)->not->toContain('tabindex') : expect($button)->toContain('tabindex="-1"');
+})->with([
+    'tabbable search' => ['<x-hw::input name="q" type="search" clear-tabbable />', true],
+    'pointer-only text' => ['<x-hw::input name="q" clearable :clear-tabbable="false" />', false],
+]);
 
 // --- Wrapper: combination ---
 

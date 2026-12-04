@@ -81,9 +81,12 @@ When you extend a vendor controller without forking, you typically don't need to
 ## Events
 
 Package controllers announce public events as `identifier:event`, in kebab-case, through Stimulus `this.dispatch()`:
-`clear-input:cleared`, `multi-select:change`, `money-input:change`. They bubble from the controller element or from the
-target the event concerns, and each controller's page lists them under **Events**. Listen with a Stimulus action
+`clear-input:cleared`, `multi-select:change`. They bubble from the controller element or from the target the event
+concerns, and each controller's page lists them under **Events**. Listen with a Stimulus action
 (`data-action="clear-input:cleared->auto-submit#submit"`) or `addEventListener`.
+
+A few events are dispatched directly instead: `money-input:change` fires on the input without bubbling, and
+`color-scheme:change` fires on `window`. Listen for them where their pages say they fire.
 
 A subclass registered under another identifier dispatches under that identifier unless the parent fixes the prefix;
 `rich-text` fixes it so `rich-text:*` keeps its name for any subclass.

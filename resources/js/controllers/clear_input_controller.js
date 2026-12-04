@@ -56,7 +56,7 @@ export default class extends Controller {
     handleButtonClick(event) {
         if (!this.hasClearButtonTarget || !this.clearButtonTarget.contains(event.target)) return;
 
-        this.#clear(event);
+        this.#clear();
     }
 
     handleKeydown(event) {
@@ -65,13 +65,13 @@ export default class extends Controller {
         if (event.key !== "Escape" || event.defaultPrevented || isComposing(event)) return;
         if (this.inputTarget.type !== "search" || this.inputTarget.value === "") return;
 
-        if (this.#clear(event)) {
+        if (this.#clear()) {
             event.preventDefault();
             event.stopPropagation();
         }
     }
 
-    #clear(event) {
+    #clear() {
         if (!this.hasInputTarget || !this.hasClearButtonTarget) return false;
         if (this.inputTarget.matches(":disabled") || this.inputTarget.readOnly) return false;
 
@@ -81,7 +81,7 @@ export default class extends Controller {
         this.clearButtonTarget.dataset.state = "hidden";
 
         this.inputTarget.dispatchEvent(new Event("input", { bubbles: true }));
-        this.dispatch("cleared", { target: this.inputTarget, detail: event.detail });
+        this.dispatch("cleared", { target: this.inputTarget });
         return true;
     }
 

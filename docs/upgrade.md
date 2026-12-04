@@ -22,9 +22,10 @@ and the clear button carries `data-state="hidden|visible"` instead of the `hidde
 on the clear button with `data-state="hidden"`: the controller toggles that attribute, and the package stylesheet no
 longer safelists the `hidden` utility.
 
-The clear button rendered by `<hw:input>` is also out of the tab order now, as the browser's native search cancel button
-is: keyboard users clear a search with Escape. Add `clear-tabbable` to keep it reachable with Tab, for example on a
-clearable non-search input where Escape does not clear.
+On `type="search"`, the clear button rendered by `<hw:input>` is also out of the tab order now, as the browser's native
+search cancel button is: keyboard users clear a search with Escape. Other clearable types keep the button reachable
+with Tab. Set `clear-tabbable` to override either default. The `clear-input:cleared` event no longer carries the click's
+`detail`.
 
 ### Rich Text Toolbar drops the `is-active` class
 

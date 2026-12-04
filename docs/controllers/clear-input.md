@@ -38,7 +38,8 @@ default, or `<hw:input clearable>` for another text-like type. The component's r
 The button starts with `data-state="hidden"` and appears when the input has a value and is focused or hovered; the
 controller keeps `data-state` at `hidden` or `visible`.
 Like the native search cancel button, it stays out of the tab order (`tabindex="-1"`): pointer users click it, and
-keyboard users clear a search with Escape. Drop the `tabindex` to keep it reachable with Tab.
+keyboard users clear a search with Escape. Escape clears only `type="search"` inputs, so drop the `tabindex` on any other
+type to keep the button reachable with Tab.
 
 ## With Auto Submit On Clear
 

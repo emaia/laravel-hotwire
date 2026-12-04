@@ -25,10 +25,10 @@ for (const pinned of [false, true]) {
             const copy = window.Turbo.session.view.getCachedSnapshotForLocation(new URL("/one", location.href)).element;
             return {
                 connected: copy.querySelector("#search-input").hasAttribute("data-hotwire-escape-clear"),
-                touched: copy.querySelector("#search-input").hasAttribute("data-clear-input-filled"),
+                filled: copy.querySelector("#search-input").hasAttribute("data-clear-input-filled"),
                 buttonHidden: copy.querySelector("#search-clear").dataset.state === "hidden",
             };
-        })).toEqual({ connected: true, touched: true, buttonHidden: false });
+        })).toEqual({ connected: true, filled: true, buttonHidden: false });
 
         await page.evaluate(() => window.widgets.unload("clear-input"));
         await page.goBack();

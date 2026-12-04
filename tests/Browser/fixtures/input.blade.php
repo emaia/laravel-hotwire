@@ -27,6 +27,7 @@
 <hw:input id="disabled-search" type="search" disabled aria-label="Disabled search" value="Trees" />
 <hw:input id="readonly-search" type="search" readonly aria-label="Readonly search" value="Trees" />
 <hw:input id="tabbable-search" type="search" clear-tabbable aria-label="Tabbable search" value="Trees" />
+<hw:input id="clearable-code" clearable aria-label="Clearable code" value="Trees" />
 <fieldset id="disabled-fieldset" disabled>
     <hw:input id="fieldset-search" type="search" aria-label="Fieldset search" value="Trees" />
 </fieldset>

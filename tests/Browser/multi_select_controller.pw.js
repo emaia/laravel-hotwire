@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readControllerSource as readFile } from "./support/controller_source.js";
 
-test("search clear button clears by pointer and Space toggles focused options", async ({ page }) => {
+test("search clear button is tabbable and Space toggles focused options", async ({ page }) => {
     await page.setContent(`
         <style>
             [data-clear-input-target="clearButton"][data-state="hidden"] { display: none; }
@@ -21,7 +21,7 @@ test("search clear button clears by pointer and Space toggles focused options", 
             <div data-multi-select-target="content" data-state="closed" data-motion="default" hidden inert>
                 <span data-controller="clear-input">
                     <input data-slot="multi-select-search" data-multi-select-target="search" data-clear-input-target="input" type="text">
-                    <button type="button" data-state="hidden" tabindex="-1" data-slot="clear-input-button" data-clear-input-target="clearButton">Clear</button>
+                    <button type="button" data-state="hidden" data-slot="clear-input-button" data-clear-input-target="clearButton">Clear</button>
                 </span>
                 <button type="button" data-multi-select-target="selectAll" aria-pressed="false">Select all</button>
                 <div role="listbox" aria-multiselectable="true">
@@ -61,9 +61,11 @@ test("search clear button clears by pointer and Space toggles focused options", 
     await expect(paused).toBeHidden();
     await expect(clearButton).toBeVisible();
 
-    await clearButton.click();
-    await expect(search).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(clearButton).toBeFocused();
     await expect(content).toBeVisible();
+
+    await page.keyboard.press("Enter");
     await expect(search).toHaveValue("");
     await expect(paused).toBeVisible();
 
