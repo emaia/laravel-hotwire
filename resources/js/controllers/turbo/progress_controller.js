@@ -5,7 +5,11 @@ import { Controller } from "@hotwired/stimulus";
 // prettier-ignore
 export default class extends Controller {
     connect() {
-        this.showProgressBar = () => {
+        this.showProgressBar = (event) => {
+            if (isPrefetchRequest(event)) {
+                return;
+            }
+
             if (Turbo.session.adapter.progressBar) {
                 Turbo.session.adapter.progressBar.show();
             }
@@ -27,4 +31,24 @@ export default class extends Controller {
         document.removeEventListener("turbo:frame-render", this.hideProgressBar);
         document.removeEventListener("turbo:before-stream-render", this.hideProgressBar);
     }
+}
+
+function isPrefetchRequest(event) {
+    const purpose = headerValue(event.detail?.fetchOptions?.headers, "x-sec-purpose");
+
+    return String(purpose ?? "").split(";")[0].trim().toLowerCase() === "prefetch";
+}
+
+function headerValue(headers, name) {
+    if (!headers) {
+        return undefined;
+    }
+
+    if (typeof Headers !== "undefined" && headers instanceof Headers) {
+        return headers.get(name);
+    }
+
+    const key = Object.keys(headers).find((candidate) => candidate.toLowerCase() === name);
+
+    return key === undefined ? undefined : headers[key];
 }
