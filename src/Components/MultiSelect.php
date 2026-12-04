@@ -4,6 +4,7 @@ namespace Emaia\LaravelHotwire\Components;
 
 use Emaia\LaravelHotwire\Components\BaseComponent as Component;
 use Emaia\LaravelHotwire\Components\Concerns\StripsNullProps;
+use Emaia\LaravelHotwire\Support\AutoSubmit;
 use Emaia\LaravelHotwire\Support\ComponentId;
 use Emaia\LaravelHotwire\Support\FieldContext;
 use Emaia\LaravelHotwire\Support\FieldKey;
@@ -67,6 +68,8 @@ class MultiSelect extends Component
         public string $triggerClass = '',
         public string $contentClass = '',
         public ?Htmlable $stimulus = null,
+        public bool|string $autoSubmit = false,
+        public int|string|null $autoSubmitDelay = null,
     ) {
         if (is_object($this->id)) {
             $this->id = app(ComponentId::class)->resolve($this->id, 'hw-multi-select', 'multi-select');
@@ -108,6 +111,9 @@ class MultiSelect extends Component
     {
         $data = parent::data();
         $data['compute'] = $this->computeResolved(...);
+        $data['internalPrefixes'] = AutoSubmit::enabled($this->autoSubmit)
+            ? ['data-multi-select-', 'data-auto-submit-']
+            : ['data-multi-select-'];
         $data['multiSelectFieldContext'] = FieldContext::consumeControl();
         $data['fieldControlContext'] = null;
 
@@ -168,6 +174,8 @@ class MultiSelect extends Component
             'selectedFullSummary' => $this->fullSummary($selectedLabels),
             'hasErrors' => $hasErrors,
             'isRequired' => $isRequired,
+            'elementAction' => AutoSubmit::action($this->autoSubmit, 'change', 'submit'),
+            'autoSubmitDelayParam' => AutoSubmit::delayParam($this->autoSubmit, $this->autoSubmitDelay, 'submit'),
         ];
     }
 

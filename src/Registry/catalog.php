@@ -591,7 +591,7 @@ return [
             'view' => 'hotwire::component-views.input',
             'docs' => 'docs/components/input.md',
             'category' => 'forms',
-            'description' => 'Native input with Laravel validation, masks, content selection on focus, accessible search clearing and opt-in auto-submit',
+            'description' => 'Native input with Laravel validation, masks, content selection on focus and accessible search clearing',
             'controllers' => ['auto-select', 'clear-input', 'input-mask', 'auto-submit'],
             'styling' => [
                 'slots' => [
@@ -791,7 +791,7 @@ return [
             'docs' => 'docs/components/multi-select.md',
             'category' => 'forms',
             'description' => 'Searchable multi-value form control with selection limits and native submission',
-            'controllers' => ['multi-select', 'clear-input'],
+            'controllers' => ['multi-select', 'clear-input', 'auto-submit'],
             'styling' => [
                 'slots' => [
                     ['class' => MultiSelect::class],
@@ -952,7 +952,7 @@ return [
             'view' => 'hotwire::component-views.radio-group',
             'docs' => 'docs/components/radio-group.md',
             'category' => 'forms',
-            'description' => 'Native radio group with generated or rich items, validation and auto-submit',
+            'description' => 'Native radio group with generated or rich items and validation',
             'controllers' => ['auto-submit'],
             'styling' => [
                 'slots' => [
@@ -1043,7 +1043,7 @@ return [
             'view' => 'hotwire::component-views.select',
             'docs' => 'docs/components/select.md',
             'category' => 'forms',
-            'description' => 'Native select with placeholders, old input, validation and auto-submit',
+            'description' => 'Native select with placeholders, old input and validation',
             'controllers' => ['auto-submit'],
             'styling' => [
                 'slots' => [
@@ -1127,7 +1127,7 @@ return [
             'view' => 'hotwire::component-views.slider',
             'docs' => 'docs/components/slider.md',
             'category' => 'forms',
-            'description' => 'Native single-thumb range input with vertical support, validation and auto-submit',
+            'description' => 'Native single-thumb range input with vertical support and validation',
             'controllers' => ['slider', 'auto-submit'],
             'styling' => [
                 'slots' => [
@@ -1166,7 +1166,7 @@ return [
             'view' => 'hotwire::component-views.switch',
             'docs' => 'docs/components/switch.md',
             'category' => 'forms',
-            'description' => 'Native ARIA switch with old input, optional unchecked value and auto-submit',
+            'description' => 'Native ARIA switch with old input and optional unchecked value',
             'controllers' => ['auto-submit'],
             'styling' => [
                 'slots' => [
@@ -1205,7 +1205,7 @@ return [
             'view' => 'hotwire::component-views.textarea',
             'docs' => 'docs/components/textarea.md',
             'category' => 'forms',
-            'description' => 'Textarea with optional auto-resize, character counter, validation and auto-submit',
+            'description' => 'Textarea with optional auto-resize, character counter and validation',
             'controllers' => ['auto-resize', 'char-counter', 'auto-submit'],
             'styling' => [
                 'slots' => [
@@ -1258,7 +1258,7 @@ return [
             'view' => 'hotwire::component-views.toggle',
             'docs' => 'docs/components/toggle.md',
             'category' => 'forms',
-            'description' => 'ARIA-pressed two-state button with optional form value and auto-submit',
+            'description' => 'ARIA-pressed two-state button with optional form value',
             'controllers' => ['toggle', 'auto-submit'],
             'styling' => [
                 'slots' => [
@@ -1271,7 +1271,7 @@ return [
             'view' => 'hotwire::component-views.toggle-group',
             'docs' => 'docs/components/toggle-group.md',
             'category' => 'forms',
-            'description' => 'Pressed-button group with single or multiple selection, optional form submission and auto-submit',
+            'description' => 'Pressed-button group with single or multiple selection and optional form submission',
             'controllers' => ['toggle-group', 'toggle', 'auto-submit'],
             'styling' => [
                 'slots' => [

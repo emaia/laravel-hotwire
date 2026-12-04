@@ -292,7 +292,37 @@ it('registers multi-select in the catalog with Floating UI dependency', function
     $multiSelect = HotwireRegistry::make()->component('multi-select');
 
     expect($multiSelect->docs)->toBe('docs/components/multi-select.md')
-        ->and($multiSelect->controllers)->toBe(['multi-select', 'clear-input'])
+        ->and($multiSelect->controllers)->toBe(['multi-select', 'clear-input', 'auto-submit'])
         ->and(HotwireRegistry::make()->controller('multi-select')->npm)
         ->toHaveKey('@floating-ui/dom', '^1.8.0');
+});
+
+// --- Auto-submit ---
+
+it('wires immediate auto-submit to the native select change', function () {
+    $view = $this->blade('<x-hw::multi-select name="status" :options="[\'active\' => \'Active\']" auto-submit />');
+
+    $html = (string) $view;
+    expect($html)->toMatch('/<select[^>]*data-multi-select-target="select"[^>]*data-action="change->auto-submit#submit"/s')
+        ->not->toContain(' auto-submit=')
+        ->not->toContain('auto-submit-delay');
+});
+
+it('does not wire auto-submit by default', function () {
+    $view = $this->blade('<x-hw::multi-select name="status" :options="[\'active\' => \'Active\']" />');
+
+    $view->assertDontSee('auto-submit', false);
+});
+
+it('can debounce multi-select auto-submit with a field delay', function () {
+    $view = $this->blade('<x-hw::multi-select name="status" :options="[\'active\' => \'Active\']" auto-submit="debounced" auto-submit-delay="600" />');
+
+    $view->assertSee('data-action="change->auto-submit#debouncedSubmit"', false)
+        ->assertSee('data-auto-submit-delay-param="600"', false);
+});
+
+it('drops user auto-submit params from the root when the prop is active', function () {
+    $view = $this->blade('<x-hw::multi-select name="status" :options="[\'active\' => \'Active\']" auto-submit data-auto-submit-delay-param="10" />');
+
+    $view->assertDontSee('data-auto-submit-delay-param="10"', false);
 });

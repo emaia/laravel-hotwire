@@ -32,6 +32,13 @@ with Tab. Set `clear-tabbable` to override either default. The `clear-input:clea
 `rich-text-toolbar` reflects the active formatting only through `aria-pressed="true|false"`. Replace `.is-active` in
 custom toolbar CSS with `[aria-pressed="true"]`.
 
+### Multi Select dispatches native `change`
+
+Selecting or removing options in `<hw:multi-select>`, including select all and clear all, now dispatches a native
+`change` event that bubbles from its hidden `<select>`. `change` listeners on an enclosing form or container, such as
+conditional fields and `auto-submit` actions, now react to the multi-select. If an app handler listening to `change`
+should ignore it, check `event.target`; handlers for `multi-select:change` keep working unchanged.
+
 ### Invalid overlay headers answer 400
 
 Malformed or contradictory `X-Hotwire-Overlay-*` headers now throw `InvalidOverlayContextException` from

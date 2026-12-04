@@ -256,8 +256,9 @@ and includes them in keyword search.
 
 Keep each description to one concise sentence without a trailing period. Start component descriptions with a noun phrase
 that says what the rendered component provides, and controller descriptions with a present-tense verb that says what the
-behavior does. Include capabilities or constraints that help someone choose the resource; omit implementation details,
-lifecycle mechanics and claims already conveyed by its name or category.
+behavior does. Include the purpose and the traits or constraints that help someone choose the resource; omit
+implementation details, lifecycle mechanics, claims already conveyed by its name or category, and opt-in props or
+integrations shared across components, such as `auto-submit`. Props belong in the resource's own documentation.
 
 ## Adding a new component
 

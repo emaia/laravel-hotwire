@@ -25,11 +25,11 @@ From that point, any Turbo Frame or Stream request will show the progress bar at
 
 ## How it works
 
-| Turbo event                  | Action                 |
-|------------------------------|------------------------|
-| `turbo:before-fetch-request` | Shows the progress bar |
-| `turbo:frame-render`         | Hides the progress bar |
-| `turbo:before-stream-render` | Hides the progress bar |
+| Turbo event                  | Action                                               |
+|------------------------------|------------------------------------------------------|
+| `turbo:before-fetch-request` | Shows the progress bar, except for prefetch requests |
+| `turbo:frame-render`         | Hides the progress bar                               |
+| `turbo:before-stream-render` | Hides the progress bar                               |
 
 ## Example with Turbo Frame
 

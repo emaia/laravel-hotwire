@@ -318,6 +318,7 @@ export default class extends Controller {
         this.afterSelectionChange();
         this.dispatch(selected ? "unselect" : "select", { detail: { value: option.dataset.value, label: labelFor(option), option } });
         this.dispatch("change", { detail: { values: this.selectedValues() } });
+        this.dispatchNativeChange();
 
         if (this.closeListOnItemSelectValue) this.close();
     }
@@ -347,6 +348,11 @@ export default class extends Controller {
         this.afterSelectionChange();
         this.dispatch(allSelected ? "deselect-all" : "select-all", { detail: { changes, count: changes.length } });
         this.dispatch("change", { detail: { values: this.selectedValues() } });
+        if (changes.length > 0) this.dispatchNativeChange();
+    }
+
+    dispatchNativeChange() {
+        this.selectTarget.dispatchEvent(new Event("change", { bubbles: true }));
     }
 
     setSelected(option, selected) {
