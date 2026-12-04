@@ -21,6 +21,9 @@ The default slot owns the source HTML and its layout. Keep real links for no-Jav
 viewer; modified clicks, links with `download`, and links targeting another browsing context retain native behavior.
 The component does not fetch a JSON gallery or generate source thumbnails.
 
+For asynchronously generated thumbnails, compose the [Lazy Image component](lazy-image.md#image-viewer) with a
+stable image key and an original link. The viewer can open the original while the thumbnail is pending.
+
 ## Props
 
 | Prop | Default | Description |

@@ -28,12 +28,14 @@ function stubImage({ outcome = "success" } = {}) {
         }
         set src(value) {
             this._src = value;
+            const result = typeof outcome === "function" ? outcome(probes.length) : outcome;
             queueMicrotask(() => {
-                if (outcome === "success") this.onload?.();
-                else this.onerror?.();
+                if (result === "success") this.onload?.();
+                if (result === "error") this.onerror?.();
             });
         }
         get src() { return this._src; }
+        removeAttribute() { this._src = ""; }
     };
 }
 
@@ -87,12 +89,8 @@ test.serial("renders <source> entries from sources value before the <img>", asyn
 test.serial("retries up to maxAttempts on probe error", async () => {
     stubImage({ outcome: "error" });
 
-    await mount({ url: "/missing.png", interval: 1, maxAttempts: 1 });
-    const scheduler = installFakeRetryScheduler();
-    probes.length = 0;
-    mounted.controller.attempts = 0;
-    mounted.controller.maxAttemptsValue = 3;
-    mounted.controller.poll();
+    const scheduler = fakeRetryScheduler();
+    await mount({ url: "/missing.png", maxAttempts: 3, scheduler });
     await wait(0);
     scheduler.runNext();
     await wait(0);
@@ -101,33 +99,15 @@ test.serial("retries up to maxAttempts on probe error", async () => {
 
     // First probe + 2 retries = 3 attempts total.
     expect(probes.length).toBe(3);
+    expect(scheduler.pending()).toHaveLength(0);
     expect(mounted.root.querySelector("img")).toBeNull();
 });
 
 test.serial("stops retrying after a success", async () => {
-    // First two probes fail; third succeeds.
-    let calls = 0;
-    originalImage = globalThis.Image;
-    globalThis.Image = class {
-        constructor() { probes.push(this); }
-        set src(value) {
-            this._src = value;
-            const idx = ++calls;
-            queueMicrotask(() => {
-                if (idx >= 3) this.onload?.();
-                else this.onerror?.();
-            });
-        }
-        get src() { return this._src; }
-    };
+    stubImage({ outcome: (attempt) => attempt < 3 ? "error" : "success" });
 
-    await mount({ url: "/photo.png", interval: 1, maxAttempts: 1 });
-    const scheduler = installFakeRetryScheduler();
-    probes.length = 0;
-    calls = 0;
-    mounted.controller.attempts = 0;
-    mounted.controller.maxAttemptsValue = 10;
-    mounted.controller.poll();
+    const scheduler = fakeRetryScheduler();
+    await mount({ url: "/photo.png", maxAttempts: 10, scheduler });
     await wait(0);
     scheduler.runNext();
     await wait(0);
@@ -135,6 +115,7 @@ test.serial("stops retrying after a success", async () => {
     await wait(0);
 
     expect(probes.length).toBe(3);
+    expect(scheduler.pending()).toHaveLength(0);
     expect(mounted.root.querySelector("img")).not.toBeNull();
 });
 
@@ -143,12 +124,8 @@ test.serial("stops retrying after a success", async () => {
 test.serial("disconnect cancels a pending retry timer", async () => {
     stubImage({ outcome: "error" });
 
-    await mount({ url: "/missing.png", interval: 30, maxAttempts: 1 });
-    const scheduler = installFakeRetryScheduler();
-    probes.length = 0;
-    mounted.controller.attempts = 0;
-    mounted.controller.maxAttemptsValue = 10;
-    mounted.controller.poll();
+    const scheduler = fakeRetryScheduler();
+    await mount({ url: "/missing.png", interval: 30, maxAttempts: 10, scheduler });
     await wait(0);
 
     const probesBefore = probes.length;
@@ -160,7 +137,34 @@ test.serial("disconnect cancels a pending retry timer", async () => {
     expect(scheduler.pending()).toHaveLength(0);
 });
 
-async function mount({ url, alt = "", interval = 1, maxAttempts = 20, width = 0, height = 0, imgClass = "", sources = "[]" } = {}) {
+test.serial("a disconnected probe cannot render or schedule another request", async () => {
+    stubImage({ outcome: "pending" });
+    const scheduler = fakeRetryScheduler();
+    await mount({ url: "/pending.png", scheduler });
+    const { onload, onerror } = probes[0];
+
+    mounted.controller.disconnect();
+    onload();
+    onerror();
+
+    expect(mounted.root.querySelectorAll("img")).toHaveLength(0);
+    expect(scheduler.pending()).toHaveLength(0);
+});
+
+async function mount({
+    url, alt = "", interval = 1, maxAttempts = 20, width = 0, height = 0, imgClass = "", sources = "[]",
+    scheduler = fakeRetryScheduler(),
+} = {}) {
+    class TestController extends LazyImageController {
+        setRetryTimer(callback, interval) {
+            return scheduler.schedule(callback, interval);
+        }
+
+        clearRetryTimer(timer) {
+            scheduler.cancel(timer);
+        }
+    }
+
     const attrs = [
         `data-lazy-image-url-value="${url}"`,
         `data-lazy-image-alt-value="${alt}"`,
@@ -173,26 +177,23 @@ async function mount({ url, alt = "", interval = 1, maxAttempts = 20, width = 0,
     ].join(" ");
     mounted = await mountController(
         "lazy-image",
-        LazyImageController,
+        TestController,
         `<picture data-controller="lazy-image" ${attrs}></picture>`,
     );
 }
 
-function installFakeRetryScheduler() {
+function fakeRetryScheduler() {
     const timers = [];
 
-    mounted.controller.setRetryTimer = (callback, interval) => {
-        const timer = { callback, interval, cancelled: false };
-        timers.push(timer);
-
-        return timer;
-    };
-
-    mounted.controller.clearRetryTimer = (timer) => {
-        if (timer) timer.cancelled = true;
-    };
-
     return {
+        schedule(callback, interval) {
+            const timer = { callback, interval, cancelled: false };
+            timers.push(timer);
+            return timer;
+        },
+        cancel(timer) {
+            if (timer) timer.cancelled = true;
+        },
         pending() {
             return timers.filter((timer) => !timer.cancelled);
         },

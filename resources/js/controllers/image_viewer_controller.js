@@ -212,7 +212,10 @@ export default class extends Controller {
         const previousIndex = Math.max(0, this.items.indexOf(old));
         this.items = this.source
             ? [...this.source.querySelectorAll("img")]
-                  .filter((img) => img.closest('[data-controller~="image-viewer"]') === this.element)
+                  .filter((img) =>
+                      img.closest('[data-controller~="image-viewer"]') === this.element &&
+                      !this.source.contains(img.closest('[data-slot="lazy-image-loading"], [data-slot="lazy-image-unavailable"]')),
+                  )
                   .map((img) => this.describe(img))
             : [];
         this.refreshTrigger(previousItems);
