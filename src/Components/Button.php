@@ -27,13 +27,13 @@ class Button extends Component
         public ?string $tooltipAlign = null,
         public ?string $tooltipMotion = null,
         public ?string $tooltipEnabledWhen = null,
-        public bool $tooltipManual = false,
-        public ?int $tooltipAutoCloseAfter = null,
         public ?Htmlable $stimulus = null,
         public ?string $overlay = null,
         public ?string $overlaySide = null,
         public ?string $overlaySize = null,
         public ?string $overlayReturn = null,
+        public bool $tooltipManual = false,
+        public ?int $tooltipAutoCloseAfter = null,
     ) {
         $this->frame = FrameTarget::normalize($this->frame);
         $this->as = PolymorphicTag::normalize($this->as, ['button', 'a'], 'button');
