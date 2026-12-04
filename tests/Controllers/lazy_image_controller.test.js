@@ -151,9 +151,43 @@ test.serial("a disconnected probe cannot render or schedule another request", as
     expect(scheduler.pending()).toHaveLength(0);
 });
 
+test.serial("a total timeout ends a stalled standalone request and keeps the placeholder", async () => {
+    stubImage({ outcome: "pending" });
+    const scheduler = fakeRetryScheduler();
+    await mount({ url: "/stalled.png", timeout: 20, content: "<span>Waiting</span>", scheduler });
+    const [probe] = probes;
+
+    await wait(40);
+
+    expect(probe.src).toBe("");
+    expect(probe.onload).toBeNull();
+    expect(probes).toHaveLength(1);
+    expect(scheduler.pending()).toHaveLength(0);
+    expect(mounted.root.querySelector("span")?.textContent).toBe("Waiting");
+    expect(mounted.root.querySelector("img")).toBeNull();
+});
+
+test.serial("a new url cancels the previous standalone run and renders the new image", async () => {
+    stubImage({ outcome: (attempt) => attempt === 1 ? "pending" : "success" });
+    await mount({ url: "/old.png" });
+    const [previous] = probes;
+
+    mounted.controller.urlValue = "/new.png";
+    // happy-dom delivers the value change unreliably, so call the callback directly.
+    mounted.controller.urlValueChanged();
+    await wait(0);
+
+    expect(previous.src).toBe("");
+    expect(previous.onload).toBeNull();
+    expect(probes).toHaveLength(2);
+    expect(probes[1].src).toBe("/new.png");
+    expect(mounted.root.querySelectorAll("img")).toHaveLength(1);
+    expect(mounted.root.querySelector("img").getAttribute("src")).toBe("/new.png");
+});
+
 async function mount({
     url, alt = "", interval = 1, maxAttempts = 20, width = 0, height = 0, imgClass = "", sources = "[]",
-    scheduler = fakeRetryScheduler(),
+    timeout = null, content = "", scheduler = fakeRetryScheduler(),
 } = {}) {
     class TestController extends LazyImageController {
         setRetryTimer(callback, interval) {
@@ -174,11 +208,12 @@ async function mount({
         `data-lazy-image-height-value="${height}"`,
         `data-lazy-image-img-class-value="${imgClass}"`,
         `data-lazy-image-sources-value='${sources}'`,
+        timeout === null ? "" : `data-lazy-image-timeout-value="${timeout}"`,
     ].join(" ");
     mounted = await mountController(
         "lazy-image",
         TestController,
-        `<picture data-controller="lazy-image" ${attrs}></picture>`,
+        `<picture data-controller="lazy-image" ${attrs}>${content}</picture>`,
     );
 }
 

@@ -1,7 +1,8 @@
 # Lazy Image
 
 Show an image whose URL becomes available after the page renders, such as a thumbnail generated in a queue. The
-component reserves space for the image and shows an unavailable state if it cannot load within the retry budget.
+component reserves space for the image and shows an unavailable state if it cannot load within the retry budget. The
+image only appears with JavaScript enabled.
 
 ```blade
 <hw:lazy-image
@@ -90,8 +91,9 @@ state:
 | `lazy-image:unavailable` | `{ src, reason }`, with `attempts-exhausted`, `timeout`, or `invalid-source` if the URL was edited to an unsupported value in the DOM. |
 
 A new `src` supersedes the old request. Disconnect cancels work; reconnecting the same element restarts interrupted
-work and keeps a result that was already ready or unavailable. A same-source Turbo morph can update image metadata
-without reloading the image.
+work and keeps a result that was already ready or unavailable. When the page refreshes with a Turbo morph, a ready
+image stays in place and an unavailable one tries again, so refreshing the page once the thumbnail is generated
+shows it.
 
 The component retries the same URL and puts the successfully decoded request node in the page. It neither
 cache-busts the URL nor assigns a second `src` to display the result. Configure pending responses to allow retries

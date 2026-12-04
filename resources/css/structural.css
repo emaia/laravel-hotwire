@@ -1178,6 +1178,11 @@ html[data-reveal="off"] [data-reveal-armed] {
     pointer-events: none;
 }
 
+/* An image without a URL yet would show a broken-image icon. */
+[data-slot="image-viewer-thumbnail-image"]:not([src]) {
+    visibility: hidden;
+}
+
 /* Hidden controls stay focusable so keyboard and assistive focus can bring them back. */
 [data-slot="image-viewer-dialog"][data-controls="hidden"] :is(
     [data-slot="image-viewer-toolbar"],

@@ -22,6 +22,7 @@ export default class extends Controller {
         if (this.managed) {
             rememberSnapshotState(this.element, { attributes: ["data-state", "data-lazy-image-active"] });
             this.element.addEventListener("turbo:before-morph-attribute", this.keepRuntimeAttribute);
+            this.element.addEventListener("turbo:morph-element", this.retryAfterMorph);
         }
         this.syncSource();
     }
@@ -30,6 +31,7 @@ export default class extends Controller {
         this.connected = false;
         this.stop();
         this.element.removeEventListener("turbo:before-morph-attribute", this.keepRuntimeAttribute);
+        this.element.removeEventListener("turbo:morph-element", this.retryAfterMorph);
     }
 
     urlValueChanged() {
@@ -51,6 +53,12 @@ export default class extends Controller {
             (event.target === this.element && ["data-state", "data-lazy-image-active"].includes(attributeName)) ||
             (event.target === this.result?.image && attributeName === "src")
         ) event.preventDefault();
+    };
+
+    retryAfterMorph = (event) => {
+        if (event.target !== this.element || this.element.dataset.state !== "unavailable") return;
+        this.result = null;
+        this.syncSource();
     };
 
     syncSource() {

@@ -37,15 +37,15 @@ $testCase = new class('runTest') extends TestCase
                 </hw:lazy-image>
                 BLADE, [
                 'timeout' => $surface === 'timeout' ? 350 : 8000,
-                'custom' => in_array($surface, ['custom', 'gallery'], true),
-                'gallery' => $surface === 'gallery',
+                'custom' => in_array($surface, ['custom', 'gallery', 'strip'], true),
+                'gallery' => in_array($surface, ['gallery', 'strip'], true),
                 'width' => $surface === 'fluid' ? null : 160,
                 'height' => $surface === 'fluid' ? null : 120,
             ]);
 
             $wrapper = match ($surface) {
-                'gallery' => <<<'BLADE'
-                    <hw:image-viewer id="gallery" label="Photos" motion="none">
+                'gallery', 'strip' => <<<'BLADE'
+                    <hw:image-viewer id="gallery" label="Photos" motion="none" :thumbnails="$thumbnails">
                         <a href="/original.svg" aria-label="Open first photo" data-turbo="false" style="display: block">
                             {{ $photo }}
                         </a>
@@ -70,7 +70,7 @@ $testCase = new class('runTest') extends TestCase
                 default => '{{ $photo }}',
             };
 
-            return Blade::render($wrapper, ['photo' => new HtmlString($photo)]);
+            return Blade::render($wrapper, ['photo' => new HtmlString($photo), 'thumbnails' => $surface === 'strip']);
         } finally {
             File::deleteDirectory(config('view.compiled'));
         }

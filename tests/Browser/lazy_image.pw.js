@@ -141,6 +141,43 @@ test("discarding an in-flight decode on disconnect allows a fresh run on reconne
     expect(await events(page)).toEqual([{ state: "ready", src: "/miniature.svg", displayed: true }]);
 });
 
+test("a same-source morph retries an unavailable thumbnail once the server can serve it", async ({ page }) => {
+    let generated = false;
+    await page.route(`${url}/miniature.svg`, (route) => generated
+        ? route.fulfill(picture(80, 60))
+        : route.fulfill({ status: 404, headers: { "Cache-Control": "no-store" } }));
+    const thumb = await setup(page, "custom");
+    await expect(thumb).toHaveAttribute("data-state", "unavailable");
+
+    generated = true;
+    await morph(page, "/miniature.svg", "First photo");
+    await expect(thumb).toHaveAttribute("data-state", "ready");
+    await expect(thumb.locator(image)).toBeVisible();
+    await expect(thumb.getByRole("status")).toHaveText("");
+    expect(await events(page)).toEqual([
+        { state: "unavailable", src: "/miniature.svg", reason: "attempts-exhausted" },
+        { state: "ready", src: "/miniature.svg", displayed: true },
+    ]);
+});
+
+test("the viewer strip hides a pending thumbnail until the image is ready", async ({ page }) => {
+    const response = hold();
+    await page.route(`${url}/miniature.svg`, async (route) => {
+        await response.promise;
+        await route.fulfill(picture(80, 60));
+    });
+    await page.route(`${url}/*original.svg`, (route) => route.fulfill(picture(1600, 1200)));
+    await setup(page, "strip");
+    await page.getByRole("link", { name: "Open first photo" }).click();
+    const pending = page.getByRole("dialog", { name: "Photos" }).locator('[data-slot="image-viewer-thumbnail-image"]').first();
+    await expect(pending).not.toHaveAttribute("src");
+    await expect(pending).toHaveCSS("visibility", "hidden");
+
+    response.release();
+    await expect(pending).toHaveAttribute("src", /\/miniature\.svg$/);
+    await expect(pending).toHaveCSS("visibility", "visible");
+});
+
 for (const surface of ["modal", "dropdown", "frame"]) {
     test(`reveals the decoded image in a ${surface} without collapsing the reserved box`, async ({ page }) => {
         const response = hold();
