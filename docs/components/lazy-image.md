@@ -24,7 +24,7 @@ Pending images only appear with JavaScript enabled.
 | `fit` | `contain` | Fit the whole image inside the box, or use `cover` to fill it with cropping. |
 | `ready` | `false` | The image already exists: show it right away instead of checking for it. |
 | `interval` | `3000` | Milliseconds before the first retry. The wait doubles after each failed attempt, up to 30 seconds. |
-| `max-attempts` | `20` | Total attempts, including the first. |
+| `max-attempts` | `20` | Total checks, including the first. A page refresh that renders the image as `ready` always gets one more check. |
 | `timeout` | `60000` | Total waiting time in milliseconds, counted while the page is visible. |
 | `image-attributes` | `[]` | `id`, `class` and application `data-*` attributes for the `<img>`. Image source, sizing and internal attributes are managed by the component. |
 | `labels` | English messages | Override `loading` and `unavailable` independently. `unavailable` also supplies the live announcement. |

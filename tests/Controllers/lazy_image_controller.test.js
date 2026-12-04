@@ -294,9 +294,7 @@ test.serial("a ready morph received in a background tab checks again on failure 
     const [probe] = probes;
 
     setHidden(true);
-    const newElement = mounted.root.cloneNode(true);
-    newElement.dataset.state = "ready";
-    mounted.root.dispatchEvent(new CustomEvent("turbo:morph-element", { detail: { newElement } }));
+    morphAsReady();
     setHidden(false);
     probe.onerror();
 
@@ -312,15 +310,31 @@ test.serial("a ready signal keeps the last attempt open until the person returns
     const [probe] = probes;
 
     setHidden(true);
-    const newElement = mounted.root.cloneNode(true);
-    newElement.dataset.state = "ready";
-    mounted.root.dispatchEvent(new CustomEvent("turbo:morph-element", { detail: { newElement } }));
+    morphAsReady();
     probe.onerror();
     expect(mounted.root.dataset.state).toBe("loading");
     expect(probes).toHaveLength(1);
 
     setHidden(false);
     expect(probes).toHaveLength(2);
+});
+
+test.serial("several ready morphs during the same request add a single extra check", async () => {
+    stubImage({ outcome: "pending" });
+    stubIntersectionObserver();
+    const scheduler = fakeRetryScheduler();
+    await mountComponent({ maxAttempts: 1, scheduler });
+    observers[0].intersect();
+
+    morphAsReady();
+    morphAsReady();
+    probes[0].onerror();
+    expect(probes).toHaveLength(2);
+
+    probes[1].onerror();
+    expect(probes).toHaveLength(2);
+    expect(scheduler.pending()).toHaveLength(0);
+    expect(mounted.root.dataset.state).toBe("unavailable");
 });
 
 test.serial("the component keeps an image the server rendered as ready without requesting it", async () => {
@@ -333,6 +347,12 @@ test.serial("the component keeps an image the server rendered as ready without r
     expect(mounted.root.dataset.state).toBe("ready");
     expect(mounted.root.querySelector("img").getAttribute("src")).toBe("https://example.test/thumb.png");
 });
+
+function morphAsReady() {
+    const newElement = mounted.root.cloneNode(true);
+    newElement.dataset.state = "ready";
+    mounted.root.dispatchEvent(new CustomEvent("turbo:morph-element", { detail: { newElement } }));
+}
 
 async function mountComponent({
     url = "https://example.test/thumb.png", interval = 1000, maxAttempts = 20, timeout = null, ready = false,
