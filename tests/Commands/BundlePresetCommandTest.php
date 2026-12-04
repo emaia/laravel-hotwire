@@ -93,6 +93,16 @@ it('includes Video Embed visuals through the component selection', function () {
         ->not->toContain('[data-slot="toast"]');
 });
 
+it('includes both Lazy Image statuses and the default Spinner in a selective preset', function (string $preset) {
+    $this->artisan("hotwire:bundle-preset --preset={$preset} --components=lazy-image --no-interaction")->assertSuccessful();
+
+    expect(File::get($this->output))
+        ->toContain('[data-slot="lazy-image-loading"]')
+        ->toContain('[data-slot="lazy-image-unavailable"]')
+        ->toContain('[data-slot="spinner"]')
+        ->not->toContain('[data-slot="image-viewer-dialog"]');
+})->with(['nova', 'bloom']);
+
 it('includes every visual dependency used while uploading files', function () {
     $this->artisan('hotwire:bundle-preset --components=file-upload --no-interaction')->assertSuccessful();
 

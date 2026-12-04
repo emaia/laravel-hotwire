@@ -1850,6 +1850,8 @@ return [
         'item-separator' => ['decision' => 'equivalent', 'class' => 'cn-item-separator'],
         'item-title' => ['decision' => 'equivalent', 'class' => 'cn-item-title'],
         'kbd' => ['decision' => 'equivalent', 'class' => 'cn-kbd'],
+        'lazy-image-loading' => ['decision' => 'hotwire-only', 'note' => 'The corpus has no polling image placeholder.'],
+        'lazy-image-unavailable' => ['decision' => 'hotwire-only', 'note' => 'The corpus has no polling image terminal state.'],
         'map' => ['decision' => 'hotwire-only', 'note' => 'The corpus has no map.'],
         'kbd-group' => ['decision' => 'equivalent', 'class' => 'cn-kbd-group'],
         'marker' => ['decision' => 'equivalent', 'class' => 'cn-marker'],

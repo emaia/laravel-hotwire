@@ -1,0 +1,8 @@
+@layer components {
+    [data-slot="lazy-image-loading"],
+    [data-slot="lazy-image-unavailable"] {
+        @apply grid place-items-center gap-2 bg-muted p-2 text-center text-sm text-muted-foreground;
+        align-content: safe center;
+        overflow-wrap: anywhere;
+    }
+}

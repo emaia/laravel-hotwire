@@ -43,6 +43,7 @@ use Emaia\LaravelHotwire\Components\InputGroup;
 use Emaia\LaravelHotwire\Components\InputOtp;
 use Emaia\LaravelHotwire\Components\Item;
 use Emaia\LaravelHotwire\Components\Kbd;
+use Emaia\LaravelHotwire\Components\LazyImage;
 use Emaia\LaravelHotwire\Components\Map;
 use Emaia\LaravelHotwire\Components\Marker;
 use Emaia\LaravelHotwire\Components\Meta;
@@ -646,6 +647,15 @@ return [
                     ['class' => Kbd::class],
                 ],
             ],
+        ],
+        'lazy-image' => [
+            'class' => LazyImage::class,
+            'view' => 'hotwire::component-views.lazy-image',
+            'docs' => 'docs/components/lazy-image.md',
+            'category' => 'display',
+            'description' => 'Displays queued thumbnails and other asynchronously generated images with bounded retries and an unavailable state',
+            'controllers' => ['lazy-image'],
+            'styling' => ['slots' => [['class' => LazyImage::class]]],
         ],
         'map' => [
             'class' => Map::class,

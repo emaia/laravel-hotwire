@@ -3,6 +3,10 @@
 Polls an image URL until it becomes available, then displays it automatically. Useful for asynchronously generated
 images (thumbnails, conversions, background processing).
 
+For a server-rendered placeholder, a bounded wait, and a stable gallery identity, use the
+[Lazy Image component](../components/lazy-image.md). The standalone markup below remains available, including when
+the browser needs to select a responsive `<picture>` source.
+
 **Identifier:** `lazy-image`  
 **Loaded by:** auto-loaded after `php artisan hotwire:install`; publish only to customize with
 `php artisan hotwire:controllers lazy-image`.
@@ -23,6 +27,7 @@ images (thumbnails, conversions, background processing).
 | `max-attempts` | `Number` | `20`    | Maximum number of attempts                               |
 | `img-class`    | `String` | `""`    | CSS classes applied to the `<img>` tag                   |
 | `sources`      | `Array`  | `[]`    | Array of `{ media, srcset }` for `<source>` (responsive) |
+| `timeout`      | `Number` | omitted | Optional total waiting time in ms, including the request and retry intervals |
 
 ## Basic Usage
 
@@ -83,5 +88,6 @@ The initial content (placeholder) is replaced by the image when it becomes avail
 1. On connect, starts polling by creating a `new Image()` with the URL.
 2. If `onload` fires, replaces the element's content with the image (and `<source>` elements if provided).
 3. If `onerror` fires, schedules a new attempt after the interval.
-4. Stops after `maxAttempts` unsuccessful attempts.
-5. On disconnect, cancels any pending timer.
+4. Stops after `maxAttempts` unsuccessful attempts or the optional total `timeout`. Standalone markup keeps its
+   existing content if all attempts fail.
+5. A new `url` cancels the previous run and starts another. Disconnect cancels the current request and any pending timers.

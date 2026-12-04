@@ -113,6 +113,51 @@
         aspect-ratio: var(--ratio);
     }
 
+    [data-slot="lazy-image"] {
+        display: block;
+        min-inline-size: 0;
+
+        > [data-slot="lazy-image-image"] {
+            display: block;
+            inline-size: 100%;
+            block-size: auto;
+            object-fit: contain;
+        }
+
+        &[data-fit="cover"] > [data-slot="lazy-image-image"] {
+            object-fit: cover;
+        }
+
+        &[data-sized] {
+            position: relative;
+            aspect-ratio: var(--lazy-image-ratio);
+
+            > :is([data-slot="lazy-image-image"], [data-slot="lazy-image-loading"], [data-slot="lazy-image-unavailable"]) {
+                position: absolute;
+                inset: 0;
+            }
+
+            > [data-slot="lazy-image-image"] {
+                block-size: 100%;
+            }
+
+            > :is([data-slot="lazy-image-loading"], [data-slot="lazy-image-unavailable"]) {
+                overflow: auto;
+            }
+        }
+
+        &:not([data-state="ready"]) > [data-slot="lazy-image-image"],
+        &:not([data-state="loading"]) > [data-slot="lazy-image-loading"],
+        &:not([data-state="unavailable"]) > [data-slot="lazy-image-unavailable"],
+        &:not([data-lazy-image-active]) > [data-slot="lazy-image-loading"] [data-slot="spinner"] {
+            display: none;
+        }
+
+        > [data-slot="lazy-image-announcement"] {
+            @apply sr-only;
+        }
+    }
+
     [data-slot="sticky"] {
         position: sticky;
     }
@@ -1131,6 +1176,11 @@ html[data-reveal="off"] [data-reveal-armed] {
     height: 100%;
     object-fit: cover;
     pointer-events: none;
+}
+
+/* An image without a URL yet would show a broken-image icon. */
+[data-slot="image-viewer-thumbnail-image"]:not([src]) {
+    visibility: hidden;
 }
 
 /* Hidden controls stay focusable so keyboard and assistive focus can bring them back. */
