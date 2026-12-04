@@ -38,7 +38,9 @@
         'data-tooltip-align-value' => $hasTooltip ? $tooltipAlign : null,
         'data-tooltip-motion-value' => $hasTooltip ? $tooltipMotion : null,
         'data-tooltip-enabled-when-value' => $hasTooltip ? $tooltipEnabledWhen : null,
-    ], $attributes, $stimulus, except: ['type', 'href', 'disabled', 'aria-disabled', 'tabindex', 'frame', 'data-turbo-frame', 'hotkey', 'tooltip', 'tooltip-side', 'tooltip-align', 'tooltip-motion', 'tooltip-enabled-when', 'data-tooltip-content-value', 'overlay', 'overlay-side', 'overlay-size', 'overlay-return', 'data-overlay-return-to'], protectedPrefixes: $buttonProtectedPrefixes);
+        'data-tooltip-manual-value' => $hasTooltip && $tooltipManual ? 'true' : null,
+        'data-tooltip-auto-close-after-value' => $hasTooltip ? $tooltipAutoCloseAfter : null,
+    ], $attributes, $stimulus, except: ['type', 'href', 'disabled', 'aria-disabled', 'tabindex', 'frame', 'data-turbo-frame', 'hotkey', 'tooltip', 'tooltip-side', 'tooltip-align', 'tooltip-motion', 'tooltip-enabled-when', 'tooltip-manual', 'tooltip-auto-close-after', 'data-tooltip-content-value', 'overlay', 'overlay-side', 'overlay-size', 'overlay-return', 'data-overlay-return-to'], protectedPrefixes: $buttonProtectedPrefixes);
 @endphp
 
 <{{ $as }} {{ $buttonAttributes }}>

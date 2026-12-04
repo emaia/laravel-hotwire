@@ -40,8 +40,9 @@ Attributes on `<hw:tooltip>` are copied to the portaled surface. This is useful 
 explicit `data-theme`. A local theme or direction inherited only from the trigger's ancestors does not follow a clone
 ported to `document.body`; put that context on the Tooltip component when it must differ from the document root.
 
-For a [timed confirmation](../controllers/tooltip.md#timed-confirmation), put the `manual` and `autoCloseAfter`
-Stimulus values on the trigger. The Blade component still supplies the template.
+For a [timed confirmation](../controllers/tooltip.md#timed-confirmation), set `data-tooltip-manual-value` and
+`data-tooltip-auto-close-after-value` on the trigger, or use the [Button](button.md) `tooltip-manual` and
+`tooltip-auto-close-after` props.
 
 ## Component
 

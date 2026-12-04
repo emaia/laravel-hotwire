@@ -268,6 +268,24 @@ it('lets tooltip props own trigger configuration when tooltip is active', functi
         ->assertDontSee('data-tooltip-align-value="start"', false);
 });
 
+it('renders a manual tooltip that closes on its own from props', function () {
+    $view = $this->blade('<x-hw::button tooltip="Copied" tooltip-manual tooltip-auto-close-after="2000" data-action="copy-to-clipboard:copied->tooltip#show">Copy</x-hw::button>');
+
+    $view->assertSee('data-tooltip-manual-value="true"', false)
+        ->assertSee('data-tooltip-auto-close-after-value="2000"', false)
+        ->assertSee('data-action="copy-to-clipboard:copied->tooltip#show"', false)
+        ->assertDontSee(' tooltip-manual', false)
+        ->assertDontSee(' tooltip-auto-close-after=', false);
+});
+
+it('ignores manual tooltip props without a tooltip', function () {
+    $view = $this->blade('<x-hw::button tooltip-manual tooltip-auto-close-after="2000">Copy</x-hw::button>');
+
+    $view->assertDontSee('data-tooltip-', false)
+        ->assertDontSee('tooltip-manual', false)
+        ->assertDontSee('tooltip-auto-close-after', false);
+});
+
 it('merges hotkey and tooltip controllers together', function () {
     $view = $this->blade('<x-hw::button hotkey="ctrl+s" tooltip="Save changes">Save</x-hw::button>');
 

@@ -1,10 +1,13 @@
 // @hotwire-package
 import { Controller } from "@hotwired/stimulus";
 
+const ANNOUNCE_DELAY = 100;
+
 export default class extends Controller {
-    static targets = ["button", "source", "feedback"];
+    static targets = ["button", "source", "feedback", "status"];
     static values = {
         successContent: String,
+        successMessage: String,
         successDuration: {
             type: Number,
             default: 2000,
@@ -37,6 +40,10 @@ export default class extends Controller {
         if (this.feedback?.element === element) this.restoreFeedback();
     }
 
+    statusTargetDisconnected(element) {
+        if (this.announcement?.element === element) this.clearAnnouncement();
+    }
+
     async copy(event) {
         event.preventDefault();
         if (!this.hasSourceTarget) return;
@@ -56,6 +63,7 @@ export default class extends Controller {
             !this.hasSourceTarget || this.sourceTarget !== source || (source.innerHTML || source.value) !== text) return;
 
         this.copied(trigger);
+        this.announce();
         this.dispatch("copied", { target: trigger, cancelable: false });
     }
 
@@ -80,9 +88,32 @@ export default class extends Controller {
         }, this.successDurationValue);
     }
 
+    announce() {
+        if (!this.hasStatusTarget || !this.successMessageValue) return;
+
+        this.clearAnnouncement();
+        const announcement = { element: this.statusTarget };
+        this.announcement = announcement;
+        // Empty the region first so screen readers announce a repeated message again.
+        announcement.timer = this.setFeedbackTimer(() => {
+            announcement.element.textContent = this.successMessageValue;
+            announcement.timer = this.setFeedbackTimer(() => this.clearAnnouncement(), this.successDurationValue);
+        }, ANNOUNCE_DELAY);
+    }
+
+    clearAnnouncement() {
+        const announcement = this.announcement;
+        if (!announcement) return;
+
+        this.announcement = null;
+        this.clearFeedbackTimer(announcement.timer);
+        announcement.element.textContent = "";
+    }
+
     reset() {
         this.generation++;
         this.restoreFeedback();
+        this.clearAnnouncement();
     }
 
     restoreFeedback() {

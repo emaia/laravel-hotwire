@@ -212,6 +212,10 @@ For conditional display, pass `tooltip-enabled-when` with the selector expected 
 </hw:button>
 ```
 
+For a confirmation after an action, such as a copy button, use `tooltip-manual`: the tooltip no longer opens on hover or
+focus and only appears when an action calls `tooltip#show`. `tooltip-auto-close-after` closes it after that many
+milliseconds. See [copy confirmation](../controllers/copy-to-clipboard.md#with-a-timed-tooltip) for a complete example.
+
 When `tooltip` is active, configure tooltip values through Button props. Raw `data-tooltip-*` attributes are reserved for
 the internal controller wiring and are ignored in favour of the explicit props.
 
@@ -232,25 +236,27 @@ button `type` is likewise restricted to `button`, `submit`, or `reset`.
 
 ## Props
 
-| Prop                   | Type                          | Default     | Description                                                                                                                                                                   |
-|------------------------|-------------------------------|-------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `variant`              | `string`                      | `'default'` | One of `default`, `destructive`, `outline`, `secondary`, `ghost`, `link`                                                                                                      |
-| `size`                 | `string`                      | `'default'` | One of `xs`, `sm`, `default`, `lg`, `icon-xs`, `icon-sm`, `icon`, `icon-lg`                                                                                                   |
-| `type`                 | `string`                      | `'button'`  | Native button type: `button`, `submit`, or `reset`. Ignored when `as="a"`.                                                                                                    |
-| `as`                   | `string`                      | `'button'`  | Render `button` or `a`. Values are normalized and validated.                                                                                                                  |
-| `slotName`             | `string`                      | `'button'`  | Internal escape hatch for shipped components that need a button element with a more specific `data-slot`. Most apps should not set this.                                      |
-| `frame`                | `string\|object\|false\|null` | `null`      | Render `data-turbo-frame` for links/actions targeting a Turbo Frame. Objects use `dom_id()`; false/blank omit it; explicit `data-turbo-frame` wins.                           |
-| `overlay`              | `?string`                     | `null`      | Receiving family (`modal`, `sheet`, `drawer`) when `frame` is not one of those ids.                                                                                           |
-| `overlay-side`         | `?string`                     | `null`      | Sheet side or Drawer direction hint for the opened overlay.                                                                                                                   |
-| `overlay-size`         | `?string`                     | `null`      | Modal preset/CSS max-width or Sheet/Drawer dimension hint for the opened overlay.                                                                                             |
-| `overlay-return`       | `?string`                     | `null`      | Name of the parent [`<hw:overlay-return>`](./overlay-return.md) region that receives the created record.                                                                      |
-| `hotkey`               | `string\|null`                | `null`      | Mount `hotkey` and click the button from one or more global keyboard shortcuts. `cmd` maps to `meta`.                                                                         |
-| `tooltip`              | `string\|null`                | `null`      | Mount `tooltip` and render its escaped text through the shared Tooltip source.                                                                                                |
-| `tooltip-side`         | `string\|null`                | `null`      | Set `data-tooltip-side-value` when `tooltip` is active.                                                                                                                       |
-| `tooltip-align`        | `string\|null`                | `null`      | Set `data-tooltip-align-value` when `tooltip` is active.                                                                                                                      |
-| `tooltip-motion`       | `string\|null`                | `null`      | Set `data-tooltip-motion-value` to `default` or `none` when `tooltip` is active.                                                                                              |
-| `tooltip-enabled-when` | `string\|null`                | `null`      | Set `data-tooltip-enabled-when-value` when `tooltip` is active.                                                                                                               |
-| `stimulus`             | `Htmlable\|null`              | `null`      | Optional Stimulus binding from `stimulus()`, `stimulus_controller()`, `stimulus_action()` or `stimulus_target()`. Pass via `:stimulus="..."`; merged with regular attributes. |
+| Prop                       | Type                          | Default     | Description                                                                                                                                                                   |
+|----------------------------|-------------------------------|-------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `variant`                  | `string`                      | `'default'` | One of `default`, `destructive`, `outline`, `secondary`, `ghost`, `link`                                                                                                      |
+| `size`                     | `string`                      | `'default'` | One of `xs`, `sm`, `default`, `lg`, `icon-xs`, `icon-sm`, `icon`, `icon-lg`                                                                                                   |
+| `type`                     | `string`                      | `'button'`  | Native button type: `button`, `submit`, or `reset`. Ignored when `as="a"`.                                                                                                    |
+| `as`                       | `string`                      | `'button'`  | Render `button` or `a`. Values are normalized and validated.                                                                                                                  |
+| `slotName`                 | `string`                      | `'button'`  | Internal escape hatch for shipped components that need a button element with a more specific `data-slot`. Most apps should not set this.                                      |
+| `frame`                    | `string\|object\|false\|null` | `null`      | Render `data-turbo-frame` for links/actions targeting a Turbo Frame. Objects use `dom_id()`; false/blank omit it; explicit `data-turbo-frame` wins.                           |
+| `overlay`                  | `?string`                     | `null`      | Receiving family (`modal`, `sheet`, `drawer`) when `frame` is not one of those ids.                                                                                           |
+| `overlay-side`             | `?string`                     | `null`      | Sheet side or Drawer direction hint for the opened overlay.                                                                                                                   |
+| `overlay-size`             | `?string`                     | `null`      | Modal preset/CSS max-width or Sheet/Drawer dimension hint for the opened overlay.                                                                                             |
+| `overlay-return`           | `?string`                     | `null`      | Name of the parent [`<hw:overlay-return>`](./overlay-return.md) region that receives the created record.                                                                      |
+| `hotkey`                   | `string\|null`                | `null`      | Mount `hotkey` and click the button from one or more global keyboard shortcuts. `cmd` maps to `meta`.                                                                         |
+| `tooltip`                  | `string\|null`                | `null`      | Mount `tooltip` and render its escaped text through the shared Tooltip source.                                                                                                |
+| `tooltip-side`             | `string\|null`                | `null`      | Set `data-tooltip-side-value` when `tooltip` is active.                                                                                                                       |
+| `tooltip-align`            | `string\|null`                | `null`      | Set `data-tooltip-align-value` when `tooltip` is active.                                                                                                                      |
+| `tooltip-motion`           | `string\|null`                | `null`      | Set `data-tooltip-motion-value` to `default` or `none` when `tooltip` is active.                                                                                              |
+| `tooltip-enabled-when`     | `string\|null`                | `null`      | Set `data-tooltip-enabled-when-value` when `tooltip` is active.                                                                                                               |
+| `tooltip-manual`           | `bool`                        | `false`     | Open the tooltip only through `tooltip#show`, not on hover or focus.                                                                                                          |
+| `tooltip-auto-close-after` | `int\|null`                   | `null`      | Close a manual tooltip after this many milliseconds.                                                                                                                          |
+| `stimulus`                 | `Htmlable\|null`              | `null`      | Optional Stimulus binding from `stimulus()`, `stimulus_controller()`, `stimulus_action()` or `stimulus_target()`. Pass via `:stimulus="..."`; merged with regular attributes. |
 
 All other HTML attributes (`id`, `name`, `disabled`, `aria-*`, `data-*`, `href`, `target`, `class`) pass through to the rendered element. Package styling is not emitted as inline classes; presets target the data attributes below.
 

@@ -13,16 +13,19 @@ or updates a dedicated feedback region after copying.
 
 ## Targets
 
-| Target   | Description                                                 |
-|----------|-------------------------------------------------------------|
-| `source` | Element whose text content or value is copied               |
-| `button` | The trigger button (optional — needed for success feedback) |
+| Target     | Description                                                                            |
+|------------|----------------------------------------------------------------------------------------|
+| `source`   | Element whose text content or value is copied                                          |
+| `button`   | The trigger button (optional — needed for success feedback)                            |
+| `feedback` | Part of the button whose contents change after a copy, such as its icon (optional)     |
+| `status`   | A `role="status"` region that announces `success-message` to screen readers (optional) |
 
 ## Values
 
 | Value              | Type     | Default | Description                                                    |
 |--------------------|----------|---------|----------------------------------------------------------------|
 | `success-content`  | `String` | —       | HTML to show inside the button after a successful copy         |
+| `success-message`  | `String` | —       | Text announced through the `status` target after a successful copy |
 | `success-duration` | `Number` | `2000`  | Milliseconds before the button reverts to its original content |
 
 Use the optional `feedback` target inside the button to replace only its contents. Without it, configured
@@ -114,57 +117,35 @@ inside the activating element, there is no visual feedback:
 
 ## With a timed tooltip
 
-Put the Tooltip controller on the button. Swap only the decorative icon so the button keeps its label, keyboard focus
-and tooltip template. Listen to the same success event to announce the result in a persistent live region.
+Show the confirmation in a tooltip and keep the button as it is: swap only its icon, so the label and keyboard focus
+stay. The `status` region tells screen reader users that the copy worked, since a tooltip that appears without a focus
+change is usually not read aloud.
 
 ```blade
 <div
-    data-controller="copy-to-clipboard copy-status"
+    data-controller="copy-to-clipboard"
     data-copy-to-clipboard-success-content-value="&#10003;"
-    data-copy-status-message-value="{{ __('Copied to clipboard') }}"
-    data-action="copy-to-clipboard:copied->copy-status#announce turbo:before-cache@document->copy-status#clear"
+    data-copy-to-clipboard-success-message-value="{{ __('Copied to clipboard') }}"
 >
     <input type="text" readonly value="{{ $inviteUrl }}" aria-label="{{ __('Invitation link') }}"
         data-copy-to-clipboard-target="source">
 
-    <button
-        type="button"
+    <hw:button
+        variant="outline"
+        size="icon"
         aria-label="{{ __('Copy invitation link') }}"
+        tooltip="{{ __('Copied to clipboard') }}"
+        tooltip-manual
+        tooltip-auto-close-after="2000"
         data-copy-to-clipboard-target="button"
-        data-controller="tooltip"
-        data-tooltip-manual-value="true"
-        data-tooltip-auto-close-after-value="2000"
         data-action="copy-to-clipboard#copy copy-to-clipboard:copied->tooltip#show"
     >
-        <span aria-hidden="true" data-copy-to-clipboard-target="feedback">
-            <hw:icon name="copy" />
-        </span>
-        <hw:tooltip>{{ __('Copied to clipboard') }}</hw:tooltip>
-    </button>
+        <span aria-hidden="true" data-copy-to-clipboard-target="feedback"><hw:icon name="copy" /></span>
+    </hw:button>
 
-    <span role="status" class="sr-only" data-copy-status-target="message"></span>
+    <span role="status" class="sr-only" data-copy-to-clipboard-target="status"></span>
 </div>
 ```
 
-Register this application controller as `copy-status`:
-
-```js
-import { Controller } from "@hotwired/stimulus";
-
-export default class extends Controller {
-    static targets = ["message"];
-    static values = { message: String };
-
-    announce() {
-        this.messageTarget.replaceChildren(this.messageValue);
-    }
-
-    clear() {
-        this.messageTarget.replaceChildren();
-    }
-}
-```
-
-The button's icon uses `successDuration` (2 s by default), and the tooltip measures its 2 s from when it opens.
-Repeated successful copies renew both. Escape dismisses the tooltip without moving focus; the icon still resets on
-its own timer.
+The icon and the announcement last `success-duration` (2 s by default), and the tooltip closes 2 s after it opens.
+Copying again restarts all three. Escape closes the tooltip without moving focus.

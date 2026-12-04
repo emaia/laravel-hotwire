@@ -39,6 +39,11 @@ Selecting or removing options in `<hw:multi-select>`, including select all and c
 conditional fields and `auto-submit` actions, now react to the multi-select. If an app handler listening to `change`
 should ignore it, check `event.target`; handlers for `multi-select:change` keep working unchanged.
 
+### Copy To Clipboard keeps the button when no success content is set
+
+`copy-to-clipboard` without `success-content` used to empty its button after a copy. The button now stays as it is.
+Failed clipboard writes no longer surface as unhandled errors in the console.
+
 ### Invalid overlay headers answer 400
 
 Malformed or contradictory `X-Hotwire-Overlay-*` headers now throw `InvalidOverlayContextException` from
