@@ -45,6 +45,16 @@ it('renders a source-less image for the viewer and protects its request configur
         ->and($image->hasAttribute('onload'))->toBeFalse();
 });
 
+it('renders an image the server already has as ready, without waiting for the controller', function () {
+    $xpath = new DOMXPath(dom((string) $this->blade('<hw:lazy-image :src="$src" alt="Thumb" width="160" height="120" ready />', ['src' => '/thumb.png?v=1&size=2'])));
+    $root = $xpath->query('//*[@data-slot="lazy-image"]')->item(0);
+    $image = $xpath->query('//*[@data-slot="lazy-image-image"]')->item(0);
+
+    expect($root->getAttribute('data-state'))->toBe('ready')
+        ->and($image->getAttribute('src'))->toBe('/thumb.png?v=1&size=2')
+        ->and($image->getAttribute('alt'))->toBe('Thumb');
+});
+
 it('reuses a decorative spinner by default and lets named slots replace both statuses', function () {
     $view = $this->blade('<hw:lazy-image src="/thumb.png" alt="" />');
     $xpath = new DOMXPath(dom((string) $view));

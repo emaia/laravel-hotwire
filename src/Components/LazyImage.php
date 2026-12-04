@@ -33,6 +33,7 @@ class LazyImage extends BaseComponent
         public ?int $width = null,
         public ?int $height = null,
         public string $fit = 'contain',
+        public bool $ready = false,
         public int $interval = 3000,
         public int $maxAttempts = 20,
         public int $timeout = 60000,

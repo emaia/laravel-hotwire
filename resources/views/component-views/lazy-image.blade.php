@@ -13,7 +13,7 @@
         'data-lazy-image-interval-value' => $interval,
         'data-lazy-image-max-attempts-value' => $maxAttempts,
         'data-lazy-image-timeout-value' => $timeout,
-        'data-state' => 'loading',
+        'data-state' => $ready ? 'ready' : 'loading',
         'data-fit' => $fit,
         'style' => $style ?: null,
     ], $attributes, $stimulus, except: ['style'], protectedPrefixes: ['data-lazy-image-', 'data-slot', 'data-state', 'data-fit'])
@@ -26,6 +26,7 @@
         data-slot="{{ $slotNames['image'] }}"
         data-lazy-image-target="image"
         alt="{{ $alt }}"
+        @if ($ready) src="{{ $src }}" @endif
         @if ($width !== null) width="{{ $width }}" height="{{ $height }}" @endif
     >
     <div data-slot="{{ $slotNames['loading'] }}">

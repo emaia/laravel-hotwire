@@ -178,6 +178,37 @@ test("the viewer strip hides a pending thumbnail until the image is ready", asyn
     await expect(pending).toHaveCSS("visibility", "visible");
 });
 
+test("waits until the image nears the viewport before requesting it", async ({ page }) => {
+    let requests = 0;
+    await page.route(`${url}/miniature.svg`, (route) => {
+        requests++;
+        return route.fulfill(picture(80, 60));
+    });
+    const thumb = await setup(page, "offscreen");
+    await page.waitForTimeout(300);
+    expect(requests).toBe(0);
+    await expect(thumb).toHaveAttribute("data-state", "loading");
+
+    await thumb.scrollIntoViewIfNeeded();
+    await expect(thumb).toHaveAttribute("data-state", "ready");
+    expect(requests).toBe(1);
+});
+
+test("shows an image the server marks as ready without polling for it", async ({ page }) => {
+    let requests = 0;
+    await page.route(`${url}/miniature.svg`, (route) => {
+        requests++;
+        return route.fulfill(picture(80, 60));
+    });
+    const thumb = await setup(page, "ready");
+    await expect(thumb.locator(image)).toBeVisible();
+    await expect(thumb.locator(image)).toHaveJSProperty("naturalWidth", 80);
+    await expect(thumb).toHaveAttribute("data-state", "ready");
+    await page.waitForTimeout(300);
+    expect(requests).toBe(1);
+    expect(await events(page)).toEqual([]);
+});
+
 for (const surface of ["modal", "dropdown", "frame"]) {
     test(`reveals the decoded image in a ${surface} without collapsing the reserved box`, async ({ page }) => {
         const response = hold();

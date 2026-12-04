@@ -22,7 +22,7 @@ $testCase = new class('runTest') extends TestCase
         try {
             $photo = Blade::render(<<<'BLADE'
                 <hw:lazy-image id="thumb" src="/miniature.svg" alt="First photo"
-                    :width="$width" :height="$height" fit="cover" interval="60" max-attempts="2" :timeout="$timeout"
+                    :width="$width" :height="$height" fit="cover" interval="60" max-attempts="2" :timeout="$timeout" :ready="$ready"
                     :image-attributes="['data-image-key' => 'first']"
                     :labels="['unavailable' => 'The thumbnail is unavailable']" style="width: 160px; max-width: 100%">
                     @if ($custom)
@@ -39,6 +39,7 @@ $testCase = new class('runTest') extends TestCase
                 'timeout' => $surface === 'timeout' ? 350 : 8000,
                 'custom' => in_array($surface, ['custom', 'gallery', 'strip'], true),
                 'gallery' => in_array($surface, ['gallery', 'strip'], true),
+                'ready' => $surface === 'ready',
                 'width' => $surface === 'fluid' ? null : 160,
                 'height' => $surface === 'fluid' ? null : 120,
             ]);
@@ -55,6 +56,7 @@ $testCase = new class('runTest') extends TestCase
                     </hw:image-viewer>
                     BLADE,
                 'frame' => '<turbo-frame id="photos">{{ $photo }}</turbo-frame>',
+                'offscreen' => '<div style="height: 3000px"></div>{{ $photo }}',
                 'modal' => <<<'BLADE'
                     <hw:modal>
                         <hw:modal.trigger>Show thumbnail</hw:modal.trigger>

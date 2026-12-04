@@ -2,6 +2,8 @@
 import { Controller } from "@hotwired/stimulus";
 import { rememberSnapshotState } from "./_snapshot.js";
 
+const MAX_RETRY_INTERVAL = 30_000;
+
 export default class extends Controller {
     static targets = ["image", "announcement"];
     static values = {
@@ -23,6 +25,7 @@ export default class extends Controller {
             rememberSnapshotState(this.element, { attributes: ["data-state", "data-lazy-image-active"] });
             this.element.addEventListener("turbo:before-morph-attribute", this.keepRuntimeAttribute);
             this.element.addEventListener("turbo:morph-element", this.retryAfterMorph);
+            this.element.ownerDocument.addEventListener("visibilitychange", this.followPageVisibility);
         }
         this.syncSource();
     }
@@ -32,6 +35,7 @@ export default class extends Controller {
         this.stop();
         this.element.removeEventListener("turbo:before-morph-attribute", this.keepRuntimeAttribute);
         this.element.removeEventListener("turbo:morph-element", this.retryAfterMorph);
+        this.element.ownerDocument.removeEventListener("visibilitychange", this.followPageVisibility);
     }
 
     urlValueChanged() {
@@ -46,7 +50,7 @@ export default class extends Controller {
         if (this.connected && this.managed) this.syncSource();
     }
 
-    // Keep the live result through morphs; URL changes still start a new run.
+    // Keep the live state through morphs; a new URL or an unavailable result starts a new run.
     keepRuntimeAttribute = (event) => {
         const { attributeName } = event.detail;
         if (
@@ -61,11 +65,22 @@ export default class extends Controller {
         this.syncSource();
     };
 
+    followPageVisibility = () => {
+        const run = this.run;
+        if (!run?.started || !this.isCurrent(run)) return;
+        this.element.ownerDocument.hidden ? this.pause(run) : this.resume(run);
+    };
+
     syncSource() {
         const url = this.urlValue;
         const image = this.hasImageTarget ? this.imageTarget : null;
         if (this.run?.url === url && this.run.image === image) return;
         if (this.managed && this.result?.url === url && this.result.image === image) return;
+        if (this.managed && image?.getAttribute("src") === url && this.element.dataset.state === "ready") {
+            this.stop();
+            this.result = { url, image };
+            return;
+        }
 
         this.stop();
         this.result = null;
@@ -79,12 +94,47 @@ export default class extends Controller {
             if (this.hasAnnouncementTarget) this.announcementTarget.textContent = "";
             if (!this.isImageURL(url)) return this.unavailable(run, "invalid-source");
             this.element.setAttribute("data-lazy-image-active", "");
+            return this.startWhenVisible(run);
         }
-        if (this.hasTimeoutValue) {
-            run.deadline = performance.now() + this.timeoutValue;
-            run.timeout = setTimeout(() => this.unavailable(run, "timeout"), this.timeoutValue);
+        this.begin(run);
+    }
+
+    startWhenVisible(run) {
+        if (typeof IntersectionObserver !== "function") return this.begin(run);
+        run.observer = new IntersectionObserver((entries) => {
+            if (!entries.some((entry) => entry.isIntersecting) || !this.isCurrent(run)) return;
+            run.observer.disconnect();
+            run.observer = undefined;
+            this.begin(run);
+        }, { rootMargin: "200px" });
+        run.observer.observe(this.element);
+    }
+
+    begin(run) {
+        run.started = true;
+        run.paused = true;
+        run.remaining = this.hasTimeoutValue ? this.timeoutValue : Infinity;
+        if (!(this.managed && this.element.ownerDocument.hidden)) this.resume(run);
+    }
+
+    resume(run) {
+        if (!run.paused) return;
+        run.paused = false;
+        if (run.remaining !== Infinity) {
+            run.deadline = performance.now() + run.remaining;
+            run.timeout = setTimeout(() => this.unavailable(run, "timeout"), run.remaining);
         }
-        this.poll();
+        if (!run.probe) this.poll();
+    }
+
+    pause(run) {
+        if (run.paused) return;
+        run.paused = true;
+        if (run.retry !== undefined) this.clearRetryTimer(run.retry);
+        run.retry = undefined;
+        clearTimeout(run.timeout);
+        run.remaining = Math.max(0, run.deadline - performance.now());
+        run.deadline = Infinity;
     }
 
     poll() {
@@ -133,11 +183,17 @@ export default class extends Controller {
         this.releaseProbe(run);
         if (performance.now() >= run.deadline) return this.unavailable(run, "timeout");
         if (!(run.attempts < this.maxAttemptsValue)) return this.unavailable(run, "attempts-exhausted");
+        if (run.paused) return;
 
         run.retry = this.setRetryTimer(() => {
             run.retry = undefined;
             if (this.isCurrent(run)) this.poll();
-        }, this.intervalValue);
+        }, this.retryDelay(run));
+    }
+
+    retryDelay(run) {
+        if (!this.managed) return this.intervalValue;
+        return Math.min(this.intervalValue * 2 ** (run.attempts - 1), Math.max(this.intervalValue, MAX_RETRY_INTERVAL));
     }
 
     unavailable(run, reason) {
@@ -174,6 +230,7 @@ export default class extends Controller {
         if (!run) return;
         if (run.retry !== undefined) this.clearRetryTimer(run.retry);
         clearTimeout(run.timeout);
+        run.observer?.disconnect();
         this.releaseProbe(run, keepSource);
         if (this.managed) this.element.removeAttribute("data-lazy-image-active");
     }

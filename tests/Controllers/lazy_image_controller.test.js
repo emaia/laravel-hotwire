@@ -5,10 +5,13 @@ import LazyImageController from "../../resources/js/controllers/lazy_image_contr
 
 let mounted;
 let probes;
+let observers;
 let originalImage;
+let originalObserver;
 
 beforeEach(() => {
     probes = [];
+    observers = [];
 });
 
 afterEach(async () => {
@@ -18,7 +21,34 @@ afterEach(async () => {
         globalThis.Image = originalImage;
         originalImage = null;
     }
+    if (originalObserver !== undefined) {
+        globalThis.IntersectionObserver = originalObserver;
+        originalObserver = undefined;
+    }
+    delete document.hidden;
 });
+
+function stubIntersectionObserver() {
+    originalObserver = globalThis.IntersectionObserver;
+    globalThis.IntersectionObserver = class {
+        constructor(callback, options) {
+            this.callback = callback;
+            this.options = options;
+            this.targets = [];
+            observers.push(this);
+        }
+        observe(target) { this.targets.push(target); }
+        disconnect() { this.disconnected = true; }
+        intersect(isIntersecting = true) {
+            this.callback(this.targets.map((target) => ({ target, isIntersecting })), this);
+        }
+    };
+}
+
+function setHidden(hidden) {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => hidden });
+    document.dispatchEvent(new Event("visibilitychange"));
+}
 
 function stubImage({ outcome = "success" } = {}) {
     originalImage = globalThis.Image;
@@ -35,6 +65,8 @@ function stubImage({ outcome = "success" } = {}) {
             });
         }
         get src() { return this._src; }
+        getAttribute(name) { return name === "src" ? this._src ?? null : null; }
+        setAttribute() {}
         removeAttribute() { this._src = ""; }
     };
 }
@@ -185,11 +217,108 @@ test.serial("a new url cancels the previous standalone run and renders the new i
     expect(mounted.root.querySelector("img").getAttribute("src")).toBe("/new.png");
 });
 
-async function mount({
-    url, alt = "", interval = 1, maxAttempts = 20, width = 0, height = 0, imgClass = "", sources = "[]",
-    timeout = null, content = "", scheduler = fakeRetryScheduler(),
+// --- component markup ---
+
+test.serial("the component waits until the image nears the viewport before the first request", async () => {
+    stubImage({ outcome: "error" });
+    stubIntersectionObserver();
+    await mountComponent();
+
+    expect(probes).toHaveLength(0);
+    observers[0].intersect(false);
+    expect(probes).toHaveLength(0);
+
+    observers[0].intersect(true);
+    expect(probes).toHaveLength(1);
+    expect(observers[0].disconnected).toBe(true);
+});
+
+test.serial("the component doubles the delay between retries up to 30 seconds", async () => {
+    stubImage({ outcome: "error" });
+    stubIntersectionObserver();
+    const scheduler = fakeRetryScheduler();
+    await mountComponent({ interval: 1000, maxAttempts: 8, scheduler });
+    observers[0].intersect();
+    await wait(0);
+
+    while (scheduler.pending().length > 0) {
+        scheduler.runNext();
+        await wait(0);
+    }
+
+    expect(probes).toHaveLength(8);
+    expect(scheduler.intervals()).toEqual([1000, 2000, 4000, 8000, 16000, 30000, 30000]);
+    expect(mounted.root.dataset.state).toBe("unavailable");
+});
+
+test.serial("the component pauses retries while the page is hidden and checks again on return", async () => {
+    stubImage({ outcome: "error" });
+    stubIntersectionObserver();
+    const scheduler = fakeRetryScheduler();
+    await mountComponent({ interval: 1000, scheduler });
+    observers[0].intersect();
+    await wait(0);
+    expect(scheduler.pending()).toHaveLength(1);
+
+    setHidden(true);
+    expect(scheduler.pending()).toHaveLength(0);
+
+    setHidden(false);
+    expect(probes).toHaveLength(2);
+    await wait(0);
+    expect(scheduler.pending().map((timer) => timer.interval)).toEqual([2000]);
+});
+
+test.serial("the component stops the timeout clock while the page is hidden", async () => {
+    stubImage({ outcome: "pending" });
+    stubIntersectionObserver();
+    await mountComponent({ timeout: 60 });
+    observers[0].intersect();
+    setHidden(true);
+
+    await wait(120);
+    expect(mounted.root.dataset.state).toBe("loading");
+
+    setHidden(false);
+    await wait(120);
+    expect(mounted.root.dataset.state).toBe("unavailable");
+    expect(probes).toHaveLength(1);
+});
+
+test.serial("the component keeps an image the server rendered as ready without requesting it", async () => {
+    stubImage({ outcome: "error" });
+    stubIntersectionObserver();
+    await mountComponent({ ready: true });
+
+    expect(probes).toHaveLength(0);
+    expect(observers).toHaveLength(0);
+    expect(mounted.root.dataset.state).toBe("ready");
+    expect(mounted.root.querySelector("img").getAttribute("src")).toBe("https://example.test/thumb.png");
+});
+
+async function mountComponent({
+    url = "https://example.test/thumb.png", interval = 1000, maxAttempts = 20, timeout = null, ready = false,
+    scheduler = fakeRetryScheduler(),
 } = {}) {
-    class TestController extends LazyImageController {
+    const attrs = [
+        `data-lazy-image-url-value="${url}"`,
+        `data-lazy-image-interval-value="${interval}"`,
+        `data-lazy-image-max-attempts-value="${maxAttempts}"`,
+        timeout === null ? "" : `data-lazy-image-timeout-value="${timeout}"`,
+        `data-state="${ready ? "ready" : "loading"}"`,
+    ].join(" ");
+    mounted = await mountController(
+        "lazy-image",
+        withScheduler(scheduler),
+        `<div data-controller="lazy-image" ${attrs}>
+            <img data-lazy-image-target="image" alt=""${ready ? ` src="${url}"` : ""}>
+            <span data-lazy-image-target="announcement" data-message="Unavailable"></span>
+        </div>`,
+    );
+}
+
+function withScheduler(scheduler) {
+    return class extends LazyImageController {
         setRetryTimer(callback, interval) {
             return scheduler.schedule(callback, interval);
         }
@@ -197,8 +326,13 @@ async function mount({
         clearRetryTimer(timer) {
             scheduler.cancel(timer);
         }
-    }
+    };
+}
 
+async function mount({
+    url, alt = "", interval = 1, maxAttempts = 20, width = 0, height = 0, imgClass = "", sources = "[]",
+    timeout = null, content = "", scheduler = fakeRetryScheduler(),
+} = {}) {
     const attrs = [
         `data-lazy-image-url-value="${url}"`,
         `data-lazy-image-alt-value="${alt}"`,
@@ -212,7 +346,7 @@ async function mount({
     ].join(" ");
     mounted = await mountController(
         "lazy-image",
-        TestController,
+        withScheduler(scheduler),
         `<picture data-controller="lazy-image" ${attrs}>${content}</picture>`,
     );
 }
@@ -231,6 +365,9 @@ function fakeRetryScheduler() {
         },
         pending() {
             return timers.filter((timer) => !timer.cancelled);
+        },
+        intervals() {
+            return timers.map((timer) => timer.interval);
         },
         runNext() {
             const timer = this.pending()[0];
