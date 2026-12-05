@@ -77,27 +77,63 @@ escaped as text; rich content exists only through explicit Blade composition.
 
 ## Values
 
-| Value            | Type      | Default     | Description                                                                                                   |
-|------------------|-----------|-------------|---------------------------------------------------------------------------------------------------------------|
-| `side`           | `String`  | `"top"`     | Side where the tooltip appears: `top`, `right`, `bottom`, or `left`.                                          |
-| `align`          | `String`  | `"center"`  | Alignment on that side: `start`, `center`, or `end`.                                                          |
-| `sideOffset`     | `Number`  | `8`         | Distance between trigger and tooltip.                                                                         |
-| `alignOffset`    | `Number`  | `0`         | Cross-axis offset.                                                                                            |
-| `strategy`       | `String`  | `"fixed"`   | Floating UI positioning strategy: `fixed` or `absolute`.                                                      |
-| `flip`           | `Boolean` | `true`      | Allow Floating UI to flip to another side when there is not enough room.                                      |
-| `shift`          | `Boolean` | `true`      | Allow Floating UI to shift the tooltip inside the viewport.                                                   |
-| `delay`          | `Number`  | `0`         | Delay before opening, in milliseconds.                                                                        |
-| `closeDelay`     | `Number`  | `100`       | Delay before closing after hover/focus leaves, in milliseconds.                                               |
-| `manual`         | `Boolean` | `false`     | Open with `tooltip#show` and dismiss with `tooltip#hide` or Escape. Hover, focus and click do not toggle it.  |
-| `autoCloseAfter` | `Number`  | `0`         | Dismiss a manual tooltip after this many milliseconds. Zero, missing or invalid durations disable auto-close. |
-| `enabledWhen`    | `String`  | `""`        | Optional ancestor selector. When set, the tooltip only opens while the element is inside a matching ancestor. |
-| `motion`         | `String`  | `"default"` | Presence motion: `default` or `none`. Rendered as `data-motion` on the cloned tooltip.                        |
+| Value             | Type      | Default     | Description                                                                                                   |
+|-------------------|-----------|-------------|---------------------------------------------------------------------------------------------------------------|
+| `side`            | `String`  | `"top"`     | Side where the tooltip appears: `top`, `right`, `bottom`, or `left`.                                          |
+| `align`           | `String`  | `"center"`  | Alignment on that side: `start`, `center`, or `end`.                                                          |
+| `sideOffset`      | `Number`  | `8`         | Distance between trigger and tooltip.                                                                         |
+| `alignOffset`     | `Number`  | `0`         | Cross-axis offset.                                                                                            |
+| `strategy`        | `String`  | `"fixed"`   | Floating UI positioning strategy: `fixed` or `absolute`.                                                      |
+| `flip`            | `Boolean` | `true`      | Allow Floating UI to flip to another side when there is not enough room.                                      |
+| `shift`           | `Boolean` | `true`      | Allow Floating UI to shift the tooltip inside the viewport.                                                   |
+| `delay`           | `Number`  | `0`         | Delay before opening, in milliseconds.                                                                        |
+| `closeDelay`      | `Number`  | `100`       | Delay before closing after hover/focus leaves, in milliseconds.                                               |
+| `manual`          | `Boolean` | `false`     | Open with `tooltip#show` and dismiss with `tooltip#hide` or Escape. Hover, focus and click do not toggle it.  |
+| `autoCloseAfter`  | `Number`  | `0`         | Dismiss a manual tooltip after this many milliseconds. Zero, missing or invalid durations disable auto-close. |
+| `confirmDuration` | `Number`  | `2000`      | How long `tooltip#confirm` shows the confirmation, in milliseconds.                                           |
+| `enabledWhen`     | `String`  | `""`        | Optional ancestor selector. When set, the tooltip only opens while the element is inside a matching ancestor. |
+| `motion`          | `String`  | `"default"` | Presence motion: `default` or `none`. Rendered as `data-motion` on the cloned tooltip.                        |
+
+## Confirmation after an action
+
+Keep the usual label on hover and focus, and confirm an action in the same tooltip: "Copy" becomes "Copied" for a
+moment, then the label comes back. Add a second template as the `confirmation` target and call `tooltip#confirm` when
+the action succeeds:
+
+```blade
+<div data-controller="copy-to-clipboard">
+    <input type="text" readonly value="{{ $order->number }}" data-copy-to-clipboard-target="source">
+
+    <button
+        type="button"
+        aria-label="Copy order number"
+        data-controller="tooltip"
+        data-action="copy-to-clipboard#copy copy-to-clipboard:copied->tooltip#confirm"
+    >
+        <hw:icon name="copy" />
+        <hw:tooltip>Copy order number</hw:tooltip>
+        <hw:tooltip confirmation>Copied</hw:tooltip>
+    </button>
+</div>
+```
+
+- The confirmation replaces the text of the open tooltip, which keeps its place, look and arrow. If the tooltip is
+  closed, it opens with the confirmation.
+- After `confirmDuration` (2 s by default), the label comes back while the pointer or focus is still on the trigger;
+  otherwise the tooltip closes.
+- Moving the pointer away during the confirmation closes the tooltip. Confirming again restarts the duration, and
+  Escape closes it.
+- Clicking the trigger does not close the tooltip when it has a confirmation, so the confirmation can follow the click.
+
+A changed tooltip text is not reliably read by screen readers. Announce the result separately, for example through the
+copy controller's [`status` target](copy-to-clipboard.md#targets).
 
 ## Timed confirmation
 
-Use manual mode for brief feedback after an explicit action. Set both values on the trigger, alongside the `tooltip`
-controller, or use the [Button](../components/button.md) `tooltip-manual` and `tooltip-auto-close-after` props. The clock starts when the positioned tooltip enters its open state, even if the trigger still has focus or
-the pointer is over it. Calling `show` again while it is open restarts the clock.
+Use manual mode for brief feedback after an explicit action when the trigger has no label on hover. Set both values on
+the trigger, alongside the `tooltip` controller, or use the [Button](../components/button.md) `tooltip-manual` and
+`tooltip-auto-close-after` props. The clock starts when the positioned tooltip enters its open state, even if the
+trigger still has focus or the pointer is over it. Calling `show` again while it is open restarts the clock.
 
 For a complete example using `data-tooltip-manual-value="true"` and `data-tooltip-auto-close-after-value="2000"`, see
 [copy confirmation](copy-to-clipboard.md#with-a-timed-tooltip).

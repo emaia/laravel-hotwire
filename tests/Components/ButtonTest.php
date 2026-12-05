@@ -286,6 +286,15 @@ it('ignores manual tooltip props without a tooltip', function () {
         ->assertDontSee('tooltip-auto-close-after', false);
 });
 
+it('accepts a tooltip confirmation in its content next to the tooltip prop', function () {
+    $view = $this->blade('<x-hw::button tooltip="Copy order number" data-action="copy-to-clipboard:copied->tooltip#confirm">Copy<x-hw::tooltip confirmation>Copied</x-hw::tooltip></x-hw::button>');
+
+    $view->assertSee('data-controller="tooltip"', false)
+        ->assertSee('data-tooltip-target="template"', false)
+        ->assertSee('data-tooltip-target="confirmation"', false)
+        ->assertSee('data-action="copy-to-clipboard:copied->tooltip#confirm"', false);
+});
+
 it('merges hotkey and tooltip controllers together', function () {
     $view = $this->blade('<x-hw::button hotkey="ctrl+s" tooltip="Save changes">Save</x-hw::button>');
 

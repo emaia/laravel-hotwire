@@ -604,6 +604,117 @@ test.serial("enables sidebar icon rail tooltips after the sidebar collapses", as
     expect(tooltip()?.textContent).toContain("Map");
 });
 
+// --- confirmation ---
+
+test.serial("confirm swaps an open tooltip to the confirmation and back while it is hovered", async () => {
+    await openWithPointer(confirmingTrigger('data-tooltip-confirm-duration-value="30"'));
+    const element = tooltip();
+    expect(element.textContent).toContain("Copy");
+
+    mounted.controller.confirm();
+
+    expect(tooltip()).toBe(element);
+    expect(element.textContent).toContain("Copied");
+    expect(element.textContent).not.toContain("Copy number");
+    expect(element.querySelectorAll('[data-slot="tooltip-arrow"]')).toHaveLength(1);
+    expect(mounted.root.getAttribute("aria-describedby")).toBe(element.id);
+
+    await wait(45);
+    expect(tooltip()).toBe(element);
+    expect(element.textContent).toContain("Copy number");
+    expect(element.dataset.state).toBe("open");
+});
+
+test.serial("confirm opens a closed tooltip with the confirmation and closes it when nothing holds it open", async () => {
+    await mount(confirmingTrigger('data-tooltip-confirm-duration-value="60" data-tooltip-motion-value="none"'));
+
+    mounted.controller.confirm();
+    await wait(FRAME_WAIT);
+    expect(tooltip()?.textContent).toContain("Copied");
+    expect(tooltip()?.dataset.state).toBe("open");
+
+    await wait(60);
+    expect(tooltip()).toBeNull();
+});
+
+test.serial("activating a trigger with a confirmation keeps its tooltip open", async () => {
+    await openWithPointer(confirmingTrigger());
+
+    click(mounted.root, 1);
+    await wait(5);
+
+    expect(tooltip()?.dataset.state).toBe("open");
+});
+
+test.serial("leaving with the pointer during the confirmation closes the tooltip even after a mouse click focused it", async () => {
+    await openWithPointer(confirmingTrigger('data-tooltip-close-delay-value="1" data-tooltip-motion-value="none"'));
+    mounted.root.dispatchEvent(new Event("focusin"));
+    click(mounted.root, 1);
+    mounted.controller.confirm();
+
+    dispatchPointer(mounted.root, "pointerleave");
+    await wait(5);
+
+    expect(tooltip()).toBeNull();
+});
+
+test.serial("keyboard activation returns to the label after the confirmation while the trigger keeps focus", async () => {
+    await mount(confirmingTrigger('data-tooltip-confirm-duration-value="20"'));
+    mounted.root.dispatchEvent(new Event("focusin"));
+    await wait(FRAME_WAIT);
+    click(mounted.root, 0);
+    mounted.controller.confirm();
+    expect(tooltip()?.textContent).toContain("Copied");
+
+    await wait(35);
+    expect(tooltip()?.textContent).toContain("Copy number");
+    expect(tooltip()?.dataset.state).toBe("open");
+});
+
+test.serial("a second confirm renews the confirmation", async () => {
+    await openWithPointer(confirmingTrigger('data-tooltip-confirm-duration-value="40"'));
+
+    mounted.controller.confirm();
+    await wait(25);
+    mounted.controller.confirm();
+    await wait(25);
+    expect(tooltip()?.textContent).toContain("Copied");
+
+    await wait(30);
+    expect(tooltip()?.textContent).toContain("Copy number");
+});
+
+test.serial("Escape during the confirmation closes it and the next hover shows the label", async () => {
+    await openWithPointer(confirmingTrigger('data-tooltip-motion-value="none"'));
+    mounted.controller.confirm();
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect(tooltip()).toBeNull();
+    expect(mounted.controller.confirmTimer).toBeNull();
+
+    dispatchPointer(mounted.root, "pointerenter");
+    await wait(FRAME_WAIT);
+    expect(tooltip()?.textContent).toContain("Copy number");
+});
+
+test.serial("reopening a tooltip that is leaving during the confirmation shows the label", async () => {
+    await openWithPointer(confirmingTrigger('data-tooltip-close-delay-value="0"'));
+    const element = tooltip();
+    const exitMotion = fakeAnimation();
+    element.getAnimations = () => element.dataset.state === "closed" ? [exitMotion.animation] : [];
+    mounted.controller.confirm();
+
+    dispatchPointer(mounted.root, "pointerleave");
+    expect(tooltip()).toBe(element);
+    dispatchPointer(mounted.root, "pointerenter");
+    await wait(FRAME_WAIT);
+    exitMotion.finish();
+    await wait(0);
+
+    expect(tooltip()).toBe(element);
+    expect(element.textContent).toContain("Copy number");
+});
+
 async function mount(html) {
     mounted = await mountController("tooltip", TooltipController, html);
 }
@@ -649,6 +760,22 @@ function tooltipTrigger(attributes = "", content = "Tooltip", label = "Hover me"
             ${tooltipTemplate(content)}
         </button>
     `;
+}
+
+function confirmingTrigger(attributes = "") {
+    return `
+        <button data-controller="tooltip" ${attributes}>
+            Copy
+            ${tooltipTemplate("Copy number")}
+            <template data-tooltip-target="confirmation">
+                <div data-slot="tooltip">Copied<div data-tooltip-arrow data-slot="tooltip-arrow"></div></div>
+            </template>
+        </button>
+    `;
+}
+
+function click(element, detail) {
+    element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail }));
 }
 
 function dispatchPointer(element, type, pointerType = "mouse") {

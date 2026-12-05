@@ -50,3 +50,12 @@ it('registers the Tooltip family and projects its slots', function () {
         ])
         ->and(HotwireRegistry::make()->controller('tooltip')->styling->slots)->toBe([]);
 });
+
+it('renders a confirmation template for tooltip#confirm', function () {
+    $view = $this->blade('<x-hw::tooltip confirmation>Copied</x-hw::tooltip>');
+
+    $view->assertSee('data-tooltip-target="confirmation"', false)
+        ->assertDontSee('data-tooltip-target="template"', false)
+        ->assertSee('Copied')
+        ->assertDontSee(' confirmation', false);
+});
