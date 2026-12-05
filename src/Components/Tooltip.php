@@ -11,6 +11,9 @@ class Tooltip extends Component
         'arrow' => ['name' => 'tooltip-arrow', 'kind' => 'visual'],
     ];
 
+    /** Render the source template; `confirmation` marks it as the text `tooltip#confirm` shows. */
+    public function __construct(public bool $confirmation = false) {}
+
     public function render()
     {
         return view('hotwire::component-views.tooltip', [

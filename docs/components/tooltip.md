@@ -40,7 +40,22 @@ Attributes on `<hw:tooltip>` are copied to the portaled surface. This is useful 
 explicit `data-theme`. A local theme or direction inherited only from the trigger's ancestors does not follow a clone
 ported to `document.body`; put that context on the Tooltip component when it must differ from the document root.
 
-For a [timed confirmation](../controllers/tooltip.md#timed-confirmation), set `data-tooltip-manual-value` and
+To confirm an action in the same tooltip, such as "Copy" becoming "Copied", add a second Tooltip with `confirmation`
+and call `tooltip#confirm` when the action succeeds:
+
+```blade
+<button type="button" aria-label="Copy order number" data-controller="tooltip"
+    data-action="copy-to-clipboard#copy copy-to-clipboard:copied->tooltip#confirm">
+    <hw:icon name="copy" />
+    <hw:tooltip>Copy order number</hw:tooltip>
+    <hw:tooltip confirmation>Copied</hw:tooltip>
+</button>
+```
+
+See [confirmation after an action](../controllers/tooltip.md#confirmation-after-an-action) for how long it stays and
+when it closes.
+
+For a [timed confirmation](../controllers/tooltip.md#timed-confirmation) without a label on hover, set `data-tooltip-manual-value` and
 `data-tooltip-auto-close-after-value` on the trigger, or use the [Button](button.md) `tooltip-manual` and
 `tooltip-auto-close-after` props.
 

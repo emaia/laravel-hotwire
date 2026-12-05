@@ -7,7 +7,7 @@
     );
 @endphp
 
-<template data-tooltip-target="template">
+<template data-tooltip-target="{{ $confirmation ? 'confirmation' : 'template' }}">
     <div
         data-tooltip-surface
         data-slot="{{ $slotName }}"

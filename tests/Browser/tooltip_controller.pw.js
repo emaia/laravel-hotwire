@@ -242,6 +242,84 @@ test("copy confirmation inside a mobile overlay restores the icon and preserves 
     await expect(page.locator('[data-sidebar-target="modal"]')).toHaveAttribute("data-mobile-state", "open");
 });
 
+test("a hover tooltip confirms a copy in place and returns to its label", async ({ page }) => {
+    await page.clock.install();
+    await page.setContent(`
+        <div style="padding: 120px">
+            <div data-controller="copy-to-clipboard">
+                <input type="text" readonly value="OS-20261204-186-00132" data-copy-to-clipboard-target="source">
+                <button aria-label="Copy order number" data-copy-to-clipboard-target="button" data-controller="tooltip"
+                    data-tooltip-motion-value="none" data-tooltip-close-delay-value="0"
+                    data-action="copy-to-clipboard#copy copy-to-clipboard:copied->tooltip#confirm">
+                    Copy
+                    ${tooltipTemplate("Copy order number")}
+                    <template data-tooltip-target="confirmation">
+                        <div data-slot="tooltip">Copied<div data-tooltip-arrow data-slot="tooltip-arrow"></div></div>
+                    </template>
+                </button>
+            </div>
+            <a href="#elsewhere">Elsewhere</a>
+        </div>
+    `);
+    await page.evaluate(() => {
+        window.clipboardWrites = [];
+        Object.defineProperty(navigator, "clipboard", { value: {
+            async writeText(value) { window.clipboardWrites.push(value); },
+        } });
+    });
+    await installControllers(page);
+    const button = page.getByRole("button", { name: "Copy order number" });
+    const tooltip = page.getByRole("tooltip");
+
+    const offCenter = async () => {
+        const [anchor, surface] = [await button.boundingBox(), await tooltip.boundingBox()];
+
+        return Math.abs((surface.x + surface.width / 2) - (anchor.x + anchor.width / 2));
+    };
+
+    await button.hover();
+    await expect(tooltip).toHaveText("Copy order number");
+    await expect.poll(offCenter).toBeLessThan(2);
+    const surface = await tooltip.elementHandle();
+
+    await button.click();
+    await expect(tooltip).toHaveText("Copied");
+    expect(await surface.evaluate((node) => node.isConnected)).toBe(true);
+    expect(await page.evaluate(() => window.clipboardWrites)).toEqual(["OS-20261204-186-00132"]);
+    await expect.poll(offCenter).toBeLessThan(2);
+
+    await page.clock.runFor(2000);
+    await expect(tooltip).toHaveText("Copy order number");
+
+    await button.click();
+    await expect(tooltip).toHaveText("Copied");
+    await page.getByRole("link", { name: "Elsewhere" }).hover();
+    await expect(tooltip).toHaveCount(0);
+
+    await expect(button).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(tooltip).toHaveText("Copied");
+    await page.clock.runFor(2000);
+    await expect(tooltip).toHaveText("Copy order number");
+    await page.keyboard.press("Escape");
+
+    await page.mouse.move(1, 1);
+    await button.evaluate((node) => node.blur());
+    await button.focus();
+    await expect(tooltip).toHaveText("Copy order number");
+    await page.keyboard.press("Enter");
+    await expect(tooltip).toHaveText("Copied");
+    await page.clock.runFor(2000);
+    await expect(tooltip).toHaveText("Copy order number");
+    await expect(button).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect(tooltip).toHaveText("Copied");
+    await page.keyboard.press("Escape");
+    await expect(tooltip).toHaveCount(0);
+    await expect(button).toBeFocused();
+});
+
 test("shows sidebar icon tooltips only after the sidebar collapses", async ({ page }) => {
     await page.setContent(`
         <div data-controller="sidebar" data-sidebar-open-value="true" data-state="expanded">

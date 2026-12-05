@@ -8,9 +8,10 @@ import { createTopLayer } from "./_top_layer.js";
 import { markSnapshotGenerated, rememberSnapshotState, rememberSnapshotToken } from "./_snapshot.js";
 
 let tooltipId = 0;
+const MAX_TIMER = 2_147_483_647;
 
 export default class extends Controller {
-    static targets = ["template"];
+    static targets = ["template", "confirmation"];
 
     static values = {
         side: { type: String, default: "top" },
@@ -24,6 +25,7 @@ export default class extends Controller {
         closeDelay: { type: Number, default: 100 },
         manual: { type: Boolean, default: false },
         autoCloseAfter: { type: Number, default: 0 },
+        confirmDuration: { type: Number, default: 2000 },
         enabledWhen: { type: String, default: "" },
         motion: { type: String, default: "default" },
     };
@@ -47,6 +49,9 @@ export default class extends Controller {
         this.openTimer = null;
         this.closeTimer = null;
         this.autoCloseTimer = null;
+        this.confirmTimer = null;
+        this.confirming = false;
+        this.showingConfirmation = false;
         this.tooltip = null;
         this.arrow = null;
         this.floating = null;
@@ -124,8 +129,15 @@ export default class extends Controller {
         this.scheduleHide();
     }
 
-    onClick() {
+    onClick(event) {
         if (this.manualValue) return;
+        if (this.hasConfirmationTarget) {
+            // The action confirms after a click. Focus from a pointer click should not hold the tooltip open,
+            // but a keyboard activation means the trigger really has focus.
+            this.focused = event.detail === 0 && this.element.contains(this.element.ownerDocument.activeElement);
+
+            return;
+        }
 
         this.hoveredTrigger = false;
         this.focused = false;
@@ -178,6 +190,7 @@ export default class extends Controller {
 
     show() {
         this.clearOpenTimer();
+        if (this.tooltip && !this.confirming && this.showingConfirmation) this.fillTooltip(this.templateTarget);
         if (this.open) {
             this.scheduleAutoClose();
 
@@ -228,15 +241,65 @@ export default class extends Controller {
             this.topLayer?.show();
 
             return this.floating?.start() ?? false;
-        }, onEnter: () => this.scheduleAutoClose() }).then((opened) => {
+        }, onEnter: () => {
+            this.scheduleAutoClose();
+            this.startConfirmationTimer();
+        } }).then((opened) => {
             if (!opened) this.finishShow(presence);
         }).catch((error) => {
             this.finishShow(presence, error);
         });
     }
 
+    confirm() {
+        if (!this.hasConfirmationTarget) return;
+
+        this.clearConfirmTimer();
+        // The action may finish after the pointer left; its pending close belonged to the label.
+        this.clearCloseTimer();
+        this.show();
+        if (!this.open || !this.tooltip) return;
+
+        try {
+            this.fillTooltip(this.confirmationTarget);
+        } catch (error) {
+            this.application.handleError(error, "Error showing tooltip confirmation", {
+                controller: this,
+                element: this.element,
+            });
+
+            return;
+        }
+
+        this.confirming = true;
+        this.startConfirmationTimer();
+    }
+
+    startConfirmationTimer() {
+        if (!this.confirming || this.confirmTimer || this.tooltip?.dataset.state !== "open") return;
+
+        const duration = this.confirmDurationValue;
+        this.confirmTimer = setTimeout(
+            () => this.endConfirmation(),
+            Number.isFinite(duration) && duration > 0 && duration <= MAX_TIMER ? duration : 2000,
+        );
+    }
+
+    endConfirmation() {
+        this.confirmTimer = null;
+        this.confirming = false;
+        if (this.open && !this.manualValue && (this.hoveredTrigger || this.hoveredTooltip || this.focused)) {
+            this.fillTooltip(this.templateTarget);
+
+            return;
+        }
+
+        this.hide();
+    }
+
     hide({ immediate = false } = {}) {
         this.clearTimers();
+        this.confirming = false;
         this.observer?.disconnect();
         this.observer = null;
         this.containmentObserver?.disconnect();
@@ -336,19 +399,8 @@ export default class extends Controller {
             throw new Error("Tooltip requires exactly one template target.");
         }
 
-        const template = this.templateTarget;
-        const source = template.tagName === "TEMPLATE" && template.content.children.length === 1
-            ? template.content.firstElementChild
-            : null;
-        const sourceArrows = source
-            ? Array.from(source.querySelectorAll("[data-tooltip-arrow]"))
-            : [];
-
-        if (!source || sourceArrows.length > 1) {
-            throw new Error("Tooltip template requires one root and at most one arrow.");
-        }
-
-        this.tooltip = source.cloneNode(true);
+        this.tooltip = this.templateSource(this.templateTarget).cloneNode(true);
+        this.showingConfirmation = false;
         markSnapshotGenerated(this.tooltip, "tooltip");
         this.tooltip.setAttribute("data-turbo-temporary", "");
         this.arrow = this.tooltip.querySelector("[data-tooltip-arrow]");
@@ -368,6 +420,35 @@ export default class extends Controller {
         this.sourceErrorReported = false;
     }
 
+    templateSource(template) {
+        const source = template.tagName === "TEMPLATE" && template.content.children.length === 1
+            ? template.content.firstElementChild
+            : null;
+        const sourceArrows = source
+            ? Array.from(source.querySelectorAll("[data-tooltip-arrow]"))
+            : [];
+
+        if (!source || sourceArrows.length > 1) {
+            throw new Error("Tooltip template requires one root and at most one arrow.");
+        }
+
+        return source;
+    }
+
+    // Swap the content inside the open surface so its id and position stay, and keep the live arrow
+    // wherever the template nests its own, since Floating UI positions that element.
+    fillTooltip(template) {
+        const content = document.createDocumentFragment();
+        content.append(...Array.from(this.templateSource(template).childNodes, (node) => node.cloneNode(true)));
+        const placeholder = content.querySelector("[data-tooltip-arrow]");
+
+        if (this.arrow && placeholder) placeholder.replaceWith(this.arrow);
+        else placeholder?.remove();
+        this.tooltip.replaceChildren(content);
+        if (this.arrow && !this.tooltip.contains(this.arrow)) this.tooltip.append(this.arrow);
+        this.showingConfirmation = template !== this.templateTarget;
+    }
+
     destroyTooltip() {
         if (!this.tooltip) return;
 
@@ -377,6 +458,7 @@ export default class extends Controller {
         this.tooltip.removeEventListener("pointerleave", this.onTooltipPointerLeave);
         this.tooltip.remove();
         this.hoveredTooltip = false;
+        this.showingConfirmation = false;
         this.tooltip = null;
         this.arrow = null;
         this.presence = null;
@@ -445,8 +527,14 @@ export default class extends Controller {
     clearTimers() {
         this.clearOpenTimer();
         this.clearCloseTimer();
+        this.clearConfirmTimer();
         clearTimeout(this.autoCloseTimer);
         this.autoCloseTimer = null;
+    }
+
+    clearConfirmTimer() {
+        clearTimeout(this.confirmTimer);
+        this.confirmTimer = null;
     }
 
     scheduleAutoClose() {
@@ -455,7 +543,7 @@ export default class extends Controller {
         clearTimeout(this.autoCloseTimer);
         this.autoCloseTimer = null;
         const duration = this.autoCloseAfterValue;
-        if (!Number.isFinite(duration) || duration <= 0 || duration > 2_147_483_647) return;
+        if (!Number.isFinite(duration) || duration <= 0 || duration > MAX_TIMER) return;
 
         this.autoCloseTimer = setTimeout(() => this.hide(), duration);
     }
