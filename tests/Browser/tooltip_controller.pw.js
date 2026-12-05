@@ -271,17 +271,22 @@ test("a hover tooltip confirms a copy in place and returns to its label", async 
     const button = page.getByRole("button", { name: "Copy order number" });
     const tooltip = page.getByRole("tooltip");
 
+    const offCenter = async () => {
+        const [anchor, surface] = [await button.boundingBox(), await tooltip.boundingBox()];
+
+        return Math.abs((surface.x + surface.width / 2) - (anchor.x + anchor.width / 2));
+    };
+
     await button.hover();
     await expect(tooltip).toHaveText("Copy order number");
+    await expect.poll(offCenter).toBeLessThan(2);
     const surface = await tooltip.elementHandle();
-    const labelBox = await tooltip.boundingBox();
 
     await button.click();
     await expect(tooltip).toHaveText("Copied");
     expect(await surface.evaluate((node) => node.isConnected)).toBe(true);
     expect(await page.evaluate(() => window.clipboardWrites)).toEqual(["OS-20261204-186-00132"]);
-    const confirmationBox = await tooltip.boundingBox();
-    expect(Math.abs((confirmationBox.x + confirmationBox.width / 2) - (labelBox.x + labelBox.width / 2))).toBeLessThan(2);
+    await expect.poll(offCenter).toBeLessThan(2);
 
     await page.clock.runFor(2000);
     await expect(tooltip).toHaveText("Copy order number");
