@@ -660,7 +660,7 @@ test.serial("leaving with the pointer during the confirmation closes the tooltip
 
 test.serial("keyboard activation returns to the label after the confirmation while the trigger keeps focus", async () => {
     await mount(confirmingTrigger('data-tooltip-confirm-duration-value="20"'));
-    mounted.root.dispatchEvent(new Event("focusin"));
+    mounted.root.focus();
     await wait(FRAME_WAIT);
     click(mounted.root, 0);
     mounted.controller.confirm();
@@ -769,6 +769,26 @@ test.serial("a confirmation after the pointer has left does not inherit the labe
 
     await wait(100);
     expect(tooltip()?.dataset.state).not.toBe("open");
+});
+
+test.serial("keyboard activation after a mouse click restores focus so the label returns", async () => {
+    await mount(confirmingTrigger('data-tooltip-confirm-duration-value="20" data-tooltip-close-delay-value="1" data-tooltip-motion-value="none"'));
+    mounted.root.focus();
+    dispatchPointer(mounted.root, "pointerenter");
+    await wait(FRAME_WAIT);
+    click(mounted.root, 1);
+    dispatchPointer(mounted.root, "pointerleave");
+    await wait(10);
+    expect(tooltip()).toBeNull();
+
+    click(mounted.root, 0);
+    mounted.controller.confirm();
+    await wait(FRAME_WAIT);
+    expect(tooltip()?.textContent).toContain("Copied");
+
+    await wait(30);
+    expect(tooltip()?.textContent).toContain("Copy number");
+    expect(tooltip()?.dataset.state).toBe("open");
 });
 
 async function mount(html) {
