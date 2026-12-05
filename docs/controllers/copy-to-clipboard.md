@@ -3,6 +3,8 @@
 Copies text to the clipboard when a button is clicked. Temporarily replaces the button label with a success message
 or updates a dedicated feedback region after copying.
 
+For a ready-made button that copies a value and confirms it, use the [Copy Button component](../components/copy-button.md).
+
 **Identifier:** `copy-to-clipboard`  
 **Loaded by:** auto-loaded after `php artisan hotwire:install`; publish only to customize with
 `php artisan hotwire:controllers copy-to-clipboard`.
@@ -13,20 +15,23 @@ or updates a dedicated feedback region after copying.
 
 ## Targets
 
-| Target     | Description                                                                            |
-|------------|----------------------------------------------------------------------------------------|
-| `source`   | Element whose text content or value is copied                                          |
-| `button`   | The trigger button (optional — needed for success feedback)                            |
-| `feedback` | Part of the button whose contents change after a copy, such as its icon (optional)     |
-| `status`   | A `role="status"` region that announces `success-message` to screen readers (optional) |
+| Target     | Description                                                                                              |
+|------------|----------------------------------------------------------------------------------------------------------|
+| `source`   | Element whose text content or value is copied (optional with `text` or `from`)                           |
+| `button`   | The trigger button (optional — needed for success feedback)                                              |
+| `feedback` | Part of the button whose contents change after a copy, such as its icon (optional)                       |
+| `status`   | A `role="status"` region that announces `success-message` to screen readers (optional)                   |
+| `success`  | A `<template>` whose content replaces the feedback after a copy, instead of `success-content` (optional) |
 
 ## Values
 
-| Value              | Type     | Default | Description                                                    |
-|--------------------|----------|---------|----------------------------------------------------------------|
-| `success-content`  | `String` | —       | HTML to show inside the button after a successful copy         |
-| `success-message`  | `String` | —       | Text announced through the `status` target after a successful copy |
-| `success-duration` | `Number` | `2000`  | Milliseconds before the button reverts to its original content |
+| Value              | Type     | Default | Description                                                                             |
+|--------------------|----------|---------|-----------------------------------------------------------------------------------------|
+| `text`             | `String` | —       | Text to copy when there is no `source` target                                           |
+| `from`             | `String` | —       | Selector of an element elsewhere on the page whose text, or form field value, is copied |
+| `success-content`  | `String` | —       | HTML to show inside the button after a successful copy                                  |
+| `success-message`  | `String` | —       | Text announced through the `status` target after a successful copy                      |
+| `success-duration` | `Number` | `2000`  | Milliseconds before the button reverts to its original content                          |
 
 Use the optional `feedback` target inside the button to replace only its contents. Without it, configured
 `success-content` still replaces the contents of the `button` target. If `success-content` is omitted, the markup
