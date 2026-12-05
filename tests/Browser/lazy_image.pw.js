@@ -206,7 +206,9 @@ test("a ready morph during a request that then fails checks again right away", a
     const thumb = await setup(page, "single");
     await expect.poll(() => requests).toBe(1);
 
-    await morph(page, "/miniature.svg", "First photo", { ready: true });
+    await morph(page, "/miniature.svg", "Generated photo", { ready: true });
+    // Turbo applies the morph asynchronously; the stale 404 must arrive after it.
+    await expect(thumb.locator(image)).toHaveAttribute("alt", "Generated photo");
     firstRequest.release();
     await expect(thumb).toHaveAttribute("data-state", "ready", { timeout: 2000 });
     await expect(thumb.locator(image)).toHaveJSProperty("naturalWidth", 80);
