@@ -86,7 +86,10 @@ export default class extends Controller {
         }
         if (!element) return null;
 
-        return { element, text: "value" in element ? element.value : element.textContent.trim().replace(/\s+/g, " ") };
+        // innerText follows the rendered text: line breaks of a <pre> stay, source formatting does not.
+        const text = element.matches("input, textarea, select") ? element.value : (element.innerText ?? element.textContent);
+
+        return { element, text };
     }
 
     copied(trigger = this.element) {

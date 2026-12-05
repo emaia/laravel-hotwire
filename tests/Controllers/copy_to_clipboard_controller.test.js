@@ -285,12 +285,10 @@ test.serial("copies the text value when there is no source target", async () => 
     expect(writeTextMock).toHaveBeenCalledWith("OS-20261204-186-00132");
 });
 
-test.serial("copies the trimmed text of the element named by from", async () => {
+test.serial("copies the text of the element named by from", async () => {
     await mount(`<button type="button" data-action="copy-to-clipboard#copy">Copy</button>`,
         { "data-copy-to-clipboard-from-value": "#os-number" });
-    document.body.insertAdjacentHTML("beforeend", `<h1 id="os-number">
-        OS-20261204-186-00132 <span>Received</span>
-    </h1>`);
+    document.body.insertAdjacentHTML("beforeend", `<h1 id="os-number">OS-20261204-186-00132 <span>Received</span></h1>`);
 
     mounted.root.querySelector("button").click();
     await wait(0);
@@ -309,6 +307,18 @@ test.serial("copies the value of a form field named by from", async () => {
 
     expect(writeTextMock).toHaveBeenCalledWith("https://example.test/invite");
     document.getElementById("invite").remove();
+});
+
+test.serial("from reads value only from form fields", async () => {
+    await mount(`<button type="button" data-action="copy-to-clipboard#copy">Copy</button>`,
+        { "data-copy-to-clipboard-from-value": "#order-item" });
+    document.body.insertAdjacentHTML("beforeend", `<ol><li id="order-item" value="7">Order A-42</li></ol>`);
+
+    mounted.root.querySelector("button").click();
+    await wait(0);
+
+    expect(writeTextMock).toHaveBeenCalledWith("Order A-42");
+    document.getElementById("order-item").closest("ol").remove();
 });
 
 test.serial("a missing or invalid from target copies nothing", async () => {

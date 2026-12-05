@@ -27,6 +27,8 @@ $testCase = new class('runTest') extends TestCase
                     </div>
                     <hw:copy-button id="text-copy" value="OS-1" variant="outline" size="sm">Copy number</hw:copy-button>
                     <hw:copy-button id="from-copy" from="#order-number" label="Copy heading" />
+                    <pre id="snippet">first line&#10;    indented second line</pre>
+                    <hw:copy-button id="snippet-copy" from="#snippet" label="Copy snippet" />
                     <a href="#elsewhere">Elsewhere</a>
                 </div>
                 BLADE);

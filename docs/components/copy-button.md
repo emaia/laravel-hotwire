@@ -15,8 +15,8 @@ seconds and then shows the label again, or closes if the pointer and focus have 
 
 ## Copying another element
 
-Use `from` with a selector to copy the text of an element on the page, or the value of a form field, at the moment the
-button is used:
+Use `from` with a selector to copy the text of an element on the page as it is shown, keeping the line breaks of
+preformatted text, or the value of an `input`, `textarea` or `select`. It is read at the moment the button is used:
 
 ```blade
 <pre id="install-command">composer require emaia/laravel-hotwire</pre>

@@ -75,6 +75,12 @@ test("a text button keeps its text, has no hover label and confirms after the co
     await expect(tooltip).toHaveCount(0);
 });
 
+test("from keeps the line breaks and indentation of preformatted text", async ({ page }) => {
+    await page.getByRole("button", { name: "Copy snippet" }).click();
+
+    await expect.poll(() => page.evaluate(() => window.clipboardWrites)).toEqual(["first line\n    indented second line"]);
+});
+
 test("from copies the current text of another element by keyboard", async ({ page }) => {
     const button = page.getByRole("button", { name: "Copy heading" });
 
