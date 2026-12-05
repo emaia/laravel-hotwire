@@ -22,6 +22,8 @@ export default class extends Controller {
         shift: { type: Boolean, default: true },
         delay: { type: Number, default: 0 },
         closeDelay: { type: Number, default: 100 },
+        manual: { type: Boolean, default: false },
+        autoCloseAfter: { type: Number, default: 0 },
         enabledWhen: { type: String, default: "" },
         motion: { type: String, default: "default" },
     };
@@ -44,6 +46,7 @@ export default class extends Controller {
         this.focused = false;
         this.openTimer = null;
         this.closeTimer = null;
+        this.autoCloseTimer = null;
         this.tooltip = null;
         this.arrow = null;
         this.floating = null;
@@ -122,6 +125,8 @@ export default class extends Controller {
     }
 
     onClick() {
+        if (this.manualValue) return;
+
         this.hoveredTrigger = false;
         this.focused = false;
         this.hide();
@@ -140,6 +145,8 @@ export default class extends Controller {
     }
 
     scheduleOpen() {
+        if (this.manualValue) return;
+
         this.clearCloseTimer();
         if (this.open || !this.isEnabled()) return;
 
@@ -154,6 +161,8 @@ export default class extends Controller {
     }
 
     scheduleHide() {
+        if (this.manualValue) return;
+
         this.clearOpenTimer();
         if (!this.open || this.hoveredTrigger || this.hoveredTooltip || this.focused) return;
 
@@ -169,7 +178,12 @@ export default class extends Controller {
 
     show() {
         this.clearOpenTimer();
-        if (this.open || !this.isEnabled()) return;
+        if (this.open) {
+            this.scheduleAutoClose();
+
+            return;
+        }
+        if (!this.isEnabled()) return;
 
         try {
             this.createTooltip();
@@ -214,7 +228,7 @@ export default class extends Controller {
             this.topLayer?.show();
 
             return this.floating?.start() ?? false;
-        } }).then((opened) => {
+        }, onEnter: () => this.scheduleAutoClose() }).then((opened) => {
             if (!opened) this.finishShow(presence);
         }).catch((error) => {
             this.finishShow(presence, error);
@@ -431,6 +445,19 @@ export default class extends Controller {
     clearTimers() {
         this.clearOpenTimer();
         this.clearCloseTimer();
+        clearTimeout(this.autoCloseTimer);
+        this.autoCloseTimer = null;
+    }
+
+    scheduleAutoClose() {
+        if (!this.manualValue || this.tooltip?.dataset.state !== "open") return;
+
+        clearTimeout(this.autoCloseTimer);
+        this.autoCloseTimer = null;
+        const duration = this.autoCloseAfterValue;
+        if (!Number.isFinite(duration) || duration <= 0 || duration > 2_147_483_647) return;
+
+        this.autoCloseTimer = setTimeout(() => this.hide(), duration);
     }
 
     setEscapeScope(active) {

@@ -66,6 +66,31 @@ afterEach(async () => {
 
 // --- open / positioning ---
 
+test.serial("starts the auto-close timer only once placement lets a manual tooltip enter", async () => {
+    let finishPosition;
+    computePosition.mockImplementationOnce(() => new Promise((resolve) => { finishPosition = resolve; }));
+    await mount(`
+        <button data-controller="tooltip" data-tooltip-manual-value="true" data-tooltip-auto-close-after-value="2000"
+            data-tooltip-motion-value="none">
+            Copy ${tooltipTemplate("Copied")}
+        </button>
+    `);
+
+    mounted.controller.show();
+    await wait(0);
+    expect(tooltip()?.dataset.state).toBe("closed");
+    expect(mounted.controller.autoCloseTimer).toBeNull();
+
+    finishPosition({ x: 16, y: 24, placement: "top", middlewareData: {} });
+    await wait(0);
+    expect(tooltip()?.dataset.state).toBe("open");
+    expect(mounted.controller.autoCloseTimer).not.toBeNull();
+
+    mounted.controller.disconnect();
+    expect(mounted.controller.autoCloseTimer).toBeNull();
+    expect(tooltip()).toBeNull();
+});
+
 test.serial("clones its Blade-authored source and leaves the template intact", async () => {
     await mount(`
         <button data-controller="tooltip">

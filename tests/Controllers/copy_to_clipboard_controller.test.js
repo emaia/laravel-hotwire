@@ -6,13 +6,15 @@ import CopyToClipboardController from "../../resources/js/controllers/copy_to_cl
 let mounted;
 let writeTextMock;
 let resolveClipboard;
+let rejectClipboard;
 
 beforeEach(() => {
-    let resolve;
     writeTextMock = mock(() => {
-        return new Promise((r) => { resolve = r; });
+        return new Promise((resolve, reject) => {
+            resolveClipboard = resolve;
+            rejectClipboard = reject;
+        });
     });
-    resolveClipboard = () => resolve();
     globalThis.navigator = { clipboard: { writeText: writeTextMock } };
 });
 
@@ -172,6 +174,169 @@ test.serial("is a no-op when no button target exists", async () => {
     expect(() => button.click()).not.toThrow();
 });
 
+// --- composed feedback ---
+
+test.serial("dispatches copied from the activating control after success without replacing its content", async () => {
+    await mount(`
+        <input data-copy-to-clipboard-target="source" value="text">
+        <button type="button" data-copy-to-clipboard-target="button" data-action="copy-to-clipboard#copy">
+            Copy <template>Confirmation</template>
+        </button>
+    `);
+    const button = mounted.root.querySelector("button");
+    const template = button.querySelector("template");
+    const copied = mock();
+    mounted.root.addEventListener("copy-to-clipboard:copied", copied);
+
+    button.click();
+    expect(copied).not.toHaveBeenCalled();
+    resolveClipboard();
+    await wait(0);
+
+    expect(copied).toHaveBeenCalledTimes(1);
+    expect(copied.mock.calls[0][0].target === button).toBe(true);
+    expect(button.querySelector("template") === template).toBe(true);
+    expect(button.textContent).toContain("Copy");
+});
+
+test.serial("a failed write does not replace feedback or dispatch copied", async () => {
+    await mountFeedback();
+    const button = mounted.root.querySelector("button");
+    const copied = mock();
+    mounted.root.addEventListener("copy-to-clipboard:copied", copied);
+
+    button.click();
+    rejectClipboard(new Error("Clipboard permission denied"));
+    await wait(0);
+
+    expect(copied).not.toHaveBeenCalled();
+    expect(button.querySelector("[data-copy-to-clipboard-target=feedback]").textContent).toBe("Copy");
+});
+
+test.serial("cache preparation restores only the feedback region and invalidates pending writes", async () => {
+    await mountFeedback();
+    const button = mounted.root.querySelector("button");
+    const feedback = button.querySelector("[data-copy-to-clipboard-target=feedback]");
+    const template = button.querySelector("template");
+    const copied = mock();
+    const scheduler = installFakeFeedbackScheduler();
+    mounted.root.addEventListener("copy-to-clipboard:copied", copied);
+    button.click();
+    resolveClipboard();
+    await wait(0);
+
+    expect(feedback.textContent).toBe("Checked");
+    expect(button.getAttribute("aria-label")).toBe("Copy");
+    expect(button.querySelector("template") === template).toBe(true);
+    const timer = scheduler.pending()[0];
+
+    button.click();
+    document.dispatchEvent(new Event("turbo:before-cache"));
+    expect(timer.cancelled).toBe(true);
+    expect(feedback.textContent).toBe("Copy");
+    resolveClipboard();
+    await wait(0);
+
+    expect(copied).toHaveBeenCalledTimes(1);
+    expect(feedback.textContent).toBe("Copy");
+    expect(scheduler.pending()).toHaveLength(0);
+});
+
+test.serial("a write from a previous connection cannot show feedback after reconnect", async () => {
+    await mountFeedback();
+    const button = mounted.root.querySelector("button");
+    const copied = mock();
+    mounted.root.addEventListener("copy-to-clipboard:copied", copied);
+
+    button.click();
+    mounted.controller.disconnect();
+    mounted.controller.connect();
+    resolveClipboard();
+    await wait(0);
+
+    expect(copied).not.toHaveBeenCalled();
+    expect(button.querySelector("[data-copy-to-clipboard-target=feedback]").textContent).toBe("Copy");
+});
+
+test.serial("a write for an outdated source cannot show feedback after the value changes", async () => {
+    await mountFeedback();
+    const button = mounted.root.querySelector("button");
+    const copied = mock();
+    mounted.root.addEventListener("copy-to-clipboard:copied", copied);
+
+    button.click();
+    mounted.root.querySelector("input").value = "Replacement";
+    resolveClipboard();
+    await wait(0);
+
+    expect(copied).not.toHaveBeenCalled();
+    expect(button.querySelector("[data-copy-to-clipboard-target=feedback]").textContent).toBe("Copy");
+});
+
+// --- status announcements ---
+
+test.serial("announces the success message and clears it after successDuration", async () => {
+    await mountStatus();
+    const status = mounted.root.querySelector("[role=status]");
+    const scheduler = installFakeFeedbackScheduler();
+    mounted.root.querySelector("button").click();
+    resolveClipboard();
+    await wait(0);
+
+    expect(status.textContent).toBe("");
+    scheduler.runWith(100);
+    expect(status.textContent).toBe("Copied to clipboard");
+
+    scheduler.runWith(2000);
+    expect(status.textContent).toBe("");
+});
+
+test.serial("a repeated copy clears the status so the same message is announced again", async () => {
+    await mountStatus();
+    const status = mounted.root.querySelector("[role=status]");
+    const button = mounted.root.querySelector("button");
+    const scheduler = installFakeFeedbackScheduler();
+    button.click();
+    resolveClipboard();
+    await wait(0);
+    scheduler.runWith(100);
+
+    button.click();
+    resolveClipboard();
+    await wait(0);
+    expect(status.textContent).toBe("");
+    expect(scheduler.pending().filter((timer) => timer.duration === 100)).toHaveLength(1);
+
+    scheduler.runWith(100);
+    expect(status.textContent).toBe("Copied to clipboard");
+});
+
+test.serial("cache preparation clears the status", async () => {
+    await mountStatus();
+    const status = mounted.root.querySelector("[role=status]");
+    const scheduler = installFakeFeedbackScheduler();
+    mounted.root.querySelector("button").click();
+    resolveClipboard();
+    await wait(0);
+    scheduler.runWith(100);
+
+    document.dispatchEvent(new Event("turbo:before-cache"));
+
+    expect(status.textContent).toBe("");
+    expect(scheduler.pending()).toHaveLength(0);
+});
+
+test.serial("a failed write announces nothing", async () => {
+    await mountStatus();
+    const scheduler = installFakeFeedbackScheduler();
+    mounted.root.querySelector("button").click();
+    rejectClipboard(new Error("Clipboard permission denied"));
+    await wait(0);
+
+    expect(scheduler.pending()).toHaveLength(0);
+    expect(mounted.root.querySelector("[role=status]").textContent).toBe("");
+});
+
 // --- connect stores original content ---
 
 test.serial("connect stores the original button innerHTML", async () => {
@@ -207,6 +372,24 @@ async function mount(html, extraAttrs = {}) {
     );
 }
 
+async function mountFeedback() {
+    await mount(`
+        <input data-copy-to-clipboard-target="source" value="text">
+        <button type="button" aria-label="Copy" data-copy-to-clipboard-target="button" data-action="copy-to-clipboard#copy">
+            <span data-copy-to-clipboard-target="feedback" aria-hidden="true">Copy</span>
+            <template>Confirmation</template>
+        </button>
+    `, { "data-copy-to-clipboard-success-content-value": "Checked" });
+}
+
+async function mountStatus() {
+    await mount(`
+        <input data-copy-to-clipboard-target="source" value="text">
+        <button type="button" aria-label="Copy" data-copy-to-clipboard-target="button" data-action="copy-to-clipboard#copy">Copy</button>
+        <span role="status" data-copy-to-clipboard-target="status"></span>
+    `, { "data-copy-to-clipboard-success-message-value": "Copied to clipboard" });
+}
+
 function installFakeFeedbackScheduler() {
     const timers = [];
 
@@ -224,6 +407,16 @@ function installFakeFeedbackScheduler() {
     return {
         pending() {
             return timers.filter((timer) => !timer.cancelled);
+        },
+        runWith(duration) {
+            const timer = this.pending().find((candidate) => candidate.duration === duration);
+
+            if (!timer) {
+                throw new Error(`Expected a pending copy feedback timer of ${duration}ms.`);
+            }
+
+            timer.cancelled = true;
+            timer.callback();
         },
         runNext() {
             const timer = this.pending()[0];

@@ -62,6 +62,186 @@ test("opens on focus and closes on Escape", async ({ page }) => {
     await expect(button).not.toHaveAttribute("aria-describedby", /hw-tooltip-/);
 });
 
+test("manual tooltips open only by action, restart their deadline and close without moving focus", async ({ page }) => {
+    await page.clock.install();
+    await page.setContent(`
+        <button data-controller="tooltip" data-tooltip-manual-value="true" data-tooltip-auto-close-after-value="2000"
+            data-tooltip-motion-value="none" data-action="confirm->tooltip#show dismiss->tooltip#hide">
+            Copy ${tooltipTemplate("Copied")}
+        </button>
+    `);
+    await installControllers(page);
+    const button = page.getByRole("button", { name: "Copy" });
+    const tooltip = page.getByRole("tooltip");
+
+    await button.hover();
+    await page.clock.runFor(100);
+    await expect(tooltip).toHaveCount(0);
+    await button.focus();
+    await page.clock.runFor(100);
+    await expect(tooltip).toHaveCount(0);
+    await button.click();
+    await expect(tooltip).toHaveCount(0);
+
+    await button.dispatchEvent("confirm");
+    await expect(tooltip).toHaveAttribute("data-state", "open");
+    const clone = await tooltip.elementHandle();
+    await page.clock.runFor(1200);
+    await button.dispatchEvent("confirm");
+    await page.clock.runFor(1200);
+    await expect(tooltip).toHaveAttribute("data-state", "open");
+    expect(await clone.evaluate((node) => node.isConnected)).toBe(true);
+    await expect(tooltip).toHaveCount(1);
+
+    await page.clock.runFor(1000);
+    await expect(tooltip).toHaveCount(0);
+    await expect(button).toBeFocused();
+    await expect(button).not.toHaveAttribute("aria-describedby");
+
+    await button.dispatchEvent("confirm");
+    await expect(tooltip).toHaveAttribute("data-state", "open");
+    await button.dispatchEvent("dismiss");
+    await expect(tooltip).toHaveCount(0);
+});
+
+test("replacing a manual tooltip source while it is open clears the old auto-close deadline", async ({ page }) => {
+    await page.clock.install();
+    await page.setContent(`
+        <button data-controller="tooltip" data-tooltip-manual-value="true" data-tooltip-auto-close-after-value="2000"
+            data-tooltip-motion-value="none" data-action="confirm->tooltip#show">
+            Copy ${tooltipTemplate("Old confirmation")}
+        </button>
+    `);
+    await installControllers(page);
+    const button = page.getByRole("button", { name: "Copy" });
+    const tooltip = page.getByRole("tooltip");
+    await button.dispatchEvent("confirm");
+    await expect(tooltip).toHaveText("Old confirmation");
+    await page.clock.runFor(1000);
+
+    await button.locator("template").evaluate((template) => {
+        const replacement = template.cloneNode(true);
+        replacement.content.firstElementChild.textContent = "New confirmation";
+        template.replaceWith(replacement);
+    });
+    await expect(tooltip).toHaveCount(0);
+    await button.dispatchEvent("confirm");
+    await expect(tooltip).toHaveText("New confirmation");
+    await page.clock.runFor(1200);
+    await expect(tooltip).toHaveAttribute("data-state", "open");
+
+    await page.clock.runFor(1000);
+    await expect(tooltip).toHaveCount(0);
+    await button.dispatchEvent("confirm");
+    await expect(tooltip).toHaveAttribute("data-state", "open");
+    await page.evaluate(() => document.dispatchEvent(new Event("turbo:before-cache")));
+    await expect(tooltip).toHaveCount(0);
+    await page.clock.runFor(2000);
+    await expect(tooltip).toHaveCount(0);
+});
+
+test("auto-close leaves hover tooltips and manual tooltips with an invalid duration open", async ({ page }) => {
+    await page.clock.install();
+    await page.setContent(`
+        <button data-controller="tooltip" data-tooltip-auto-close-after-value="2000" data-tooltip-motion-value="none">
+            Help ${tooltipTemplate("Help text")}
+        </button>
+        <button data-controller="tooltip" data-tooltip-manual-value="true" data-tooltip-auto-close-after-value="Infinity"
+            data-tooltip-motion-value="none" data-action="confirm->tooltip#show">
+            Copy ${tooltipTemplate("Copied")}
+        </button>
+    `);
+    await installControllers(page);
+
+    await page.getByRole("button", { name: "Help" }).focus();
+    const tooltip = page.getByRole("tooltip");
+    await expect(tooltip).toHaveText("Help text");
+    await page.clock.runFor(2500);
+    await expect(tooltip).toHaveText("Help text");
+    await page.keyboard.press("Escape");
+    await expect(tooltip).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Copy" }).dispatchEvent("confirm");
+    await expect(tooltip).toHaveText("Copied");
+    await page.clock.runFor(2500);
+    await expect(tooltip).toHaveText("Copied");
+});
+
+test("copy confirmation inside a mobile overlay restores the icon and preserves the button and template", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.clock.install();
+    await page.setContent(`
+        <div data-controller="sidebar" data-sidebar-open-value="true" data-sidebar-persist-value="false" data-state="expanded">
+            <button id="sidebar-trigger" data-slot="sidebar-trigger" data-action="sidebar#toggle">Toggle</button>
+            <div data-slot="sidebar" data-sidebar-target="modal" data-sidebar-collapsible="offcanvas"
+                 data-state="expanded" data-mobile-state="closed" data-motion="none" hidden inert>
+                <div data-slot="sidebar-backdrop" data-sidebar-target="backdrop"></div>
+                <div data-slot="sidebar-container" data-sidebar-target="dialog">
+                    <div data-controller="copy-to-clipboard" data-copy-to-clipboard-success-content-value="✓">
+                        <input type="text" readonly value="https://example.test/invite"
+                            data-copy-to-clipboard-target="source">
+                        <button aria-label="Copy link" data-copy-to-clipboard-target="button" data-controller="tooltip"
+                            data-tooltip-manual-value="true" data-tooltip-auto-close-after-value="2000"
+                            data-tooltip-motion-value="none"
+                            data-action="copy-to-clipboard#copy copy-to-clipboard:copied->tooltip#show">
+                            <span aria-hidden="true" data-copy-to-clipboard-target="feedback">⧉</span>
+                            ${tooltipTemplate("Copied to clipboard")}
+                        </button>
+                        <span role="status"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `);
+    await page.evaluate(() => {
+        window.clipboardWrites = [];
+        window.rejectCopy = true;
+        Object.defineProperty(navigator, "clipboard", { value: {
+            async writeText(value) {
+                window.clipboardWrites.push(value);
+                if (window.rejectCopy) throw new Error("Clipboard permission denied");
+            },
+        } });
+        document.addEventListener("copy-to-clipboard:copied", () => {
+            document.querySelector('[role="status"]').replaceChildren("Copied to clipboard");
+        });
+    });
+    await installControllers(page);
+
+    await page.getByRole("button", { name: "Toggle" }).click();
+    const button = page.getByRole("button", { name: "Copy link" });
+    const template = await button.locator("template").elementHandle();
+    const feedback = button.locator("[data-copy-to-clipboard-target=feedback]");
+    const status = page.getByRole("status");
+    const tooltip = page.getByRole("tooltip");
+    await button.click();
+    await expect.poll(() => page.evaluate(() => window.clipboardWrites.length)).toBe(1);
+    await expect(tooltip).toHaveCount(0);
+    await expect(status).toBeEmpty();
+    await expect(feedback).toHaveText("⧉");
+
+    await page.evaluate(() => { window.rejectCopy = false; });
+    await button.click();
+    await expect(tooltip).toHaveText("Copied to clipboard");
+    await expect(status).toHaveText("Copied to clipboard");
+    await expect(feedback).toHaveText("✓");
+    await expect(button).toBeFocused();
+    expect(await template.evaluate((node) => node.isConnected)).toBe(true);
+    await page.clock.runFor(1200);
+
+    await button.press("Enter");
+    await expect.poll(() => page.evaluate(() => window.clipboardWrites)).toEqual(Array(3).fill("https://example.test/invite"));
+    await page.clock.runFor(1200);
+    await expect(tooltip).toHaveText("Copied to clipboard");
+    await expect(feedback).toHaveText("✓");
+    await page.clock.runFor(1000);
+
+    await expect(tooltip).toHaveCount(0);
+    await expect(feedback).toHaveText("⧉");
+    await expect(button).toBeFocused();
+    await expect(page.locator('[data-sidebar-target="modal"]')).toHaveAttribute("data-mobile-state", "open");
+});
+
 test("shows sidebar icon tooltips only after the sidebar collapses", async ({ page }) => {
     await page.setContent(`
         <div data-controller="sidebar" data-sidebar-open-value="true" data-state="expanded">
@@ -442,12 +622,16 @@ async function installControllers(page) {
     await page.addScriptTag({ content: await browserControllersScript() });
     await page.evaluate(() => {
         window.StimulusApplication = window.Stimulus.Application.start();
+        window.StimulusApplication.register("copy-to-clipboard", window.CopyToClipboardController);
         window.StimulusApplication.register("sidebar", window.SidebarController);
         window.StimulusApplication.register("tooltip", window.TooltipController);
     });
 }
 
 async function browserControllersScript() {
+    const copy = (await readFile("resources/js/controllers/copy_to_clipboard_controller.js", "utf8"))
+        .replace('import { Controller } from "@hotwired/stimulus";', "")
+        .replace("export default class extends Controller", "class CopyToClipboardController extends Controller");
     const composition = (await readFile("resources/js/controllers/_composition.js", "utf8"))
         .replace("export function isComposing", "function isComposing");
     const focusTrap = (await readFile("resources/js/controllers/_focus_trap.js", "utf8"))
@@ -503,8 +687,10 @@ async function browserControllersScript() {
         ${presence}
         ${overlay}
         ${floating}
+        ${copy}
         ${sidebar}
         ${tooltip}
+        window.CopyToClipboardController = CopyToClipboardController;
         window.SidebarController = SidebarController;
         window.TooltipController = TooltipController;
     `;

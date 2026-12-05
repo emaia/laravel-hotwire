@@ -1,7 +1,7 @@
 # Copy To Clipboard
 
 Copies text to the clipboard when a button is clicked. Temporarily replaces the button label with a success message
-after copying.
+or updates a dedicated feedback region after copying.
 
 **Identifier:** `copy-to-clipboard`  
 **Loaded by:** auto-loaded after `php artisan hotwire:install`; publish only to customize with
@@ -13,23 +13,36 @@ after copying.
 
 ## Targets
 
-| Target   | Description                                                 |
-|----------|-------------------------------------------------------------|
-| `source` | Element whose text content or value is copied               |
-| `button` | The trigger button (optional — needed for success feedback) |
+| Target     | Description                                                                            |
+|------------|----------------------------------------------------------------------------------------|
+| `source`   | Element whose text content or value is copied                                          |
+| `button`   | The trigger button (optional — needed for success feedback)                            |
+| `feedback` | Part of the button whose contents change after a copy, such as its icon (optional)     |
+| `status`   | A `role="status"` region that announces `success-message` to screen readers (optional) |
 
 ## Values
 
 | Value              | Type     | Default | Description                                                    |
 |--------------------|----------|---------|----------------------------------------------------------------|
 | `success-content`  | `String` | —       | HTML to show inside the button after a successful copy         |
+| `success-message`  | `String` | —       | Text announced through the `status` target after a successful copy |
 | `success-duration` | `Number` | `2000`  | Milliseconds before the button reverts to its original content |
+
+Use the optional `feedback` target inside the button to replace only its contents. Without it, configured
+`success-content` still replaces the contents of the `button` target. If `success-content` is omitted, the markup
+stays in place.
 
 ## Actions
 
 | Action                   | Description                             |
 |--------------------------|-----------------------------------------|
 | `copy-to-clipboard#copy` | Copies the source text to the clipboard |
+
+## Events
+
+`copy-to-clipboard:copied` bubbles from the element that triggered `copy`. It fires after a successful write, even
+without button feedback, and does not include the copied text. A failed write does not emit the event or show
+success feedback.
 
 ## Basic Usage — copy a code block
 
@@ -92,7 +105,8 @@ after copying.
 
 ## Without a button target
 
-When no `button` target is present the copy still works — the success feedback is simply skipped:
+The copy still works and emits `copy-to-clipboard:copied`. With neither a `button` target nor a `feedback` target
+inside the activating element, there is no visual feedback:
 
 ```html
 <div data-controller="copy-to-clipboard">
@@ -100,3 +114,38 @@ When no `button` target is present the copy still works — the success feedback
     <a href="#" data-action="click->copy-to-clipboard#copy">Copy</a>
 </div>
 ```
+
+## With a timed tooltip
+
+Show the confirmation in a tooltip and keep the button as it is: swap only its icon, so the label and keyboard focus
+stay. The `status` region tells screen reader users that the copy worked, since a tooltip that appears without a focus
+change is usually not read aloud.
+
+```blade
+<div
+    data-controller="copy-to-clipboard"
+    data-copy-to-clipboard-success-content-value="&#10003;"
+    data-copy-to-clipboard-success-message-value="{{ __('Copied to clipboard') }}"
+>
+    <input type="text" readonly value="{{ $inviteUrl }}" aria-label="{{ __('Invitation link') }}"
+        data-copy-to-clipboard-target="source">
+
+    <hw:button
+        variant="outline"
+        size="icon"
+        aria-label="{{ __('Copy invitation link') }}"
+        tooltip="{{ __('Copied to clipboard') }}"
+        tooltip-manual
+        tooltip-auto-close-after="2000"
+        data-copy-to-clipboard-target="button"
+        data-action="copy-to-clipboard#copy copy-to-clipboard:copied->tooltip#show"
+    >
+        <span aria-hidden="true" data-copy-to-clipboard-target="feedback"><hw:icon name="copy" /></span>
+    </hw:button>
+
+    <span role="status" class="sr-only" data-copy-to-clipboard-target="status"></span>
+</div>
+```
+
+The icon and the announcement last `success-duration` (2 s by default), and the tooltip closes 2 s after it opens.
+Copying again restarts all three. Escape closes the tooltip without moving focus.

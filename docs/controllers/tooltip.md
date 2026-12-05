@@ -77,19 +77,30 @@ escaped as text; rich content exists only through explicit Blade composition.
 
 ## Values
 
-| Value         | Type      | Default     | Description                                                                                                   |
-|---------------|-----------|-------------|---------------------------------------------------------------------------------------------------------------|
-| `side`        | `String`  | `"top"`     | Side where the tooltip appears: `top`, `right`, `bottom`, or `left`.                                          |
-| `align`       | `String`  | `"center"`  | Alignment on that side: `start`, `center`, or `end`.                                                          |
-| `sideOffset`  | `Number`  | `8`         | Distance between trigger and tooltip.                                                                         |
-| `alignOffset` | `Number`  | `0`         | Cross-axis offset.                                                                                            |
-| `strategy`    | `String`  | `"fixed"`   | Floating UI positioning strategy: `fixed` or `absolute`.                                                      |
-| `flip`        | `Boolean` | `true`      | Allow Floating UI to flip to another side when there is not enough room.                                      |
-| `shift`       | `Boolean` | `true`      | Allow Floating UI to shift the tooltip inside the viewport.                                                   |
-| `delay`       | `Number`  | `0`         | Delay before opening, in milliseconds.                                                                        |
-| `closeDelay`  | `Number`  | `100`       | Delay before closing after hover/focus leaves, in milliseconds.                                               |
-| `enabledWhen` | `String`  | `""`        | Optional ancestor selector. When set, the tooltip only opens while the element is inside a matching ancestor. |
-| `motion`      | `String`  | `"default"` | Presence motion: `default` or `none`. Rendered as `data-motion` on the cloned tooltip.                         |
+| Value            | Type      | Default     | Description                                                                                                   |
+|------------------|-----------|-------------|---------------------------------------------------------------------------------------------------------------|
+| `side`           | `String`  | `"top"`     | Side where the tooltip appears: `top`, `right`, `bottom`, or `left`.                                          |
+| `align`          | `String`  | `"center"`  | Alignment on that side: `start`, `center`, or `end`.                                                          |
+| `sideOffset`     | `Number`  | `8`         | Distance between trigger and tooltip.                                                                         |
+| `alignOffset`    | `Number`  | `0`         | Cross-axis offset.                                                                                            |
+| `strategy`       | `String`  | `"fixed"`   | Floating UI positioning strategy: `fixed` or `absolute`.                                                      |
+| `flip`           | `Boolean` | `true`      | Allow Floating UI to flip to another side when there is not enough room.                                      |
+| `shift`          | `Boolean` | `true`      | Allow Floating UI to shift the tooltip inside the viewport.                                                   |
+| `delay`          | `Number`  | `0`         | Delay before opening, in milliseconds.                                                                        |
+| `closeDelay`     | `Number`  | `100`       | Delay before closing after hover/focus leaves, in milliseconds.                                               |
+| `manual`         | `Boolean` | `false`     | Open with `tooltip#show` and dismiss with `tooltip#hide` or Escape. Hover, focus and click do not toggle it.  |
+| `autoCloseAfter` | `Number`  | `0`         | Dismiss a manual tooltip after this many milliseconds. Zero, missing or invalid durations disable auto-close. |
+| `enabledWhen`    | `String`  | `""`        | Optional ancestor selector. When set, the tooltip only opens while the element is inside a matching ancestor. |
+| `motion`         | `String`  | `"default"` | Presence motion: `default` or `none`. Rendered as `data-motion` on the cloned tooltip.                        |
+
+## Timed confirmation
+
+Use manual mode for brief feedback after an explicit action. Set both values on the trigger, alongside the `tooltip`
+controller, or use the [Button](../components/button.md) `tooltip-manual` and `tooltip-auto-close-after` props. The clock starts when the positioned tooltip enters its open state, even if the trigger still has focus or
+the pointer is over it. Calling `show` again while it is open restarts the clock.
+
+For a complete example using `data-tooltip-manual-value="true"` and `data-tooltip-auto-close-after-value="2000"`, see
+[copy confirmation](copy-to-clipboard.md#with-a-timed-tooltip).
 
 ## Custom position
 
