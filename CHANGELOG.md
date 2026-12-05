@@ -2,6 +2,55 @@
 
 All notable changes to `laravel-hotwire` will be documented in this file.
 
+## 0.94.0 - 2026-12-05
+
+### Lazy Image, Copy Button and tooltip confirmations
+
+Show images that are still being generated, copy values with an accessible confirmation, and confirm actions in the same tooltip.
+
+##### Lazy Image
+
+`<hw:lazy-image>` shows thumbnails and other images that become available after the page renders. It reserves the image box, shows a loading state, and switches to an unavailable state when the retry budget or timeout runs out. In the Image Viewer, the selection, focus and zoom stay in place when a thumbnail arrives. Pass `ready` for images that already exist so they render as a regular image. Pending images only check near the viewport, pause in a background tab and wait longer after each failed attempt, and a page refresh with a Turbo morph shows an image the server has generated since.
+
+See the [Lazy Image guide](https://github.com/emaia/laravel-hotwire/blob/0.94.0/docs/components/lazy-image.md).
+
+##### Copy Button
+
+`<hw:copy-button>` copies a value or the text of another element. The icon turns into a check, the same tooltip changes from the label to "Copied", and screen readers hear the confirmation, with no application JavaScript.
+
+See the [Copy Button guide](https://github.com/emaia/laravel-hotwire/blob/0.94.0/docs/components/copy-button.md).
+
+##### Tooltip confirmations and copy feedback
+
+- A hover tooltip can confirm an action in place: add `<hw:tooltip confirmation>` and call `tooltip#confirm`.
+- A manual tooltip opens only through an action and can close on its own. `<hw:button>` exposes it with `tooltip-manual` and `tooltip-auto-close-after`.
+- `copy-to-clipboard` announces copies through a `status` target, can swap only a `feedback` target, and copies from `text` or `from` without a `source` target.
+
+See [Confirmation after an action](https://github.com/emaia/laravel-hotwire/blob/0.94.0/docs/controllers/tooltip.md#confirmation-after-an-action) and the [Copy To Clipboard reference](https://github.com/emaia/laravel-hotwire/blob/0.94.0/docs/controllers/copy-to-clipboard.md).
+
+##### Multi Select and Input
+
+- `<hw:multi-select>` dispatches a native `change`, and its `auto-submit` prop submits the enclosing form once per change.
+- On `type="search"`, the clear button of `<hw:input>` leaves the tab order, since Escape clears the field. `clear-tabbable` overrides it.
+
+See [Multi Select auto-submit](https://github.com/emaia/laravel-hotwire/blob/0.94.0/docs/components/multi-select.md#auto-submit) and [Input search](https://github.com/emaia/laravel-hotwire/blob/0.94.0/docs/components/input.md#search).
+
+##### Commands and Turbo progress
+
+- `hotwire:components`, `hotwire:check` and `hotwire:controllers --list` report controllers with the same status labels, including an application controller that replaces the package one from another path.
+- The `turbo--progress` bar no longer appears for prefetch requests.
+
+See [hotwire:components](https://github.com/emaia/laravel-hotwire/blob/0.94.0/docs/commands.md#hotwirecomponents).
+
+##### Upgrade notes
+
+- `clear-input` dispatches `clear-input:cleared` instead of `inputCleared`, and its state moved from classes to attributes. See the [upgrade guide](https://github.com/emaia/laravel-hotwire/blob/0.94.0/docs/upgrade.md#clear-input-state-moves-to-attributes-and-its-event-is-renamed).
+- `rich-text-toolbar` no longer adds `is-active`; style `[aria-pressed="true"]` instead. See the [upgrade guide](https://github.com/emaia/laravel-hotwire/blob/0.94.0/docs/upgrade.md#rich-text-toolbar-drops-the-is-active-class).
+- The native `change` from Multi Select now reaches `change` listeners on the form or a container. See the [upgrade guide](https://github.com/emaia/laravel-hotwire/blob/0.94.0/docs/upgrade.md#multi-select-dispatches-native-change).
+- `copy-to-clipboard` without `success-content` no longer empties its button. See the [upgrade guide](https://github.com/emaia/laravel-hotwire/blob/0.94.0/docs/upgrade.md#copy-to-clipboard-keeps-the-button-when-no-success-content-is-set).
+
+**Full Changelog**: https://github.com/emaia/laravel-hotwire/compare/0.93.1...0.94.0
+
 ## 0.93.1 - 2026-12-03
 
 ### Invalid overlay headers answer 400
