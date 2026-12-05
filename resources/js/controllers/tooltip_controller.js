@@ -50,6 +50,7 @@ export default class extends Controller {
         this.closeTimer = null;
         this.autoCloseTimer = null;
         this.confirmTimer = null;
+        this.confirming = false;
         this.showingConfirmation = false;
         this.tooltip = null;
         this.arrow = null;
@@ -188,7 +189,7 @@ export default class extends Controller {
 
     show() {
         this.clearOpenTimer();
-        if (this.tooltip && !this.confirmTimer && this.showingConfirmation) this.fillTooltip(this.templateTarget);
+        if (this.tooltip && !this.confirming && this.showingConfirmation) this.fillTooltip(this.templateTarget);
         if (this.open) {
             this.scheduleAutoClose();
 
@@ -239,7 +240,10 @@ export default class extends Controller {
             this.topLayer?.show();
 
             return this.floating?.start() ?? false;
-        }, onEnter: () => this.scheduleAutoClose() }).then((opened) => {
+        }, onEnter: () => {
+            this.scheduleAutoClose();
+            this.startConfirmationTimer();
+        } }).then((opened) => {
             if (!opened) this.finishShow(presence);
         }).catch((error) => {
             this.finishShow(presence, error);
@@ -250,6 +254,8 @@ export default class extends Controller {
         if (!this.hasConfirmationTarget) return;
 
         this.clearConfirmTimer();
+        // The action may finish after the pointer left; its pending close belonged to the label.
+        this.clearCloseTimer();
         this.show();
         if (!this.open || !this.tooltip) return;
 
@@ -264,6 +270,13 @@ export default class extends Controller {
             return;
         }
 
+        this.confirming = true;
+        this.startConfirmationTimer();
+    }
+
+    startConfirmationTimer() {
+        if (!this.confirming || this.confirmTimer || this.tooltip?.dataset.state !== "open") return;
+
         const duration = this.confirmDurationValue;
         this.confirmTimer = setTimeout(
             () => this.endConfirmation(),
@@ -273,6 +286,7 @@ export default class extends Controller {
 
     endConfirmation() {
         this.confirmTimer = null;
+        this.confirming = false;
         if (this.open && !this.manualValue && (this.hoveredTrigger || this.hoveredTooltip || this.focused)) {
             this.fillTooltip(this.templateTarget);
 
@@ -284,6 +298,7 @@ export default class extends Controller {
 
     hide({ immediate = false } = {}) {
         this.clearTimers();
+        this.confirming = false;
         this.observer?.disconnect();
         this.observer = null;
         this.containmentObserver?.disconnect();
@@ -419,17 +434,17 @@ export default class extends Controller {
         return source;
     }
 
-    // Swap the text inside the open surface so its id, position and arrow stay in place.
+    // Swap the content inside the open surface so its id and position stay, and keep the live arrow
+    // wherever the template nests its own, since Floating UI positions that element.
     fillTooltip(template) {
-        const content = Array.from(this.templateSource(template).childNodes)
-            .filter((node) => !(node.nodeType === Node.ELEMENT_NODE && node.hasAttribute("data-tooltip-arrow")))
-            .map((node) => node.cloneNode(true));
+        const content = document.createDocumentFragment();
+        content.append(...Array.from(this.templateSource(template).childNodes, (node) => node.cloneNode(true)));
+        const placeholder = content.querySelector("[data-tooltip-arrow]");
 
-        for (const node of Array.from(this.tooltip.childNodes)) {
-            if (node !== this.arrow) node.remove();
-        }
-        if (this.arrow) this.arrow.before(...content);
-        else this.tooltip.append(...content);
+        if (this.arrow && placeholder) placeholder.replaceWith(this.arrow);
+        else placeholder?.remove();
+        this.tooltip.replaceChildren(content);
+        if (this.arrow && !this.tooltip.contains(this.arrow)) this.tooltip.append(this.arrow);
         this.showingConfirmation = template !== this.templateTarget;
     }
 

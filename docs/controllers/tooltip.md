@@ -119,8 +119,8 @@ the action succeeds:
 
 - The confirmation replaces the text of the open tooltip, which keeps its place, look and arrow. If the tooltip is
   closed, it opens with the confirmation.
-- After `confirmDuration` (2 s by default), the label comes back while the pointer or focus is still on the trigger;
-  otherwise the tooltip closes.
+- `confirmDuration` (2 s by default) counts from when the confirmation appears. After it, the label comes back while the
+  pointer or focus is still on the trigger; otherwise the tooltip closes.
 - Moving the pointer away during the confirmation closes the tooltip. Confirming again restarts the duration, and
   Escape closes it.
 - Clicking the trigger does not close the tooltip when it has a confirmation, so the confirmation can follow the click.

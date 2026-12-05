@@ -715,6 +715,62 @@ test.serial("reopening a tooltip that is leaving during the confirmation shows t
     expect(element.textContent).toContain("Copy number");
 });
 
+test.serial("confirm keeps a nested arrow and its text when it swaps and restores the label", async () => {
+    await openWithPointer(`
+        <button data-controller="tooltip" data-tooltip-confirm-duration-value="30">
+            Copy
+            <template data-tooltip-target="template">
+                <div data-slot="tooltip"><div class="body">Copy number<span data-tooltip-arrow data-slot="tooltip-arrow"></span></div></div>
+            </template>
+            <template data-tooltip-target="confirmation">
+                <div data-slot="tooltip"><div class="body">Copied<span data-tooltip-arrow data-slot="tooltip-arrow"></span></div></div>
+            </template>
+        </button>
+    `);
+    const arrow = tooltipArrow();
+
+    mounted.controller.confirm();
+    expect(tooltip().textContent).toContain("Copied");
+    expect(tooltipArrow()).toBe(arrow);
+    expect(tooltip().contains(arrow)).toBe(true);
+
+    await wait(45);
+    expect(tooltip().textContent).toContain("Copy number");
+    expect(tooltipArrow()).toBe(arrow);
+});
+
+test.serial("the confirmation duration starts once the tooltip has entered", async () => {
+    let finishPosition;
+    computePosition.mockImplementationOnce(() => new Promise((resolve) => { finishPosition = resolve; }));
+    await mount(confirmingTrigger('data-tooltip-confirm-duration-value="20" data-tooltip-motion-value="none"'));
+
+    mounted.controller.confirm();
+    await wait(40);
+    expect(tooltip()?.textContent).toContain("Copied");
+    expect(mounted.controller.confirmTimer).toBeNull();
+
+    finishPosition({ x: 16, y: 24, placement: "top", middlewareData: {} });
+    await wait(0);
+    expect(tooltip()?.dataset.state).toBe("open");
+    expect(mounted.controller.confirmTimer).not.toBeNull();
+
+    await wait(30);
+    expect(tooltip()).toBeNull();
+});
+
+test.serial("a confirmation after the pointer has left does not inherit the label's pending close", async () => {
+    await openWithPointer(confirmingTrigger('data-tooltip-close-delay-value="30" data-tooltip-confirm-duration-value="120"'));
+
+    dispatchPointer(mounted.root, "pointerleave");
+    mounted.controller.confirm();
+    await wait(60);
+    expect(tooltip()?.textContent).toContain("Copied");
+    expect(tooltip()?.dataset.state).toBe("open");
+
+    await wait(100);
+    expect(tooltip()?.dataset.state).not.toBe("open");
+});
+
 async function mount(html) {
     mounted = await mountController("tooltip", TooltipController, html);
 }
