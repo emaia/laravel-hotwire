@@ -21,6 +21,7 @@ use Emaia\LaravelHotwire\Components\ColorScheme\Script as ColorSchemeScript;
 use Emaia\LaravelHotwire\Components\ColorScheme\Toggle as ColorSchemeToggle;
 use Emaia\LaravelHotwire\Components\ConditionalField;
 use Emaia\LaravelHotwire\Components\ControllerPreloads;
+use Emaia\LaravelHotwire\Components\CopyButton;
 use Emaia\LaravelHotwire\Components\Drawer;
 use Emaia\LaravelHotwire\Components\Dropdown;
 use Emaia\LaravelHotwire\Components\EmptyState;
@@ -373,6 +374,19 @@ return [
             'controllers' => [],
             'styling' => [
                 'slots' => $slots(),
+            ],
+        ],
+        'copy-button' => [
+            'class' => CopyButton::class,
+            'view' => 'hotwire::component-views.copy-button',
+            'docs' => 'docs/components/copy-button.md',
+            'category' => 'display',
+            'description' => 'Button that copies a value or the text of another element and confirms it in a tooltip and to screen readers',
+            'controllers' => ['copy-to-clipboard', 'tooltip'],
+            'styling' => [
+                'slots' => [
+                    ['class' => CopyButton::class],
+                ],
             ],
         ],
         'drawer' => [

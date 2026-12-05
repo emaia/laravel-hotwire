@@ -273,6 +273,88 @@ test.serial("a write for an outdated source cannot show feedback after the value
     expect(button.querySelector("[data-copy-to-clipboard-target=feedback]").textContent).toBe("Copy");
 });
 
+// --- text, from and success template ---
+
+test.serial("copies the text value when there is no source target", async () => {
+    await mount(`<button type="button" data-action="copy-to-clipboard#copy">Copy</button>`,
+        { "data-copy-to-clipboard-text-value": "OS-20261204-186-00132" });
+
+    mounted.root.querySelector("button").click();
+    await wait(0);
+
+    expect(writeTextMock).toHaveBeenCalledWith("OS-20261204-186-00132");
+});
+
+test.serial("copies the trimmed text of the element named by from", async () => {
+    await mount(`<button type="button" data-action="copy-to-clipboard#copy">Copy</button>`,
+        { "data-copy-to-clipboard-from-value": "#os-number" });
+    document.body.insertAdjacentHTML("beforeend", `<h1 id="os-number">
+        OS-20261204-186-00132 <span>Received</span>
+    </h1>`);
+
+    mounted.root.querySelector("button").click();
+    await wait(0);
+
+    expect(writeTextMock).toHaveBeenCalledWith("OS-20261204-186-00132 Received");
+    document.getElementById("os-number").remove();
+});
+
+test.serial("copies the value of a form field named by from", async () => {
+    await mount(`<button type="button" data-action="copy-to-clipboard#copy">Copy</button>`,
+        { "data-copy-to-clipboard-from-value": "#invite" });
+    document.body.insertAdjacentHTML("beforeend", `<input id="invite" value="https://example.test/invite">`);
+
+    mounted.root.querySelector("button").click();
+    await wait(0);
+
+    expect(writeTextMock).toHaveBeenCalledWith("https://example.test/invite");
+    document.getElementById("invite").remove();
+});
+
+test.serial("a missing or invalid from target copies nothing", async () => {
+    await mount(`<button type="button" data-action="copy-to-clipboard#copy">Copy</button>`,
+        { "data-copy-to-clipboard-from-value": "#missing" });
+    mounted.root.querySelector("button").click();
+    mounted.controller.fromValue = "[";
+    mounted.root.querySelector("button").click();
+    await wait(0);
+
+    expect(writeTextMock).not.toHaveBeenCalled();
+});
+
+test.serial("shows the success template inside the feedback target and restores it", async () => {
+    await mount(`
+        <button type="button" data-copy-to-clipboard-target="button" data-action="copy-to-clipboard#copy">
+            <span data-copy-to-clipboard-target="feedback"><svg data-icon="copy"></svg></span>
+            <template data-copy-to-clipboard-target="success"><svg data-icon="check"></svg></template>
+        </button>
+    `, { "data-copy-to-clipboard-text-value": "OS-1" });
+    const feedback = mounted.root.querySelector("[data-copy-to-clipboard-target=feedback]");
+    const scheduler = installFakeFeedbackScheduler();
+
+    mounted.root.querySelector("button").click();
+    resolveClipboard();
+    await wait(0);
+    expect(feedback.querySelector("svg").dataset.icon).toBe("check");
+
+    scheduler.runWith(2000);
+    expect(feedback.querySelector("svg").dataset.icon).toBe("copy");
+});
+
+test.serial("a text value that changes during the write shows no confirmation", async () => {
+    await mount(`<button type="button" data-action="copy-to-clipboard#copy">Copy</button>`,
+        { "data-copy-to-clipboard-text-value": "OS-1" });
+    const copied = mock();
+    mounted.root.addEventListener("copy-to-clipboard:copied", copied);
+
+    mounted.root.querySelector("button").click();
+    mounted.controller.textValue = "OS-2";
+    resolveClipboard();
+    await wait(0);
+
+    expect(copied).not.toHaveBeenCalled();
+});
+
 // --- status announcements ---
 
 test.serial("announces the success message and clears it after successDuration", async () => {

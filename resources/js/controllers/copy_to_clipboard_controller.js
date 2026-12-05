@@ -4,8 +4,10 @@ import { Controller } from "@hotwired/stimulus";
 const ANNOUNCE_DELAY = 100;
 
 export default class extends Controller {
-    static targets = ["button", "source", "feedback", "status"];
+    static targets = ["button", "source", "feedback", "status", "success"];
     static values = {
+        text: String,
+        from: String,
         successContent: String,
         successMessage: String,
         successDuration: {
@@ -46,29 +48,49 @@ export default class extends Controller {
 
     async copy(event) {
         event.preventDefault();
-        if (!this.hasSourceTarget) return;
+        const source = this.currentSource();
+        if (!source) return;
 
         const trigger = event.currentTarget instanceof Element ? event.currentTarget : this.element;
-        const source = this.sourceTarget;
-        const text = source.innerHTML || source.value;
         const generation = this.generation;
 
         try {
-            await navigator.clipboard.writeText(text);
+            await navigator.clipboard.writeText(source.text);
         } catch {
             return;
         }
 
+        const current = this.currentSource();
         if (generation !== this.generation || !trigger.isConnected || !this.element.contains(trigger) ||
-            !this.hasSourceTarget || this.sourceTarget !== source || (source.innerHTML || source.value) !== text) return;
+            current?.element !== source.element || current.text !== source.text) return;
 
         this.copied(trigger);
         this.announce();
         this.dispatch("copied", { target: trigger, cancelable: false });
     }
 
+    currentSource() {
+        if (this.hasSourceTarget) {
+            const element = this.sourceTarget;
+
+            return { element, text: element.innerHTML || element.value };
+        }
+        if (this.hasTextValue) return { element: null, text: this.textValue };
+        if (!this.fromValue) return null;
+
+        let element;
+        try {
+            element = this.element.ownerDocument.querySelector(this.fromValue);
+        } catch {
+            return null;
+        }
+        if (!element) return null;
+
+        return { element, text: "value" in element ? element.value : element.textContent.trim().replace(/\s+/g, " ") };
+    }
+
     copied(trigger = this.element) {
-        if (!this.hasSuccessContentValue) return;
+        if (!this.hasSuccessTarget && !this.hasSuccessContentValue) return;
 
         const button = this.buttonTargets.find((candidate) => candidate.contains(trigger)) ?? this.buttonTargets[0];
         const element = this.feedbackTargets.find((candidate) => (button ?? trigger).contains(candidate)) ?? button;
@@ -78,7 +100,7 @@ export default class extends Controller {
 
         const current = element.innerHTML;
         const original = this.feedback?.rendered === current ? this.feedback.original : current;
-        element.innerHTML = this.successContentValue;
+        element.innerHTML = this.hasSuccessTarget ? this.successTarget.innerHTML : this.successContentValue;
 
         const feedback = { element, original, rendered: element.innerHTML };
         if (this.feedback) this.clearFeedbackTimer(this.feedback.timer);

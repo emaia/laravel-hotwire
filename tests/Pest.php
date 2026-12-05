@@ -95,6 +95,7 @@ function renderAxisComponent(string $key): string
     view()->share('errors', new ViewErrorBag);
 
     $markup = match ($key) {
+        'copy-button' => '<x-hw::copy-button value="Example" />',
         'drawer' => '<x-hw::drawer aria-label="Example"><x-hw::drawer.content /></x-hw::drawer>',
         'hover-card.trigger' => '<x-hw::hover-card><x-hw::hover-card.trigger /></x-hw::hover-card>',
         'modal' => '<x-hw::modal aria-label="Example"><x-hw::modal.content /></x-hw::modal>',

@@ -113,6 +113,19 @@
         aspect-ratio: var(--ratio);
     }
 
+    [data-slot="copy-button"] {
+        display: inline-flex;
+        vertical-align: middle;
+    }
+
+    [data-slot="copy-button-icon"] {
+        display: contents;
+    }
+
+    [data-slot="copy-button-status"] {
+        @apply sr-only;
+    }
+
     [data-slot="lazy-image"] {
         display: block;
         min-inline-size: 0;

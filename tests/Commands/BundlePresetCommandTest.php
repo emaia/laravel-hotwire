@@ -103,6 +103,16 @@ it('includes both Lazy Image statuses and the default Spinner in a selective pre
         ->not->toContain('[data-slot="image-viewer-dialog"]');
 })->with(['nova', 'bloom']);
 
+it('includes the button, icon and tooltip styles a copy button needs in a selective preset', function (string $preset) {
+    $this->artisan("hotwire:bundle-preset --preset={$preset} --components=copy-button --no-interaction")->assertSuccessful();
+
+    expect(File::get($this->output))
+        ->toContain('[data-slot="button"]')
+        ->toContain('[data-slot="tooltip"]')
+        ->toContain('[data-slot="icon"]')
+        ->not->toContain('[data-slot="image-viewer-dialog"]');
+})->with(['nova', 'bloom']);
+
 it('includes every visual dependency used while uploading files', function () {
     $this->artisan('hotwire:bundle-preset --components=file-upload --no-interaction')->assertSuccessful();
 
