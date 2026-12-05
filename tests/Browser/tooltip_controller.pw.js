@@ -296,6 +296,13 @@ test("a hover tooltip confirms a copy in place and returns to its label", async 
     await page.getByRole("link", { name: "Elsewhere" }).hover();
     await expect(tooltip).toHaveCount(0);
 
+    await expect(button).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(tooltip).toHaveText("Copied");
+    await page.clock.runFor(2000);
+    await expect(tooltip).toHaveText("Copy order number");
+    await page.keyboard.press("Escape");
+
     await page.mouse.move(1, 1);
     await button.evaluate((node) => node.blur());
     await button.focus();

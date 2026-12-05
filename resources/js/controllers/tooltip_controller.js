@@ -132,8 +132,9 @@ export default class extends Controller {
     onClick(event) {
         if (this.manualValue) return;
         if (this.hasConfirmationTarget) {
-            // The action confirms after a click; only a pointer click should stop focus from holding the tooltip.
-            if (event.detail > 0) this.focused = false;
+            // The action confirms after a click. Focus from a pointer click should not hold the tooltip open,
+            // but a keyboard activation means the trigger really has focus.
+            this.focused = event.detail === 0 && this.element.contains(this.element.ownerDocument.activeElement);
 
             return;
         }
