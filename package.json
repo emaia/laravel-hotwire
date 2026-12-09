@@ -30,7 +30,7 @@
     },
     "devDependencies": {
         "@hotwired/turbo-published": "npm:@hotwired/turbo@8.0.23",
-        "@playwright/test": "^1.65.1",
+        "@playwright/test": "^1.65.2",
         "@tailwindcss/cli": "^4",
         "@types/bun": "^1.4.5",
         "happy-dom": "^21.0.4",
