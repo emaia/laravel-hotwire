@@ -6,6 +6,17 @@ Manual steps required when upgrading to a release that introduces a breaking cha
 
 ## Unreleased
 
+### Rich Text dependencies
+
+Update the Rich Text dependencies together to Tiptap `3.35.2`, including any additional `@tiptap/*` extensions your app uses:
+
+```bash
+bun add @tiptap/core@3.35.2 @tiptap/pm@3.35.2 @tiptap/starter-kit@3.35.2 \
+    @tiptap/extensions@3.35.2 @tiptap/extension-link@3.35.2 @tiptap/extension-underline@3.35.2
+```
+
+Rebuild your Vite assets after updating.
+
 ### Clear Input state moves to attributes and its event is renamed
 
 `clear-input` now announces clearing as `clear-input:cleared` instead of `inputCleared`, following the package's

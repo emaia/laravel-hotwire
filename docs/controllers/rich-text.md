@@ -14,8 +14,8 @@ instance.
 **Identifier:** `rich-text`
 **Loaded by:** auto-loaded after `php artisan hotwire:install`; publish only to customize with
 `php artisan hotwire:controllers rich-text`.
-**npm deps:** `@tiptap/core 3.31.3`, `@tiptap/pm 3.31.3`, `@tiptap/starter-kit 3.31.3`,
-`@tiptap/extensions 3.31.3`, `@tiptap/extension-link 3.31.3`, `@tiptap/extension-underline 3.31.3`
+**npm deps:** `@tiptap/core 3.35.2`, `@tiptap/pm 3.35.2`, `@tiptap/starter-kit 3.35.2`,
+`@tiptap/extensions 3.35.2`, `@tiptap/extension-link 3.35.2`, `@tiptap/extension-underline 3.35.2`
 
 ## Requirements
 

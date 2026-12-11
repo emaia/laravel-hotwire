@@ -1662,12 +1662,12 @@ return [
             'category' => 'forms',
             'description' => 'Runs a Tiptap editor with form sync, read-only mode and optional image-upload events',
             'npm' => [
-                '@tiptap/core' => '3.31.3',
-                '@tiptap/starter-kit' => '3.31.3',
-                '@tiptap/extensions' => '3.31.3',
-                '@tiptap/extension-link' => '3.31.3',
-                '@tiptap/extension-underline' => '3.31.3',
-                '@tiptap/pm' => '3.31.3',
+                '@tiptap/core' => '3.35.2',
+                '@tiptap/starter-kit' => '3.35.2',
+                '@tiptap/extensions' => '3.35.2',
+                '@tiptap/extension-link' => '3.35.2',
+                '@tiptap/extension-underline' => '3.35.2',
+                '@tiptap/pm' => '3.35.2',
             ],
         ],
         'rich-text-toolbar' => [
