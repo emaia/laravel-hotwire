@@ -1091,7 +1091,6 @@ html[data-reveal="off"] [data-reveal-armed] {
 }
 
 [data-slot="image-viewer-stage"] {
-    /* Keep the dialog as the arrows' containing block so caption height cannot move navigation. */
     display: grid;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     min-width: 0;
