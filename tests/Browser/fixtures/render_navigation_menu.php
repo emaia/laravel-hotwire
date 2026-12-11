@@ -15,7 +15,7 @@ $testCase = new class('runTest') extends TestCase
         config()->set('view.compiled', sys_get_temp_dir().'/hotwire-navigation-menu-browser-'.bin2hex(random_bytes(8)));
     }
 
-    public function renderFixture(string $surface): string
+    public function renderFixture(string $surface, bool $split = false): string
     {
         $this->setUp();
 
@@ -23,7 +23,14 @@ $testCase = new class('runTest') extends TestCase
             $menu = Blade::render(<<<'BLADE'
                 <hw:navigation-menu id="site" aria-label="Site" :anchor="$anchor" :hover="$hover">
                     <hw:navigation-menu.list>
-                        <hw:navigation-menu.item><hw:navigation-menu.trigger value="products">Products</hw:navigation-menu.trigger></hw:navigation-menu.item>
+                        <hw:navigation-menu.item>
+                            @if ($split)
+                                <hw:navigation-menu.link href="/products" value="products">Products</hw:navigation-menu.link>
+                                <hw:navigation-menu.trigger value="products" aria-label="Products submenu" />
+                            @else
+                                <hw:navigation-menu.trigger value="products">Products</hw:navigation-menu.trigger>
+                            @endif
+                        </hw:navigation-menu.item>
                         <hw:navigation-menu.item><hw:navigation-menu.trigger value="company">Company</hw:navigation-menu.trigger></hw:navigation-menu.item>
                         <hw:navigation-menu.item><hw:navigation-menu.link href="/about">About</hw:navigation-menu.link></hw:navigation-menu.item>
                     </hw:navigation-menu.list>
@@ -42,6 +49,7 @@ $testCase = new class('runTest') extends TestCase
                 BLADE, [
                 'anchor' => $surface === 'menu' ? 'menu' : 'trigger',
                 'hover' => ! in_array($surface, ['modal', 'dropdown'], true),
+                'split' => $split,
             ]);
 
             $wrapper = match ($surface) {
@@ -70,4 +78,4 @@ $testCase = new class('runTest') extends TestCase
     public function runTest(): void {}
 };
 
-echo $testCase->renderFixture($argv[1] ?? '');
+echo $testCase->renderFixture($argv[1] ?? '', ($argv[2] ?? '') === 'split');

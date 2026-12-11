@@ -5,7 +5,7 @@ Use [Navbar](navbar.md) for navigation that only needs links or buttons.
 
 ## Inline submenus
 
-Put top-level entries in `.list`, each with one `.trigger` or `.link` inside an `.item`. Put all submenu panels in
+Put top-level entries in `.list`, each with a `.trigger`, a `.link`, or both inside an `.item`. Put all submenu panels in
 one `.viewport` after the list. Match each trigger to its panel with a unique `value` within the menu.
 
 ```blade
@@ -37,23 +37,50 @@ one `.viewport` after the list. Match each trigger to its panel with a unique `v
 </hw:navigation-menu>
 ```
 
-- Hover previews a submenu after a short delay. Clicking or tapping activates it, including when it is already
-  visible from hover; activating it again closes it. Set `:hover="false"` to disable previews.
+- Hover opens a submenu after a short delay. Set `:hover="false"` to use only buttons, keyboard and touch.
+- Triggers are buttons, not links. Click, tap, `Enter` or `Space` opens or closes their submenu.
 - Focus alone does not open a submenu. Press `Enter` or `Space` to toggle it. In a horizontal menu, `ArrowUp` and
   `ArrowDown` also toggle it. In a vertical menu, use `ArrowRight` in LTR or `ArrowLeft` in RTL to open it. These
-  keys keep focus on the trigger; `Tab` enters the active submenu and skips closed submenus and hover previews.
+  keys keep focus on the trigger; `Tab` enters the open submenu and skips closed submenus.
   `Shift+Tab` can return from the first link to the trigger. Arrows along the menu's orientation move between items
   without opening panels; `Home` and `End` jump to the first and last items.
 - `Escape` closes the submenu without closing an enclosing overlay. Focus returns to the trigger only if it was
   inside the submenu. Clicking outside, leaving the menu after the pointer delay, and Turbo snapshot caching also
   dismiss it.
-- Nova and Bloom fade in the viewport on open, then slide in the incoming content when switching panels.
-  When the viewport opens above its anchor, it grows upward without shifting the sliding content vertically.
-  With reduced motion enabled, the viewport updates without animations. Panels that exceed the available space
-  scroll independently; the shared viewport clips content while it resizes.
 
 When embedding this component in an interactive [Dropdown](dropdown.md), set `:close-on-select="false"` on the
 Dropdown so it does not dismiss itself when a submenu trigger is clicked.
+
+## Links with submenus
+
+When a top-level entry also has a destination, put a link and a separate submenu button in the same item.
+Give the link, trigger and content the same `value`:
+
+```blade
+<hw:navigation-menu id="main-nav" aria-label="Main">
+    <hw:navigation-menu.list>
+        <hw:navigation-menu.item>
+            <hw:navigation-menu.link href="/products" value="products"
+                :current="request()->is('products')">Products</hw:navigation-menu.link>
+            <hw:navigation-menu.trigger value="products" aria-label="Products submenu" />
+        </hw:navigation-menu.item>
+    </hw:navigation-menu.list>
+    <hw:navigation-menu.viewport>
+        <hw:navigation-menu.content value="products">
+            <hw:navigation-menu.link href="/products/new">New products</hw:navigation-menu.link>
+            <hw:navigation-menu.link href="/products/all">All products</hw:navigation-menu.link>
+        </hw:navigation-menu.content>
+    </hw:navigation-menu.viewport>
+</hw:navigation-menu>
+```
+
+The text navigates on the first click or Enter; the chevron button opens or closes the submenu, including on touch.
+Hovering either control opens the same submenu when `hover` is enabled. Native links retain modified clicks, opening
+in another tab and Turbo Frame targeting.
+
+Give icon-only triggers an accessible name with `aria-label` or `aria-labelledby`, and translate it in your application.
+Do not put `href` on `.trigger` or nest a button inside a link. Omit the link's `value` for a direct link with no submenu;
+omit the link entirely when the entry should only open a submenu.
 
 ## Viewport anchoring
 
@@ -116,6 +143,7 @@ across layouts. Links in the returned frame default to full-page navigation. Set
 | Trigger | `chevron` | `true` | Show the disclosure indicator. |
 | Trigger | `disabled` | `false` | Disable the disclosure button. |
 | Link | `href` | Required | Native link destination. |
+| Link | `value` | `null` | Associate a top-level link with the matching submenu trigger for hover. Keep a separate trigger for keyboard and touch access. |
 | Link | `current` | `false` | Set `aria-current="page"`. |
 | Link | `frame` | `null` | Optional Turbo Frame destination. |
 | Content | `src` | `null` | Optional URL requested on first opening. |

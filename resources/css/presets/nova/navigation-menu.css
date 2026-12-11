@@ -1,7 +1,7 @@
 @layer components {
     [data-slot="navigation-menu"] { @apply text-sm; }
     [data-slot="navigation-menu-list"] { @apply m-0 items-center gap-1 p-0; }
-    [data-slot="navigation-menu-item"] { @apply min-w-0; }
+    [data-slot="navigation-menu-item"] { @apply flex min-w-0 items-center; }
     :is([data-slot="navigation-menu-trigger"], [data-slot="navigation-menu-link"]) { @apply inline-flex min-h-9 items-center gap-2 rounded-md px-3 py-1 font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring; }
     [data-slot="navigation-menu-trigger"]:disabled { @apply opacity-50; }
     [data-slot="navigation-menu-trigger"][data-state="open"],

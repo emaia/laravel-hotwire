@@ -7,15 +7,18 @@ let css;
 let bundle;
 
 test.beforeAll(async () => {
-    css = await compileCssFixture(
-        packageSourceEntrypoint("../../vendor/emaia/laravel-hotwire/resources/css/presets/nova.css"),
-    );
+    css = Object.fromEntries(await Promise.all(["nova", "bloom"].map(async preset => [
+        preset,
+        await compileCssFixture(
+            packageSourceEntrypoint(`../../vendor/emaia/laravel-hotwire/resources/css/presets/${preset}.css`),
+        ),
+    ])));
     bundle = execFileSync("bun", [
         "build", "tests/Browser/fixtures/navigation_menu.js", "--target=browser", "--format=iife",
     ]).toString();
 });
 
-test("tabs past closed submenus and enters only a submenu opened explicitly", async ({ page }) => {
+test("tabs past closed submenus and enters an open submenu", async ({ page }) => {
     await setup(page);
     const products = page.getByRole("button", { name: "Products" });
     const catalog = page.getByRole("link", { name: "Catalog" });
@@ -79,7 +82,7 @@ test("tabs past closed submenus and enters only a submenu opened explicitly", as
     await expect(page.getByRole("button", { name: "After navigation" })).toBeFocused();
 });
 
-test("Tab skips a hover preview in either direction until the user activates its trigger", async ({ page }) => {
+test("Tab enters a hover-open submenu in either direction without an activation click", async ({ page }) => {
     await setup(page);
     const products = page.getByRole("button", { name: "Products" });
     const company = page.getByRole("button", { name: "Company" });
@@ -87,6 +90,12 @@ test("Tab skips a hover preview in either direction until the user activates its
     await products.focus();
     await products.hover();
     await expect(products).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Catalog" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(products).toBeFocused();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await expect(company).toBeFocused();
     await expect(products).toHaveAttribute("aria-expanded", "false");
@@ -96,8 +105,12 @@ test("Tab skips a hover preview in either direction until the user activates its
     await products.hover();
     await expect(products).toHaveAttribute("aria-expanded", "true");
     await page.keyboard.press("Shift+Tab");
-    await expect(page.getByRole("link", { name: "About" })).toBeFocused();
-    await expect(products).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByRole("link", { name: "Featured" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.getByRole("link", { name: "Catalog" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(products).toBeFocused();
+    await expect(products).toHaveAttribute("aria-expanded", "true");
 });
 
 test("keeps fractional panel edges inside the viewport", async ({ page }) => {
@@ -114,6 +127,148 @@ test("keeps fractional panel edges inside the viewport", async ({ page }) => {
     expect(edges.right).toBeGreaterThanOrEqual(0);
     expect(edges.bottom).toBeGreaterThanOrEqual(0);
 });
+
+test("paired links and buttons share hover opening and a predictable keyboard path", async ({ page }) => {
+    await setup(page, "", undefined, { split: true });
+    const link = page.getByRole("link", { name: "Products", exact: true });
+    const button = page.getByRole("button", { name: "Products submenu" });
+    const catalog = page.getByRole("link", { name: "Catalog" });
+    await link.hover();
+    await expect(catalog).toBeVisible();
+    await button.click();
+    await expect(catalog).toBeHidden();
+    await link.hover();
+    await expect(catalog).toBeVisible();
+    await link.focus();
+    await page.keyboard.press("Tab");
+    await expect(button).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(catalog).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(button).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(link).toBeFocused();
+    await expect(catalog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(catalog).toBeHidden();
+    await expect(link).toBeFocused();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Space");
+    await expect(catalog).toBeVisible();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Escape");
+    await expect(button).toBeFocused();
+    await expect(catalog).toBeHidden();
+});
+
+for (const activation of ["click", "Enter"]) {
+    test(`a paired link navigates on its first ${activation} after hover`, async ({ page }) => {
+        await setup(page, "", undefined, { split: true });
+        await page.route(`${url}/products`, route => route.fulfill({
+            contentType: "text/html",
+            body: '<!doctype html><html><head><title>Products</title></head><body><h1>Products destination</h1></body></html>',
+        }));
+        const link = page.getByRole("link", { name: "Products", exact: true });
+        await link.hover();
+        await expect(page.getByRole("link", { name: "Catalog" })).toBeVisible();
+        if (activation === "Enter") {
+            await link.focus();
+            await link.press("Enter");
+        } else {
+            await link.click();
+        }
+        await expect(page).toHaveURL(`${url}/products`);
+        await expect(page.getByRole("heading", { name: "Products destination" })).toBeVisible();
+    });
+}
+
+for (const activation of ["modified click", "middle click"]) {
+    test(`a paired link preserves native ${activation}`, async ({ page, context }) => {
+        await context.route(`${url}/products`, route => route.fulfill({
+            contentType: "text/html", body: "<h1>Products destination</h1>",
+        }));
+        await setup(page, "", undefined, { split: true });
+        const link = page.getByRole("link", { name: "Products", exact: true });
+        await link.hover();
+        await expect(page.getByRole("link", { name: "Catalog" })).toBeVisible();
+        await page.evaluate(() => {
+            window.nativeActivations = [];
+            for (const type of ["click", "auxclick"]) {
+                document.addEventListener(type, event => {
+                    if (event.target.closest('a[data-navigation-menu-trigger-id]')) {
+                        window.nativeActivations.push({
+                            type: event.type, button: event.button, modified: event.ctrlKey || event.metaKey,
+                            prevented: event.defaultPrevented,
+                        });
+                    }
+                });
+            }
+        });
+        await link.click(activation === "middle click" ? { button: "middle" } : { modifiers: ["ControlOrMeta"] });
+        expect(await page.evaluate(() => window.nativeActivations)).toEqual([{
+            type: activation === "middle click" ? "auxclick" : "click",
+            button: activation === "middle click" ? 1 : 0,
+            modified: activation === "modified click",
+            prevented: false,
+        }]);
+        await expect(page).toHaveURL(`${url}/`);
+        await expect(page.getByRole("button", { name: "Products submenu" })).toHaveAttribute("aria-expanded", "true");
+    });
+}
+
+test("a paired link keeps its explicit Turbo Frame destination", async ({ page }) => {
+    await setup(page, "", undefined, { split: true });
+    await page.locator("body").evaluate(body => body.insertAdjacentHTML("beforeend", '<turbo-frame id="destination"></turbo-frame>'));
+    const link = page.getByRole("link", { name: "Products", exact: true });
+    await link.evaluate(node => node.dataset.turboFrame = "destination");
+    await page.route(`${url}/products`, route => {
+        expect(route.request().headers()["turbo-frame"]).toBe("destination");
+        return route.fulfill({
+            contentType: "text/html",
+            body: '<turbo-frame id="destination"><h1>Products destination</h1></turbo-frame>',
+        });
+    });
+    await link.hover();
+    await expect(page.getByRole("link", { name: "Catalog" })).toBeVisible();
+    await link.click();
+    await expect(page.locator("#destination")).toHaveText("Products destination");
+    await expect(page).toHaveURL(`${url}/`);
+});
+
+for (const preset of ["nova", "bloom"]) {
+    for (const direction of ["ltr", "rtl"]) {
+        test(`${preset} keeps paired controls independently operable in ${direction}`, async ({ page }) => {
+            await setup(page, "", undefined, { split: true, preset });
+            await page.locator("#site").evaluate((root, dir) => {
+                root.dir = dir;
+                root.dataset.navigationMenuHoverValue = "false";
+            }, direction);
+            const link = page.getByRole("link", { name: "Products", exact: true });
+            const button = page.getByRole("button", { name: "Products submenu" });
+            await link.hover();
+            await expect(page.getByRole("link", { name: "Catalog" })).toBeHidden();
+            const linkBox = await link.boundingBox();
+            const buttonBox = await button.boundingBox();
+            for (const box of [linkBox, buttonBox]) {
+                expect(box.width).toBeGreaterThanOrEqual(24);
+                expect(box.height).toBeGreaterThanOrEqual(24);
+            }
+            if (direction === "ltr") expect(buttonBox.x).toBeGreaterThanOrEqual(linkBox.x + linkBox.width);
+            else expect(linkBox.x).toBeGreaterThanOrEqual(buttonBox.x + buttonBox.width);
+            await link.focus();
+            await page.keyboard.press(direction === "rtl" ? "ArrowLeft" : "ArrowRight");
+            await expect(button).toBeFocused();
+            await expect(button).not.toHaveCSS("outline-style", "none");
+            await page.keyboard.press("Space");
+            await expect(button).toHaveAttribute("aria-expanded", "true");
+            await page.keyboard.press("Tab");
+            await expect(page.getByRole("link", { name: "Catalog" })).toBeFocused();
+            await page.keyboard.press("Escape");
+            await expect(button).toBeFocused();
+            await expect(button).toHaveAttribute("aria-expanded", "false");
+        });
+    }
+}
 
 test("positions a vertical RTL menu at inline end and moves between entries with up and down", async ({ page }) => {
     await setup(page);
@@ -141,9 +296,9 @@ test("positions a vertical RTL menu at inline end and moves between entries with
 });
 
 test("resets the disclosure after a Turbo Stream morph of the menu or a morphing outer Frame", async ({ page }) => {
-    await setup(page, "frame");
+    await setup(page, "frame", undefined, { split: true });
     const root = page.locator("#site");
-    const products = root.getByRole("button", { name: "Products" });
+    const products = root.getByRole("button", { name: "Products submenu" });
     const company = root.getByRole("button", { name: "Company" });
     const viewport = root.locator('[data-slot="navigation-menu-viewport"]');
     const original = await root.evaluate(node => node.outerHTML);
@@ -389,9 +544,9 @@ test("shares one positioned viewport and remeasures after a real Turbo Frame res
 
 for (const surface of ["modal", "dropdown"]) {
     test(`Escape closes the submenu first inside a ${surface}`, async ({ page }) => {
-        await setup(page, surface);
+        await setup(page, surface, undefined, { split: true });
         await page.getByRole("button", { name: `Open ${surface}` }).click();
-        const products = page.getByRole("button", { name: "Products" });
+        const products = page.getByRole("button", { name: "Products submenu" });
         await expect(products).toBeVisible();
         // The parent may focus its first control on open. Activate the trigger only if still collapsed.
         if (await products.getAttribute("aria-expanded") === "false") await products.click();
@@ -436,16 +591,32 @@ test.describe(() => {
         await products.tap();
         await expect(viewport).toBeHidden();
     });
+
+    test("a paired button opens on touch while its link navigates on the first tap", async ({ page }) => {
+        await setup(page, "", undefined, { split: true });
+        await page.route(`${url}/products`, route => route.fulfill({
+            contentType: "text/html", body: "<h1>Products destination</h1>",
+        }));
+        const button = page.getByRole("button", { name: "Products submenu" });
+        await button.tap();
+        await expect(page.getByRole("link", { name: "Catalog" })).toBeVisible();
+        await button.tap();
+        await expect(page.getByRole("link", { name: "Catalog" })).toBeHidden();
+        await page.getByRole("link", { name: "Products", exact: true }).tap();
+        await expect(page).toHaveURL(`${url}/products`);
+    });
 });
 
 async function setup(page, surface = "", frameResponse = (route) => route.fulfill({
     contentType: "text/html", body: '<turbo-frame id="company-frame"><a href="/team">Meet the team</a></turbo-frame>',
-})) {
-    const html = execFileSync(process.env.PHP_BINARY ?? "php", ["tests/Browser/fixtures/render_navigation_menu.php", surface]).toString();
+}), { split = false, preset = "nova" } = {}) {
+    const html = execFileSync(process.env.PHP_BINARY ?? "php", [
+        "tests/Browser/fixtures/render_navigation_menu.php", surface, split ? "split" : "",
+    ]).toString();
     await page.route(`${url}/company-menu`, frameResponse);
     await page.route(`${url}/`, (route) => route.fulfill({
         contentType: "text/html",
-        body: `<!doctype html><meta charset="utf-8"><style>${css}</style><main>${html}</main>`,
+        body: `<!doctype html><meta charset="utf-8"><style>${css[preset]}</style><main>${html}</main>`,
     }));
     await page.goto(url);
     await page.addScriptTag({ content: bundle });

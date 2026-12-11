@@ -5,6 +5,10 @@
         throw new InvalidArgumentException('Navigation Menu triggers require a non-empty value and a Navigation Menu root.');
     }
 
+    if ($attributes->has('href')) {
+        throw new InvalidArgumentException('Navigation Menu triggers are buttons. Use a link with the same value for navigation.');
+    }
+
     $key = rawurlencode($value);
     $triggerAttributes = \Emaia\LaravelHotwire\Support\StimulusAttributes::merge([
         'id' => "{$navigationMenuId}-trigger-{$key}",

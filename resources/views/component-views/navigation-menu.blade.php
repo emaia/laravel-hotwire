@@ -10,7 +10,6 @@
         'data-navigation-menu-close-delay-value' => $closeDelay,
         'data-action' => 'pointerenter->navigation-menu#cancelClose pointerleave->navigation-menu#leave'
             .' focusout->navigation-menu#focusOut keydown->navigation-menu#keydown'
-            .' keydown@window->navigation-menu#dismissPreviewOnTab:capture'
             .' keydown.esc@window->navigation-menu#escapeOutside:capture click@document->navigation-menu#outside'
             .' turbo:before-cache@document->navigation-menu#close turbo:morph@document->navigation-menu#close'
             .' turbo:morph-element@document->navigation-menu#reconcileRender turbo:frame-render@document->navigation-menu#reconcileRender',

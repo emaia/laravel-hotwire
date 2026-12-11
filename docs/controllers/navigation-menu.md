@@ -18,8 +18,12 @@ identifies a `content` panel in the shared `viewport`. The controller keeps `ari
 placement. With `data-anchor="menu"`, the horizontal viewport centers on the root and a vertical viewport anchors
 to the list. Otherwise, the active trigger is the anchor.
 
-Focus alone does not open a panel. Hover previews it, but users tab past the preview unless they activate the trigger
-by clicking, tapping or pressing `Enter`, `Space` or a disclosure arrow key.
+Focus alone does not open a panel. Click, tap, `Enter`, `Space` or a disclosure arrow key toggles its button.
+`Tab` enters an open panel, including one opened by hover.
+
+To pair a top-level link with a submenu, set `data-navigation-menu-trigger-id` on the link to the matching trigger's ID.
+Bind `pointerenter->navigation-menu#hoverLink` and `pointerleave->navigation-menu#cancelOpen` on the link, leaving
+its click behavior native. The Blade link's `value` prop supplies this association automatically.
 
 ## Styling
 
