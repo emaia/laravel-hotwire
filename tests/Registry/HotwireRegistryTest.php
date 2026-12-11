@@ -78,6 +78,18 @@ it('does not expose the retired modal auto close controller', function () {
     expect(HotwireRegistry::make()->controller('modal-auto-close'))->toBeNull();
 });
 
+it('installs the same Tiptap release used by the package tests', function () {
+    $manifest = json_decode(file_get_contents(__DIR__.'/../../package.json'), true, flags: JSON_THROW_ON_ERROR);
+    $tiptap = array_filter(
+        $manifest['dependencies'],
+        fn (string $name): bool => str_starts_with($name, '@tiptap/'),
+        ARRAY_FILTER_USE_KEY,
+    );
+
+    expect(HotwireRegistry::make()->controller('rich-text')->npm)->toEqual($tiptap)
+        ->and(array_unique(array_values($tiptap)))->toHaveCount(1);
+});
+
 it('uses family references instead of manual slot inventories for components', function () {
     $catalog = require __DIR__.'/../../src/Registry/catalog.php';
 

@@ -262,7 +262,7 @@ the matching key (`table`, `tableRow`, `tableCell`, `tableHeader`).
 extension still picks up the configured text — same pattern as the
 [Extensions hook](rich-text.md#extensions-hook-subclass) on the editor controller.
 
-> **npm dep:** `@tiptap/extension-table 3.31.3`. Keep it on the same exact Tiptap release as the
+> **npm dep:** `@tiptap/extension-table 3.35.2`. Keep it on the same exact Tiptap release as the
 > editor dependencies. Add it to the
 > app's `package.json` manually — the catalog only declares core Tiptap deps.
 
