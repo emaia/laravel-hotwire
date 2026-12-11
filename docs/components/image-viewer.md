@@ -230,7 +230,8 @@ keyboard scrolling for long text; larger thumbnails remain closely spaced and ho
 follows reading direction. They share the same labels, boundary/loop behavior and keyboard navigation, but sit outside
 the gesture viewport so clicks do not start pan or pinch.
 Navigation chevrons mirror in RTL in both the toolbar and the side buttons.
-Presets set their distance from the stage edges through `--image-viewer-arrow-inset` on the arrow buttons.
+The arrows stay vertically centered in the dialog when switching between empty, short or long captions.
+Presets set their distance from the dialog edges through `--image-viewer-arrow-inset` on the arrow buttons.
 
 Official presets animate rotate/flip, zoom buttons, the zoom selector, double-click zoom and Fit. New successful image
 loads fade in; failed or superseded loads do not animate a stale image. This is a fade-in, not a crossfade or slide.

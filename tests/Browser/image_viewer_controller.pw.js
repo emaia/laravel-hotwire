@@ -483,8 +483,9 @@ for (const direction of ["ltr", "rtl"]) {
             true,
         );
         const viewport = await page.locator('[data-image-viewer-target="viewport"]').boundingBox();
+        const dialog = await page.locator('[data-image-viewer-target="dialog"]').boundingBox();
         const arrow = await next.boundingBox();
-        expect(arrow.y + arrow.height / 2).toBeCloseTo(viewport.y + viewport.height / 2, 1);
+        expect(arrow.y + arrow.height / 2).toBeCloseTo(dialog.y + dialog.height / 2, 1);
         if (direction === "ltr") expect(arrow.x + arrow.width).toBeCloseTo(viewport.x + viewport.width - 12, 1);
         else expect(arrow.x).toBeCloseTo(viewport.x + 12, 1);
         await next.click();
@@ -1827,6 +1828,50 @@ test.describe("preset presentation", () => {
     });
 
     for (const preset of ["nova", "bloom"]) {
+        for (const size of ["default", "full"]) {
+            test(`${preset} keeps ${size} side arrows stationary across empty, short and long captions`, async ({
+                page,
+            }) => {
+                const captions = ["Short caption", "", "Inspection details and credit information. ".repeat(250)];
+                await start(page, captions.map((caption, index) => item(`slide-${index}`, image(), caption)).join(""), {
+                    arrows: true,
+                    thumbnails: size === "default",
+                    size,
+                });
+                await page.addStyleTag({ content: css[preset] });
+                await page.locator("#slide-0").click();
+                await expect(displayed(page)).toBeVisible();
+                await page.evaluate(() => window.viewer().overlay.settled);
+                const arrows = page.locator('[data-slot="image-viewer-arrow"]');
+                const positions = await arrows.evaluateAll((nodes) =>
+                    nodes.map((node) => {
+                        const { x, y } = node.getBoundingClientRect();
+                        return { x, y };
+                    }),
+                );
+                for (const [button, index] of [
+                    ["#next", 1],
+                    ["#next", 2],
+                    ["#prev", 1],
+                    ["#prev", 0],
+                ]) {
+                    await page.locator(button).click();
+                    await expect(page.locator('[data-image-viewer-target="counter"]')).toHaveText(`${index + 1} / 3`);
+                    await expect(page.locator('[data-image-viewer-target="caption"]')).toHaveText(captions[index]);
+                    const current = await arrows.evaluateAll((nodes) =>
+                        nodes.map((node) => {
+                            const { x, y } = node.getBoundingClientRect();
+                            return { x, y };
+                        }),
+                    );
+                    for (let i = 0; i < positions.length; i++) {
+                        expect(current[i].x).toBeCloseTo(positions[i].x, 1);
+                        expect(current[i].y).toBeCloseTo(positions[i].y, 1);
+                    }
+                }
+            });
+        }
+
         for (const reducedMotion of ["no-preference", "reduce", "none"]) {
             test(`${preset} centers loading and error feedback with ${reducedMotion} motion`, async ({ page }) => {
                 await page.emulateMedia({ reducedMotion: reducedMotion === "reduce" ? "reduce" : "no-preference" });
