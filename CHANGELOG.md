@@ -2,6 +2,39 @@
 
 All notable changes to `laravel-hotwire` will be documented in this file.
 
+## 0.95.0 - 2026-12-12
+
+### Navigation Menu links and submenu buttons
+
+Combine destination links with separate submenu buttons, and keep navigation predictable across mouse, keyboard and touch.
+
+#### Navigation Menu
+
+Pair `<hw:navigation-menu.link href="/products" value="products">` with a separate `.trigger value="products"` to offer both a page destination and a submenu. The link navigates; the button controls the submenu. Give icon-only triggers an accessible name.
+
+Submenus opened by hover now close on the first trigger click, and Tab enters any open submenu without an extra activation click.
+
+See [Links with submenus](https://github.com/emaia/laravel-hotwire/blob/0.95.0/docs/components/navigation-menu.md#links-with-submenus) for a complete example.
+
+#### Image Viewer
+
+Side arrows no longer shift when switching between images with empty, short or long captions.
+
+See the [Image Viewer guide](https://github.com/emaia/laravel-hotwire/blob/0.95.0/docs/components/image-viewer.md).
+
+#### Dependencies
+
+- Align Rich Text installations with Tiptap `3.35.2`.
+- Update development tooling to Playwright `1.66.0`, Prettier `3.10.2` and Vite `8.4.2`, and refresh resolved dependencies.
+- Support Pest 5 alongside Pest 4 without raising the package's PHP 8.3 or Laravel 12 compatibility floor.
+
+#### Upgrade notes
+
+- `.trigger` renders a button and now rejects `href`. For an entry with a destination and a submenu, move the destination to a sibling `.link` and give both parts the same `value`. See the [Navigation Menu upgrade notes](https://github.com/emaia/laravel-hotwire/blob/0.95.0/docs/upgrade.md#navigation-menu-links-and-submenu-buttons).
+- Update all of your app's `@tiptap/*` packages together to `3.35.2`, including additional extensions, then rebuild your Vite assets. See the [Rich Text upgrade notes](https://github.com/emaia/laravel-hotwire/blob/0.95.0/docs/upgrade.md#rich-text-dependencies).
+
+**Full Changelog**: https://github.com/emaia/laravel-hotwire/compare/0.94.0...0.95.0
+
 ## 0.94.0 - 2026-12-05
 
 ### Lazy Image, Copy Button and tooltip confirmations
