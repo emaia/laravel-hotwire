@@ -8,8 +8,6 @@ Manual steps required when upgrading to a release that introduces a breaking cha
 
 ### Navigation Menu links and submenu buttons
 
-Submenus opened by hover now close on the first trigger click, and `Tab` enters any open submenu without an extra click.
-
 For an entry that both navigates and has a submenu, pair `.link` and `.trigger` with the same `value`. The link navigates;
 the separate button opens the submenu on mouse, keyboard and touch. `.trigger` rejects `href` because it renders a button.
 See [Links with submenus](components/navigation-menu.md#links-with-submenus) for the markup and accessible button label.
