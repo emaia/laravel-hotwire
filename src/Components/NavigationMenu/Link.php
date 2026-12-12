@@ -11,6 +11,7 @@ class Link extends BaseComponent
         public string $href,
         public bool $current = false,
         public string|object|bool|null $frame = null,
+        public ?string $value = null,
     ) {}
 
     public function render()

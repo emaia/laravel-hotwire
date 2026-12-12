@@ -36,7 +36,17 @@ export default class extends Controller {
 
     hoverTrigger(event) {
         if (!this.mouseHover(event) || this.panelHasFocus()) return;
-        const trigger = event.currentTarget;
+        this.openOnHover(event.currentTarget);
+    }
+
+    hoverLink(event) {
+        if (!this.mouseHover(event) || !this.isInList(event.currentTarget) || this.panelHasFocus()) return;
+        const trigger = this.triggerForLink(event.currentTarget);
+        if (trigger) this.openOnHover(trigger);
+        else this.close();
+    }
+
+    openOnHover(trigger) {
         if (this.active || this.openDelayValue <= 0) {
             this.open(trigger);
             return;
@@ -45,8 +55,10 @@ export default class extends Controller {
         this.openTimer = setTimeout(() => this.open(trigger), this.openDelayValue);
     }
 
-    hoverLink(event) {
-        if (this.mouseHover(event) && this.isInList(event.currentTarget) && !this.panelHasFocus()) this.close();
+    triggerForLink(link) {
+        if (!this.linkTargets.includes(link) || !this.isInList(link)) return;
+        const id = link.dataset.navigationMenuTriggerId;
+        return id ? this.triggerTargets.find((trigger) => trigger.id === id && this.isInList(trigger)) : undefined;
     }
 
     toggle(event) {
@@ -55,15 +67,15 @@ export default class extends Controller {
     }
 
     toggleTrigger(trigger) {
-        if (this.active?.trigger === trigger && this.active.activated) this.close();
-        else this.open(trigger, { activated: true });
+        if (this.active?.trigger === trigger) this.close();
+        else this.open(trigger);
     }
 
     focusOut({ target, relatedTarget }) {
         if (!this.active || !relatedTarget) return;
         const { trigger, content } = this.active;
-        if (relatedTarget === trigger || content.contains(relatedTarget)) return;
-        if (target === trigger || content.contains(target) || !this.element.contains(relatedTarget)) this.close();
+        if (relatedTarget === trigger || content.contains(relatedTarget) || this.triggerForLink(relatedTarget) === trigger) return;
+        if (target === trigger || content.contains(target) || this.triggerForLink(target) === trigger || !this.element.contains(relatedTarget)) this.close();
     }
 
     keydown(event) {
@@ -86,19 +98,13 @@ export default class extends Controller {
             if (activatesPanel && this.triggerTargets.includes(target) && !target.matches(":disabled")) {
                 event.preventDefault();
                 if (!event.repeat) {
-                    if (this.vertical) this.open(target, { activated: true });
+                    if (this.vertical) this.open(target);
                     else this.toggleTrigger(target);
                 }
             } else {
                 this.moveInList(event);
             }
         }
-    }
-
-    dismissPreviewOnTab(event) {
-        if (event.key !== "Tab" || event.defaultPrevented || isComposing(event) || !this.active || this.active.activated) return;
-        // A preview must not enter the native tab order, including Shift+Tab from outside the menu.
-        if (!this.active.content.contains(event.target)) this.close();
     }
 
     reconcileRender({ target, type }) {
@@ -134,7 +140,10 @@ export default class extends Controller {
         this.closeTimer = setTimeout(() => {
             this.closeTimer = undefined;
             const active = this.active;
-            if (!this.panelHasFocus() && !(active?.activated && active.trigger.matches(":focus-visible"))) this.close();
+            const focused = this.element.ownerDocument.activeElement;
+            const entryFocused = focused?.matches(":focus-visible") &&
+                (focused === active?.trigger || this.triggerForLink(focused) === active?.trigger);
+            if (!this.panelHasFocus() && !entryFocused) this.close();
         }, Math.max(0, this.closeDelayValue));
     }
 
@@ -148,7 +157,7 @@ export default class extends Controller {
         this.openTimer = undefined;
     }
 
-    open(trigger, { activated = false } = {}) {
+    open(trigger) {
         this.cancelOpen();
         if (!this.isInList(trigger) || trigger.matches(":disabled") || !this.hasViewportTarget) return;
         const viewport = this.viewportTarget;
@@ -157,10 +166,7 @@ export default class extends Controller {
 
         this.cancelClose();
         const previous = this.active;
-        if (previous?.trigger === trigger && previous.content === content) {
-            if (activated) previous.activated = true;
-            return;
-        }
+        if (previous?.trigger === trigger && previous.content === content) return;
 
         if (previous) {
             this.releasePanel(previous);
@@ -168,7 +174,7 @@ export default class extends Controller {
         }
 
         const topLayer = previous?.viewport === viewport ? previous.topLayer : createTopLayer(viewport, { suppressAutofocus: true });
-        const active = { trigger, content, viewport, topLayer, activated };
+        const active = { trigger, content, viewport, topLayer };
         this.active = active;
         this.element.setAttribute(ESCAPE_SCOPE, "");
         this.setTriggerState(trigger, true);
@@ -299,11 +305,11 @@ export default class extends Controller {
         entries[to].focus();
     }
 
-    tabThroughPanel(event, { trigger, content, activated }) {
+    tabThroughPanel(event, { trigger, content }) {
         const { target, shiftKey } = event;
         if (target !== trigger && !content.contains(target)) return;
         const focusables = getFocusableElements(content);
-        if (target === trigger && activated && !shiftKey && focusables.length) {
+        if (target === trigger && !shiftKey && focusables.length) {
             event.preventDefault();
             focusables[0].focus();
         } else if (target === focusables[0] && shiftKey) {

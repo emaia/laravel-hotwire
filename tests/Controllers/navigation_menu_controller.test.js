@@ -21,11 +21,14 @@ beforeEach(async () => {
     mounted = await mountController("navigation-menu", Controller, `
         <nav data-controller="navigation-menu" data-navigation-menu-close-delay-value="10" data-navigation-menu-open-delay-value="0"
              data-action="pointerenter->navigation-menu#cancelClose pointerleave->navigation-menu#leave
-                 focusout->navigation-menu#focusOut keydown@window->navigation-menu#dismissPreviewOnTab:capture
+                  focusout->navigation-menu#focusOut
                  keydown->navigation-menu#keydown keydown.esc@window->navigation-menu#escapeOutside:capture click@document->navigation-menu#outside
                  turbo:before-cache@document->navigation-menu#close turbo:morph@document->navigation-menu#close">
             <ul data-navigation-menu-target="list">
-                <li><button aria-controls="first" data-navigation-menu-target="trigger"
+                <li><a id="products-link" href="/products" data-navigation-menu-trigger-id="products-trigger"
+                           data-navigation-menu-target="link"
+                           data-action="pointerenter->navigation-menu#hoverLink pointerleave->navigation-menu#cancelOpen">Products home</a>
+                    <button id="products-trigger" aria-controls="first" data-navigation-menu-target="trigger"
                             data-action="pointerenter->navigation-menu#hoverTrigger pointerleave->navigation-menu#cancelOpen navigation-menu#toggle">Products</button></li>
                 <li><button aria-controls="second" data-navigation-menu-target="trigger"
                             data-action="pointerenter->navigation-menu#hoverTrigger pointerleave->navigation-menu#cancelOpen navigation-menu#toggle">Company</button></li>
@@ -86,13 +89,44 @@ test("cancels delayed hover when a quick click activates the trigger", async () 
     expect(viewport.hidden).toBe(true);
 });
 
-test("a click on a hover preview activates it before another click dismisses it", () => {
+test("the first click closes a submenu already opened by hover", () => {
     pointer(products, "pointerenter");
     expect(first.hidden).toBe(false);
     products.click();
-    expect(first.hidden).toBe(false);
-    products.click();
     expect(first.hidden).toBe(true);
+    products.click();
+    expect(first.hidden).toBe(false);
+});
+
+test("hovering a paired link opens its submenu without closing it when crossing to its button", () => {
+    const link = document.getElementById("products-link");
+    pointer(link, "pointerenter");
+    expect(first.hidden).toBe(false);
+    pointer(products, "pointerenter");
+    expect(first.hidden).toBe(false);
+    pointer(link, "pointerenter");
+    expect(first.hidden).toBe(false);
+    pointer(mounted.root.querySelector('a[href="/about"]'), "pointerenter");
+    expect(first.hidden).toBe(true);
+});
+
+test("paired links respect hover opt-out, pointer type and delayed-hover cancellation", async () => {
+    const link = document.getElementById("products-link");
+    pointer(link, "pointerenter", "touch");
+    expect(first.hidden).toBe(true);
+    mounted.controller.hoverValue = false;
+    pointer(link, "pointerenter");
+    expect(first.hidden).toBe(true);
+    mounted.controller.hoverValue = true;
+    mounted.controller.openDelayValue = 15;
+    pointer(link, "pointerenter");
+    expect(first.hidden).toBe(true);
+    pointer(link, "pointerleave");
+    await wait(35);
+    expect(first.hidden).toBe(true);
+    pointer(link, "pointerenter");
+    await wait(35);
+    expect(first.hidden).toBe(false);
 });
 
 test("switches panels in both directions without hiding the shared viewport", () => {

@@ -1,6 +1,7 @@
 <?php
 
 use Emaia\LaravelHotwire\Registry\HotwireRegistry;
+use Illuminate\View\ViewException;
 
 it('renders a disclosure navigation landmark with linked triggers and a shared viewport', function (string $prefix) {
     $markup = <<<'BLADE'
@@ -43,6 +44,57 @@ it('renders a disclosure navigation landmark with linked triggers and a shared v
         ->and($xpath->evaluate('count(//nav/div[@data-slot="navigation-menu-viewport"][@hidden]/div[@id="primary-content-products"][@aria-labelledby="primary-trigger-products"][@hidden][@inert])'))->toBe(1.0)
         ->and($html)->not->toContain('role="menu', 'role="tab');
 })->with(['hw:', 'x-hw::']);
+
+it('pairs a native destination link with a separately named submenu button', function (string $prefix) {
+    $markup = <<<'BLADE'
+        <TAGnavigation-menu id="primary">
+            <TAGnavigation-menu.list>
+                <TAGnavigation-menu.item>
+                    <TAGnavigation-menu.link value="products/main" href="/products?q=tools&amp;view=all"
+                        current frame="main" target="_blank" rel="noopener" data-controller="analytics"
+                        data-navigation-menu-trigger-id="untrusted">Products &amp; tools</TAGnavigation-menu.link>
+                    <TAGnavigation-menu.trigger value="products/main" aria-label="Products submenu" />
+                </TAGnavigation-menu.item>
+            </TAGnavigation-menu.list>
+            <TAGnavigation-menu.viewport>
+                <TAGnavigation-menu.content value="products/main">Catalog</TAGnavigation-menu.content>
+            </TAGnavigation-menu.viewport>
+        </TAGnavigation-menu>
+        BLADE;
+    $html = (string) $this->blade(str_replace('TAG', $prefix, $markup));
+    $xpath = new DOMXPath(dom($html));
+
+    expect($xpath->evaluate('count(//li/a[@data-navigation-menu-trigger-id="primary-trigger-products%2Fmain"])'))->toBe(1.0)
+        ->and($xpath->evaluate('string(//li/a/@href)'))->toBe('/products?q=tools&view=all')
+        ->and($xpath->evaluate('string(//li/a/@aria-current)'))->toBe('page')
+        ->and($xpath->evaluate('string(//li/a/@data-turbo-frame)'))->toBe('main')
+        ->and($xpath->evaluate('string(//li/a/@target)'))->toBe('_blank')
+        ->and($xpath->evaluate('string(//li/a/@rel)'))->toBe('noopener')
+        ->and($xpath->evaluate('string(//li/a/@data-controller)'))->toBe('analytics')
+        ->and($xpath->evaluate('string(//li/a/@data-action)'))->not->toContain('#toggle', ':prevent')
+        ->and($xpath->evaluate('count(//li/button[@aria-label="Products submenu"][@aria-controls="primary-content-products%2Fmain"])'))->toBe(1.0)
+        ->and($xpath->evaluate('count(//li/button/*[@data-slot="navigation-menu-trigger-icon"][@aria-hidden="true"])'))->toBe(1.0)
+        ->and($xpath->evaluate('count(//a//button | //button//a | //a/@aria-expanded | //a/@value)'))->toBe(0.0)
+        ->and($html)->not->toContain('role="menu', 'role="tab');
+})->with(['hw:', 'x-hw::']);
+
+it('requires a root and a non-empty value when associating a link with a submenu', function (string $markup) {
+    expect(fn () => $this->blade($markup))->toThrow(
+        ViewException::class,
+        'Navigation Menu submenu links require a non-empty value and a Navigation Menu root.',
+    );
+})->with([
+    'missing root' => '<hw:navigation-menu.link href="/products" value="products">Products</hw:navigation-menu.link>',
+    'empty value' => '<hw:navigation-menu><hw:navigation-menu.link href="/products" value="">Products</hw:navigation-menu.link></hw:navigation-menu>',
+]);
+
+it('rejects a destination on a disclosure button instead of silently rendering an unusable href', function () {
+    expect(fn () => $this->blade(<<<'BLADE'
+        <hw:navigation-menu>
+            <hw:navigation-menu.trigger value="products" href="/products">Products</hw:navigation-menu.trigger>
+        </hw:navigation-menu>
+        BLADE))->toThrow(ViewException::class, 'Navigation Menu triggers are buttons. Use a link with the same value for navigation.');
+});
 
 it('renders the selected anchor and falls back to trigger anchoring for unknown values', function () {
     $this->blade('<hw:navigation-menu anchor="menu" data-anchor="trigger" />')

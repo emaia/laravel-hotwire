@@ -62,7 +62,7 @@ describe("public CSS presets", () => {
         }
     });
 
-    test("keeps Nova byte-identical to the former direct foundation imports", async () => {
+    test("expands the foundation facade to the same Nova stylesheet before minification", async () => {
         const stub = await readFile(new URL("../../stubs/resources/css/app.css", import.meta.url), "utf8");
         const nova = await readFile(new URL("../../resources/css/presets/nova.css", import.meta.url), "utf8");
         const direct = nova.replace(
@@ -73,7 +73,9 @@ describe("public CSS presets", () => {
                 '@import "../structural.css";',
             ].join("\n"),
         );
+        const facadeCss = await compileCssFixture(stub, { minify: false });
         const css = await compileCssFixture(stub.replace("nova.css", "nova-direct.css"), {
+            minify: false,
             setup: async (directory) => {
                 await writeFile(
                     join(directory, "vendor/emaia/laravel-hotwire/resources/css/presets/nova-direct.css"),
@@ -82,8 +84,7 @@ describe("public CSS presets", () => {
             },
         });
 
-        expect(Buffer.byteLength(css)).toBe(Buffer.byteLength(contract.outputs.presets.nova));
-        expect(css).toBe(contract.outputs.presets.nova);
+        expect(css).toBe(facadeCss);
     });
 
     test("compiles a generated selective bundle for every discovered preset", () => {

@@ -1,12 +1,13 @@
 # Navigation Menu
 
-Use `<hw:navigation-menu>` for site navigation with direct links and rich submenus that share a floating viewport.
+Use `<hw:navigation-menu>` for site navigation with direct links and rich submenus, rendered inline or loaded through Turbo Frames.
 Use [Navbar](navbar.md) for navigation that only needs links or buttons.
 
 ## Inline submenus
 
-Put top-level entries in `.list`, each with one `.trigger` or `.link` inside an `.item`. Put all submenu panels in
+Put top-level entries in `.list`, each with a `.trigger`, a `.link`, or both inside an `.item`. Put all submenu panels in
 one `.viewport` after the list. Match each trigger to its panel with a unique `value` within the menu.
+Name the navigation landmark with `aria-label` or `aria-labelledby`.
 
 ```blade
 <hw:navigation-menu id="main-nav" aria-label="Main">
@@ -37,49 +38,65 @@ one `.viewport` after the list. Match each trigger to its panel with a unique `v
 </hw:navigation-menu>
 ```
 
-- Hover previews a submenu after a short delay. Clicking or tapping activates it, including when it is already
-  visible from hover; activating it again closes it. Set `:hover="false"` to disable previews.
-- Focus alone does not open a submenu. Press `Enter` or `Space` to toggle it. In a horizontal menu, `ArrowUp` and
-  `ArrowDown` also toggle it. In a vertical menu, use `ArrowRight` in LTR or `ArrowLeft` in RTL to open it. These
-  keys keep focus on the trigger; `Tab` enters the active submenu and skips closed submenus and hover previews.
-  `Shift+Tab` can return from the first link to the trigger. Arrows along the menu's orientation move between items
-  without opening panels; `Home` and `End` jump to the first and last items.
-- `Escape` closes the submenu without closing an enclosing overlay. Focus returns to the trigger only if it was
-  inside the submenu. Clicking outside, leaving the menu after the pointer delay, and Turbo snapshot caching also
-  dismiss it.
-- Nova and Bloom fade in the viewport on open, then slide in the incoming content when switching panels.
-  When the viewport opens above its anchor, it grows upward without shifting the sliding content vertically.
-  With reduced motion enabled, the viewport updates without animations. Panels that exceed the available space
-  scroll independently; the shared viewport clips content while it resizes.
+Mouse hover is enabled by default. Set `:hover="false"` on the root for button-operated submenus.
+Keyboard and touch support require no additional configuration.
 
 When embedding this component in an interactive [Dropdown](dropdown.md), set `:close-on-select="false"` on the
 Dropdown so it does not dismiss itself when a submenu trigger is clicked.
 
+## Links with submenus
+
+When a top-level entry also has a destination, put a link and a separate submenu button in the same item.
+Give the link, trigger and content the same `value`:
+
+```blade
+<hw:navigation-menu id="main-nav" aria-label="Main">
+    <hw:navigation-menu.list>
+        <hw:navigation-menu.item>
+            <hw:navigation-menu.link href="/products" value="products"
+                :current="request()->is('products')">Products</hw:navigation-menu.link>
+            <hw:navigation-menu.trigger value="products" aria-label="Products submenu" />
+        </hw:navigation-menu.item>
+    </hw:navigation-menu.list>
+    <hw:navigation-menu.viewport>
+        <hw:navigation-menu.content value="products">
+            <hw:navigation-menu.link href="/products/new">New products</hw:navigation-menu.link>
+            <hw:navigation-menu.link href="/products/all">All products</hw:navigation-menu.link>
+        </hw:navigation-menu.content>
+    </hw:navigation-menu.viewport>
+</hw:navigation-menu>
+```
+
+Use the link for the destination and the button for the submenu. The link's `value` also associates it with the submenu
+for hover; it does not replace the button.
+
+Give icon-only triggers an accessible name with `aria-label` or `aria-labelledby`, and translate it in your application.
+Do not put `href` on `.trigger` or nest a button inside a link. Omit the link's `value` for a direct link with no submenu;
+omit the link entirely when the entry should only open a submenu.
+
 ## Viewport anchoring
 
-By default, `anchor="trigger"` positions the viewport at the active trigger and sizes it to the active panel. This
-fits compact menus and panels of different widths.
+Use the default `anchor="trigger"` for compact menus with panels positioned at their buttons.
 
-Use `anchor="menu"` for a mega menu. A horizontal menu centers a shared viewport on the root, up to the width of the
-root. The width and horizontal position don't follow the triggers; the content slides while the viewport adapts to
-the panel's height. A vertical menu anchors to the list instead and opens towards the inline end when space allows.
+Use `anchor="menu"` for a wide mega menu anchored to the navigation as a whole. Set `--navigation-menu-max-width` on
+the viewport to limit its width, and use your own grid or columns inside each content panel.
 
 ```blade
 <hw:navigation-menu anchor="menu" aria-label="Main">
     {{-- Navigation list and triggers --}}
     <hw:navigation-menu.viewport class="[--navigation-menu-max-width:60rem]">
-        {{-- Submenus fill the viewport. Use a grid or columns inside each panel. --}}
+        {{-- Submenu panels --}}
     </hw:navigation-menu.viewport>
 </hw:navigation-menu>
 ```
 
-`--navigation-menu-max-width` caps the viewport in menu mode. It defaults to `68rem` horizontally and `30rem`
-vertically. The viewport still fits the available space and may flip to stay visible.
+The default maximum width in menu mode is `68rem` horizontally and `30rem` vertically.
+Set `orientation="vertical"` on the root for a vertical navigation list.
 
 ## Lazy Turbo Frame submenu
 
-Set `src` on a panel to load its Turbo Frame on first opening. Use the panel slot for the loading placeholder. Closing
-and reopening the panel retains the loaded content while that frame remains on the page.
+Set `src` on a panel to request its content on first opening. Use the panel slot for the loading placeholder and set
+an explicit `frame` ID to match in the endpoint's response.
 
 ```blade
 {{-- Inside the viewport; the matching trigger has value="guides". --}}
@@ -97,31 +114,40 @@ and reopening the panel retains the loaded content while that frame remains on t
 </turbo-frame>
 ```
 
-`frame` sets the frame **ID**, not a navigation target, on `.content`. If omitted, the ID is
-`{menu-id}-content-{encoded-value}-frame`. You can use a URL with a stable explicit frame ID if the response is shared
-across layouts. Links in the returned frame default to full-page navigation. Set `frame` on a link (or use
-`data-turbo-frame`) to target a specific frame instead.
+On `.content`, `frame` names the response frame. On `.link`, it selects the navigation destination:
+
+```blade
+<hw:navigation-menu.link href="/guides/first-steps" frame="main">First steps</hw:navigation-menu.link>
+```
+
+Links in the loaded submenu use full-page navigation unless you set `frame` or `data-turbo-frame`.
 
 ## Props
 
 | Part | Prop | Default | Description |
 | --- | --- | --- | --- |
 | Root | `id` | Generated | Stable ID for the navigation landmark and its disclosures. |
-| Root | `orientation` | `horizontal` | `horizontal` places the viewport below the active trigger; `vertical` places it to the inline end when space allows. |
+| Root | `orientation` | `horizontal` | Use `horizontal` or `vertical` navigation. |
 | Root | `anchor` | `trigger` | Follow the active trigger, or use `menu` for the shared mega-menu placement. |
 | Root | `hover` | `true` | Open submenus on mouse hover. |
-| Root | `open-delay` | `100` | Milliseconds before opening on hover when no submenu is open. |
-| Root | `close-delay` | `180` | Milliseconds to keep a submenu open after the pointer leaves, so it can cross into the viewport. |
+| Root | `open-delay` | `100` | Initial hover delay, in milliseconds. |
+| Root | `close-delay` | `180` | Pointer-leave delay, in milliseconds. |
 | Trigger, content | `value` | Required | Matching non-empty value, unique within the menu. |
 | Trigger | `chevron` | `true` | Show the disclosure indicator. |
 | Trigger | `disabled` | `false` | Disable the disclosure button. |
 | Link | `href` | Required | Native link destination. |
+| Link | `value` | `null` | Match the submenu trigger when pairing a link and button. Omit for a direct link without a submenu. |
 | Link | `current` | `false` | Set `aria-current="page"`. |
 | Link | `frame` | `null` | Optional Turbo Frame destination. |
 | Content | `src` | `null` | Optional URL requested on first opening. |
 | Content | `frame` | Generated | Frame ID to match in the `src` response. |
 
+Other HTML attributes, including `class`, pass through to each part. Configure the root through its props rather
+than overriding `data-navigation-menu-*` attributes.
+
 ## Styling hooks
+
+Use these selectors for [preset overrides](../theming.md):
 
 | Slot | Element |
 | --- | --- |
@@ -131,7 +157,5 @@ across layouts. Links in the returned frame default to full-page navigation. Set
 | `data-slot="navigation-menu-trigger"` | Disclosure button; `data-state` and `aria-expanded` track the open panel. |
 | `data-slot="navigation-menu-trigger-icon"` | Optional chevron. |
 | `data-slot="navigation-menu-link"` | Navigation link; `aria-current="page"` marks the current page. |
-| `data-slot="navigation-menu-content"` | Submenu panel; `data-motion` tracks the entering direction. |
-| `data-slot="navigation-menu-viewport"` | Shared surface sized and positioned by the controller. |
-
-The [controller reference](../controllers/navigation-menu.md) lists the viewport CSS properties.
+| `data-slot="navigation-menu-content"` | Submenu panel. |
+| `data-slot="navigation-menu-viewport"` | Shared submenu surface. |

@@ -871,7 +871,7 @@ return [
             'view' => 'hotwire::component-views.navigation-menu-item',
             'docs' => 'docs/components/navigation-menu.md',
             'category' => 'navigation',
-            'description' => 'Top-level entry for a direct link or a button that opens a submenu',
+            'description' => 'Top-level navigation entry for a destination link, a submenu button, or both',
             'styling' => ['slots' => [['class' => NavigationMenu::class, 'only' => ['item']]]],
         ],
         'navigation-menu.link' => [
@@ -879,7 +879,7 @@ return [
             'view' => 'hotwire::component-views.navigation-menu-link',
             'docs' => 'docs/components/navigation-menu.md',
             'category' => 'navigation',
-            'description' => 'Link that can mark the current page and open its destination in a specific Turbo Frame',
+            'description' => 'Site navigation link for a direct destination, optionally paired with a separate submenu button',
             'styling' => ['slots' => [['class' => NavigationMenu::class, 'only' => ['link']]]],
         ],
         'navigation-menu.list' => [
