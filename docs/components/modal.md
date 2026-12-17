@@ -267,8 +267,9 @@ immediately, remains rendered until motion settles, and can be reopened without 
 preference skips the wait.
 
 A closed overlay stays rendered: its backdrop and dialog skip their contents (`content-visibility: hidden`) and clip
-their boxes, so reopening reuses the style and layout of a long form instead of computing them again. Read
-`data-state`, not `hidden`, to know whether it is open.
+their boxes, so reopening reuses the style and layout of a long form instead of computing them again. Once the page is
+idle and its fonts have loaded, the overlay also enters the top layer and computes that style and layout ahead of time,
+so the first opening is as quick as any later one. Read `data-state`, not `hidden`, to know whether it is open.
 
 Use `initial-focus` to choose where focus moves when the modal opens:
 

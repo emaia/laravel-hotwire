@@ -68,6 +68,7 @@ export function createOverlay(
     let scrollLocked = false;
     let opening = null;
     let closing = null;
+    let prewarmHandle = null;
     const managedPresenceAttributes = new Set([
         "data-presence",
         "hidden",
@@ -116,6 +117,7 @@ export function createOverlay(
     document.addEventListener("keydown", handleEscapeKey, escapeCapture);
     modalTarget.addEventListener("turbo:before-morph-attribute", preserveManagedAttributesDuringMorph);
     modalTarget.addEventListener("focusin", returnFocusWhileClosing);
+    schedulePrewarm();
     for (const type of BLOCKED_WHILE_CLOSING) modalTarget.addEventListener(type, blockInputWhileClosing, true);
 
     async function open() {
@@ -195,6 +197,7 @@ export function createOverlay(
 
         destroyed = true;
         opening = null;
+        cancelPrewarm();
         document.removeEventListener("keydown", handleEscapeKey, escapeCapture);
         modalTarget.removeEventListener("turbo:before-morph-attribute", preserveManagedAttributesDuringMorph);
         modalTarget.removeEventListener("focusin", returnFocusWhileClosing);
@@ -242,6 +245,35 @@ export function createOverlay(
         if (notify) onOpen?.();
 
         return true;
+    }
+
+    // The first opening would otherwise pay for entering the top layer and for the first style and layout of its
+    // content; doing both while the page is idle makes it as cheap as any reopening.
+    function schedulePrewarm() {
+        if (!presence.retains) return;
+
+        const fontsReady = document.fonts?.ready ?? Promise.resolve();
+        void fontsReady.then(() => {
+            if (destroyed) return;
+
+            const requestIdle = globalThis.requestIdleCallback ?? ((callback) => setTimeout(callback, 1));
+            prewarmHandle = requestIdle(prewarm, { timeout: 3000 });
+        });
+    }
+
+    function prewarm() {
+        prewarmHandle = null;
+        if (destroyed || desiredOpen || presence.phase !== "closed") return;
+
+        enterTopLayer();
+        presence.prewarm();
+    }
+
+    function cancelPrewarm() {
+        if (prewarmHandle === null) return;
+
+        (globalThis.cancelIdleCallback ?? clearTimeout)(prewarmHandle);
+        prewarmHandle = null;
     }
 
     function enterTopLayer() {
