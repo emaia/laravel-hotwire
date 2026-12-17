@@ -14,7 +14,7 @@ use Illuminate\View\ComponentAttributeBag;
 class Sheet extends Component
 {
     public const array SLOTS = [
-        'overlay' => ['name' => 'sheet-overlay', 'kind' => 'visual'],
+        'overlay' => ['name' => 'sheet-overlay', 'kind' => 'structural'],
         'trigger' => ['name' => 'sheet-trigger', 'kind' => 'visual'],
         'backdrop' => ['name' => 'sheet-backdrop', 'kind' => 'visual'],
         'content' => ['name' => 'sheet-content', 'kind' => 'visual'],

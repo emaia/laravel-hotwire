@@ -12,8 +12,8 @@ function modalFixture(content, { frame = false, size = "full" } = {}) {
     return `
         <style>${presetCss}</style>
         <div data-slot="modal-overlay" data-state="open">
-            <div data-slot="modal-backdrop"></div>
-            <div data-slot="modal-positioner" data-size="${size}">
+            <div data-slot="modal-backdrop" data-state="open"></div>
+            <div data-slot="modal-positioner" data-state="open" data-size="${size}">
                 <div data-slot="modal-panel" data-size="${size}">
                     <div data-slot="modal-content" data-size="${size}">
                         ${frame ? `<turbo-frame id="modal-frame" data-modal-frame-owner="modal">${content}</turbo-frame>` : content}

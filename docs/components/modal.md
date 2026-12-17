@@ -260,10 +260,15 @@ instead.
 `modal.title` and `modal.description` receive stable ids and automatically set `aria-labelledby` and
 `aria-describedby` when they render with `modal.content` in the same server response.
 
-The overlay uses `data-state="open|closed"`, `data-motion="default|none"`, `hidden`, and `inert`. Presence observes the
-actual finite CSS motion on the backdrop and dialog, so custom timing belongs in CSS rather than a duration prop. During
-exit the overlay becomes closed and inert immediately, remains rendered until motion settles, and can be reopened without
-stale teardown. Reduced-motion preference skips the wait.
+The overlay uses `data-state="open|closed"` and `data-motion="default|none"`; Presence copies both onto the backdrop
+and dialog, which presets style directly. It observes the actual finite CSS motion on those parts, so custom timing
+belongs in CSS rather than a duration prop. During exit the overlay becomes closed and hidden from assistive technology
+immediately, remains rendered until motion settles, and can be reopened without stale teardown. Reduced-motion
+preference skips the wait.
+
+A closed overlay stays rendered: its backdrop and dialog skip their contents (`content-visibility: hidden`) and clip
+their boxes, so reopening reuses the style and layout of a long form instead of computing them again. Read
+`data-state`, not `hidden`, to know whether it is open.
 
 Use `initial-focus` to choose where focus moves when the modal opens:
 

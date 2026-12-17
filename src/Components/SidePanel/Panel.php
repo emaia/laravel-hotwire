@@ -43,11 +43,13 @@ class Panel extends Component
             'panelAttributes' => StimulusAttributes::merge([
                 'id' => $panelId,
                 'data-slot' => SidePanel::SLOTS['panel']['name'],
+                'data-state' => $sidePanelState,
                 "data-{$identifier}-target" => 'panel',
                 'inert' => $sidePanelState === 'collapsed',
             ], $attributes, except: [
                 'id',
                 'data-slot',
+                'data-state',
                 'inert',
                 "data-{$identifier}-target",
             ]),

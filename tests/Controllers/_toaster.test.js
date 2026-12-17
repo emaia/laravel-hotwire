@@ -354,11 +354,19 @@ test("destroy clears the global reference when it points at this toaster", () =>
 
 test("enters from the closed state so the CSS transition has somewhere to travel from", async () => {
     mount();
+    const statesWhenStyled = [];
+    const getComputedStyle = window.getComputedStyle.bind(window);
+    window.getComputedStyle = globalThis.getComputedStyle = (element, pseudo) => {
+        if (element.dataset?.slot === "toast") statesWhenStyled.push(element.dataset.state);
+
+        return getComputedStyle(element, pseudo);
+    };
+
     toaster.toast("arriving");
 
-    // Mounted closed and visible, so the browser has a first frame to transition away from.
-    // Syncing straight to open would leave nothing to animate.
-    expect(toasts()[0].dataset.state).toBe("closed");
+    // The closed style has to be resolved before the state turns open; opening straight away would
+    // leave the transition nothing to travel from.
+    expect(statesWhenStyled[0]).toBe("closed");
     expect(toasts()[0].hidden).toBe(false);
 
     await wait(60);

@@ -29,7 +29,7 @@ beforeEach(async () => {
                            data-navigation-menu-target="link"
                            data-action="pointerenter->navigation-menu#hoverLink pointerleave->navigation-menu#cancelOpen">Products home</a>
                     <button id="products-trigger" aria-controls="first" data-navigation-menu-target="trigger"
-                            data-action="pointerenter->navigation-menu#hoverTrigger pointerleave->navigation-menu#cancelOpen navigation-menu#toggle">Products</button></li>
+                            data-action="pointerenter->navigation-menu#hoverTrigger pointerleave->navigation-menu#cancelOpen navigation-menu#toggle">Products<svg data-slot="navigation-menu-trigger-icon"></svg></button></li>
                 <li><button aria-controls="second" data-navigation-menu-target="trigger"
                             data-action="pointerenter->navigation-menu#hoverTrigger pointerleave->navigation-menu#cancelOpen navigation-menu#toggle">Company</button></li>
                 <li><a href="/about" data-navigation-menu-target="link"
@@ -71,6 +71,16 @@ test("toggles on click without treating touch entry as hover", () => {
     expect(products.dataset.state).toBe("closed");
     expect(first.hasAttribute("inert")).toBe(true);
     expect(viewport.hidden).toBe(true);
+});
+
+test("mirrors the trigger state onto its chevron so only the chevron restyles", () => {
+    const chevron = products.querySelector('[data-slot="navigation-menu-trigger-icon"]');
+
+    products.click();
+    expect(chevron.dataset.state).toBe("open");
+
+    products.click();
+    expect(chevron.dataset.state).toBe("closed");
 });
 
 test("cancels delayed hover when a quick click activates the trigger", async () => {

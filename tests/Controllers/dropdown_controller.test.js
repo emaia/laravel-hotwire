@@ -79,7 +79,7 @@ test.serial("starts closed with aria-expanded false", async () => {
     expect(isOpen()).toBe(false);
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
     expect(menu().dataset.state).toBe("closed");
-    expect(menu().hasAttribute("inert")).toBe(true);
+    expect(menu().hasAttribute("inert")).toBe(false);
 });
 
 test.serial("connects without a menu target and wires one added later", async () => {
@@ -799,7 +799,7 @@ test.serial("turbo:before-cache cancels pending positioning and hides cleanly", 
     document.dispatchEvent(new CustomEvent("turbo:before-cache", { bubbles: true }));
 
     expect(menu().hidden).toBe(true);
-    expect(menu().hasAttribute("inert")).toBe(true);
+    expect(menu().hasAttribute("inert")).toBe(false);
     expect(menu().dataset.state).toBe("closed");
 
     positioning.resolve({ x: 99, y: 88, placement: "right-end" });
@@ -820,7 +820,8 @@ test.serial("waits for the first placement before entering", async () => {
 
     expect(menu().hidden).toBe(false);
     expect(menu().dataset.state).toBe("closed");
-    expect(menu().hasAttribute("inert")).toBe(true);
+    expect(menu().hasAttribute("inert")).toBe(false);
+    expect(menu().getAttribute("aria-hidden")).toBe("true");
 
     positioning.resolve({ x: 16, y: 24, placement: "top-start" });
     await wait(0);
@@ -845,7 +846,7 @@ test.serial("rolls logical and rendered state back when the first placement fail
     expect(trigger().dataset.dropdownState).toBe("closed");
     expect(menu().dataset.state).toBe("closed");
     expect(menu().hidden).toBe(true);
-    expect(menu().hasAttribute("inert")).toBe(true);
+    expect(menu().hasAttribute("inert")).toBe(false);
     expect(floatingCleanup).toHaveBeenCalledTimes(1);
     expect(handleError).toHaveBeenCalledTimes(1);
 });

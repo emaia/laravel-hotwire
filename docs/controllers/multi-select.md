@@ -123,10 +123,10 @@ are ignored.
 
 ## Presence And Motion
 
-Opening removes `hidden` but leaves content at `data-state="closed"` and inert until the first placement resolves. It then
-sets content to `data-state="open"`, trigger state to `data-multi-select-state="open"`, and makes the panel interactive.
-Closing immediately restores both closed states and `inert`, waits for the content's CSS transition or finite animation,
-then adds `hidden`.
+Opening removes `hidden` but leaves content at `data-state="closed"` and hidden from assistive technology until the
+first placement resolves. It then sets content to `data-state="open"`, trigger state to
+`data-multi-select-state="open"`, and makes the panel available. Closing immediately restores both closed states, hides
+the content from assistive technology, waits for its CSS transition or finite animation, then adds `hidden`.
 
 The selected preset transitions only `opacity`, `scale`, and `translate`. Custom closed-state CSS must not set
 `display: none` or otherwise hide the panel; Presence owns `hidden`. Set `data-motion="none"` for immediate changes.

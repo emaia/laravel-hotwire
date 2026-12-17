@@ -26,7 +26,7 @@
 @endphp
 
 <div {{ $readMoreAttributes }}>
-    <div data-slot="{{ $viewportSlotName }}" data-{{ $controller }}-target="viewport">
+    <div data-slot="{{ $viewportSlotName }}" data-state="{{ $expanded ? 'expanded' : 'collapsed' }}" data-{{ $controller }}-target="viewport">
         <div
             id="{{ $contentId }}"
             data-slot="{{ $contentSlotName }}"

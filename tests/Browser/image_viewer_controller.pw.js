@@ -148,6 +148,12 @@ async function start(
 }
 
 const overlay = (page) => page.locator('[data-image-viewer-target="overlay"]');
+// A closed viewer may stay rendered with its dialog's contents skipped, so closing is read from the state and
+// from content inside the dialog.
+const expectClosed = async (page) => {
+    await expect(overlay(page)).toHaveAttribute("data-state", "closed");
+    await expect(page.locator('[data-image-viewer-target="viewport"]')).toBeHidden();
+};
 const displayed = (page) => page.locator('[data-image-viewer-target="image"]');
 
 for (const arrows of [false, true]) {
@@ -442,7 +448,7 @@ test.describe("touch presentation", () => {
         await tap(page);
         await expect(dialog(page)).toHaveAttribute("data-controls", "hidden");
         await page.keyboard.press("Escape");
-        await expect(overlay(page)).toBeHidden();
+        await expectClosed(page);
         await page.locator("#one img").tap();
         await expect(displayed(page)).toBeVisible();
         await expect(dialog(page)).not.toHaveAttribute("data-controls");
@@ -883,7 +889,7 @@ test("full size fills the viewport without a preset and retains zoom through res
     expect(await page.evaluate(() => window.viewer().geometry.scale)).toBe(1);
     expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
     await page.keyboard.press("Escape");
-    await expect(overlay(page)).toBeHidden();
+    await expectClosed(page);
     await expect(page.locator("#one")).toBeFocused();
 });
 
@@ -1114,7 +1120,7 @@ test("keyed thumbnail buttons survive source changes and remain safe to restore 
         }),
     ).toEqual({ thumbnails: 0, sources: 2, template: true });
     await page.locator("#sources").evaluate((node) => node.replaceChildren());
-    await expect(overlay(page)).toBeHidden();
+    await expectClosed(page);
     await expect(page.locator('[data-slot="image-viewer-thumbnail"]')).toHaveCount(0);
     await page.locator("#sources").evaluate((node, html) => (node.innerHTML = html), item("restored"));
     await page.locator("#restored").click();
@@ -1187,7 +1193,7 @@ test("thumbnail presentation recovers after a full morph and a normalized cache 
         root.replaceWith(copy);
     });
     await page.waitForFunction(() => window.viewer()?.connected);
-    await expect(overlay(page)).toBeHidden();
+    await expectClosed(page);
     await page.locator("#two").click();
     await expect(displayed(page)).toBeVisible();
     await expect(page.locator('[data-slot="image-viewer-thumbnail"]')).toHaveCount(3);
@@ -1362,7 +1368,7 @@ test("opens the original, zooms and pans within bounds, resets and returns focus
     await page.locator("#reset").click();
     expect(await page.evaluate(() => window.viewer().geometry.scale)).toBe(initial);
     await page.keyboard.press("Escape");
-    await expect(overlay(page)).toBeHidden();
+    await expectClosed(page);
     await expect(page.locator("#one")).toBeFocused();
 });
 
@@ -1489,7 +1495,7 @@ test("updates a surviving controller on reorder, original change, removal, empty
     await page.locator("#two").evaluate((node) => node.remove());
     await expect(displayed(page)).toHaveAttribute("src", image());
     await page.locator("#sources").evaluate((node) => node.replaceChildren());
-    await expect(overlay(page)).toBeHidden();
+    await expectClosed(page);
     await page.locator("#sources").evaluate((node, html) => (node.innerHTML = html), item("three"));
     await page.locator("#three").click();
     await expect(displayed(page)).toBeVisible();
@@ -1569,7 +1575,7 @@ test("survives source morph and normalizes cache state without duplicate overlay
     );
     await expect(page.locator('[data-image-viewer-target="caption"]')).toHaveText("Updated caption");
     await page.evaluate(() => document.dispatchEvent(new Event("turbo:before-cache")));
-    await expect(overlay(page)).toBeHidden();
+    await expectClosed(page);
     await page.locator("#one").click();
     await expect(displayed(page)).toBeVisible();
     expect(
@@ -1617,7 +1623,7 @@ test("recovers the presentation after full morph and shell replacement while ret
     await expect(page.locator('[data-image-viewer-target="counter"]')).toHaveText("2 / 2");
     await expect(overlay(page)).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(overlay(page)).toBeHidden();
+    await expectClosed(page);
 });
 
 test("a full morph preserves pending loading feedback without restarting the request", async ({ page }) => {
@@ -1770,7 +1776,7 @@ test("shares overlay stacking and scroll lock with a parent Modal", async ({ pag
     await page.locator("#two").click();
     await expect(displayed(page)).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(overlay(page)).toBeHidden();
+    await expectClosed(page);
     await expect(page.locator('[data-modal-target="modal"]')).toBeVisible();
     await expect(page.locator("#two")).toBeFocused();
     await expect(page.locator("body")).toHaveClass(/overflow-hidden/);
@@ -1791,7 +1797,7 @@ test("keeps modified links native and handles wheel, keyboard and failed image r
                     ),
             ),
     ).toBe(false);
-    await expect(overlay(page)).toBeHidden();
+    await expectClosed(page);
     await page.locator("#one").click();
     await expect(displayed(page)).toBeVisible();
     const initial = await page.evaluate(() => window.viewer().geometry.scale);
@@ -1952,7 +1958,7 @@ test.describe("preset presentation", () => {
                 await page.locator('[data-slot="image-viewer-thumbnail"]').nth(1).click();
                 await expect(page.locator('[data-image-viewer-target="counter"]')).toHaveText("2 / 2");
                 await page.keyboard.press("Escape");
-                await expect(overlay(page)).toBeHidden();
+                await expectClosed(page);
                 await expect(page.locator("#one")).toBeFocused();
             });
         }
@@ -2138,7 +2144,8 @@ test.describe("preset presentation", () => {
             await page.evaluate(() => {
                 void window.viewer().close();
             });
-            await expect(overlay(page)).toHaveAttribute("inert", "");
+            await expect(overlay(page)).toHaveAttribute("aria-hidden", "true");
+            await expect(overlay(page)).not.toHaveAttribute("inert", "");
             await expect(overlay(page)).not.toHaveAttribute("hidden", "");
             await expect(displayed(page)).toBeVisible();
             await expect
@@ -2155,7 +2162,7 @@ test.describe("preset presentation", () => {
                 void window.viewer().close();
                 document.dispatchEvent(new Event("turbo:before-cache"));
             });
-            await expect(overlay(page)).toHaveAttribute("hidden", "");
+            await expectClosed(page);
         });
 
         for (const preference of ["reduced", "none"]) {
@@ -2171,7 +2178,7 @@ test.describe("preset presentation", () => {
                     "none",
                 );
                 await page.evaluate(() => window.viewer().close());
-                await expect(overlay(page)).toHaveAttribute("hidden", "");
+                await expectClosed(page);
             });
         }
     }

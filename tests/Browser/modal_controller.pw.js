@@ -2482,7 +2482,7 @@ test("Turbo morph updates modal content without overwriting its presence state",
 
     await expect(modal).toHaveAttribute("data-state", "closed");
     await expect(modal).toHaveAttribute("hidden", "");
-    await expect(modal).toHaveAttribute("inert", "");
+    await expect(modal).not.toHaveAttribute("inert", "");
     await expect(modal).toContainText("Morphed closed content");
     await expect(page.locator("#server-status")).toHaveAttribute("data-state", "final");
     await expect(page.locator("#server-status")).not.toHaveAttribute("hidden", "");
@@ -3178,7 +3178,7 @@ test("Turbo cache synchronously closes a modal during motion", async ({ page }) 
     expect(cachedState).toEqual({
         state: "closed",
         hidden: true,
-        inert: true,
+        inert: false,
         topLayer: false,
         scrollLocked: false,
     });

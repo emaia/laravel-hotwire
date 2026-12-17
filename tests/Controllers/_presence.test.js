@@ -19,6 +19,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    delete globalThis.CSS;
     testWindow.close();
 });
 
@@ -32,7 +33,7 @@ test("sync applies stable open and closed states without motion", () => {
     expect(presence.isPresent).toBe(false);
     expect(element.dataset.state).toBe("closed");
     expect(element.hidden).toBe(true);
-    expect(element.hasAttribute("inert")).toBe(true);
+    expect(element.hasAttribute("inert")).toBe(false);
 
     presence.sync(true);
 
@@ -55,12 +56,14 @@ test("open keeps a newly mounted element closed until preparation finishes", asy
     expect(element.hidden).toBe(false);
     expect(element.dataset.state).toBe("closed");
     expect(element.dataset.presence).toBe("preparing");
-    expect(element.hasAttribute("inert")).toBe(true);
+    expect(element.getAttribute("aria-hidden")).toBe("true");
+    expect(element.hasAttribute("inert")).toBe(false);
 
     prepared.resolve(true);
 
     expect(await opening).toBe(true);
     expect(element.dataset.state).toBe("open");
+    expect(element.hasAttribute("aria-hidden")).toBe(false);
     expect(element.hasAttribute("inert")).toBe(false);
     expect(element.hasAttribute("data-presence")).toBe(false);
 });
@@ -79,11 +82,11 @@ test("failed preparation restores the stable closed state before rejecting", asy
     expect(presence.isPresent).toBe(false);
     expect(element.dataset.state).toBe("closed");
     expect(element.hidden).toBe(true);
-    expect(element.hasAttribute("inert")).toBe(true);
+    expect(element.hasAttribute("aria-hidden")).toBe(false);
     expect(element.hasAttribute("data-presence")).toBe(false);
 });
 
-test("close keeps the element present and inert until its motion finishes", async () => {
+test("close keeps the element present but hidden from assistive technology until its motion finishes", async () => {
     const motion = fakeAnimation();
     const element = makeElement();
     element.getAnimations = () => [motion.animation];
@@ -98,7 +101,8 @@ test("close keeps the element present and inert until its motion finishes", asyn
     expect(element.dataset.state).toBe("closed");
     expect(element.dataset.presence).toBe("leaving");
     expect(element.hidden).toBe(false);
-    expect(element.hasAttribute("inert")).toBe(true);
+    expect(element.getAttribute("aria-hidden")).toBe("true");
+    expect(element.hasAttribute("inert")).toBe(false);
 
     await tick();
     expect(settled).toBe(false);
@@ -124,7 +128,7 @@ test("close waits for motion owned by explicit descendant elements", async () =>
     await tick();
 
     expect(element.hidden).toBe(false);
-    expect(element.hasAttribute("inert")).toBe(true);
+    expect(panel.dataset.state).toBe("closed");
 
     motion.finish();
 
@@ -161,7 +165,7 @@ test("onEnter runs when content becomes interactive instead of after enter motio
 
     expect(onEnter).toHaveBeenCalledTimes(1);
     expect(element.dataset.state).toBe("open");
-    expect(element.hasAttribute("inert")).toBe(false);
+    expect(element.hasAttribute("aria-hidden")).toBe(false);
 
     motion.finish();
     expect(await opening).toBe(true);
@@ -349,6 +353,235 @@ test("cleanup invalidates pending work and closes synchronously", async () => {
     expect(element.dataset.state).toBe("closed");
     expect(element.hidden).toBe(true);
 });
+
+// --- State on the moving elements ---
+
+test("mirrors the state onto the motion elements in the same write as the root", async () => {
+    const element = makeElement();
+    const backdrop = element.appendChild(document.createElement("div"));
+    const panel = element.appendChild(document.createElement("div"));
+    const presence = createPresence(element, { motionElements: [backdrop, panel] });
+    presence.sync(false);
+
+    expect([backdrop.dataset.state, panel.dataset.state]).toEqual(["closed", "closed"]);
+
+    const opening = presence.open();
+
+    expect([element.dataset.state, backdrop.dataset.state, panel.dataset.state]).toEqual(["open", "open", "open"]);
+
+    expect(await opening).toBe(true);
+    presence.close();
+
+    expect([element.dataset.state, backdrop.dataset.state, panel.dataset.state]).toEqual(["closed", "closed", "closed"]);
+});
+
+test("mirrors a dedicated state attribute onto the motion elements", async () => {
+    const element = makeElement();
+    const panel = element.appendChild(document.createElement("div"));
+    panel.dataset.state = "expanded";
+    const presence = createPresence(element, { motionElements: [panel], stateAttribute: "mobileState" });
+    presence.sync(false);
+
+    await presence.open({ immediate: true });
+
+    expect(panel.dataset.mobileState).toBe("open");
+    expect(panel.dataset.state).toBe("expanded");
+});
+
+test("copies the root motion opt-out onto the motion elements when opening", async () => {
+    const element = makeElement();
+    const panel = element.appendChild(document.createElement("div"));
+    const presence = createPresence(element, { motionElements: [panel] });
+    presence.sync(false);
+
+    element.dataset.motion = "none";
+    await presence.open();
+
+    expect(panel.dataset.motion).toBe("none");
+});
+
+test("never writes inert while opening or closing", async () => {
+    const element = makeElement();
+    const writes = [];
+    const setAttribute = element.setAttribute.bind(element);
+    const toggleAttribute = element.toggleAttribute.bind(element);
+    element.setAttribute = (name, value) => { writes.push(name); return setAttribute(name, value); };
+    element.toggleAttribute = (name, force) => { writes.push(name); return toggleAttribute(name, force); };
+    const presence = createPresence(element);
+    presence.sync(false);
+
+    await presence.open({ beforeEnter: () => true });
+    await presence.close();
+
+    expect(writes).not.toContain("inert");
+});
+
+test("drops inert left by server-rendered markup", () => {
+    const element = makeElement();
+    element.hidden = true;
+    element.setAttribute("inert", "");
+    element.dataset.state = "closed";
+
+    createPresence(element).sync(false);
+
+    expect(element.hasAttribute("inert")).toBe(false);
+});
+
+// --- Retained rendering ---
+
+test("mirrors the presence phase onto the motion elements", async () => {
+    const motion = fakeAnimation();
+    const element = makeElement();
+    const panel = element.appendChild(document.createElement("div"));
+    panel.getAnimations = () => panel.dataset.state === "closed" ? [motion.animation] : [];
+    const presence = createPresence(element, { motionElements: [panel] });
+    presence.sync(true);
+
+    const closing = presence.close();
+
+    expect(panel.dataset.presence).toBe("leaving");
+
+    motion.finish();
+    await closing;
+
+    expect(panel.hasAttribute("data-presence")).toBe(false);
+});
+
+test("retention is verified on the moving parts, which the stylesheet skips instead of the root", () => {
+    supportContentVisibility({ partsOnly: true });
+    const element = makeElement();
+    const panel = element.appendChild(document.createElement("div"));
+    element.hidden = true;
+    element.dataset.state = "closed";
+
+    const presence = createPresence(element, { retain: true, motionElements: [panel] });
+
+    expect(presence.retains).toBe(true);
+    expect(element.hidden).toBe(false);
+});
+
+test("retained content stays rendered but hidden from assistive technology while closed", () => {
+    supportContentVisibility();
+    const element = makeElement();
+    element.hidden = true;
+    element.dataset.state = "closed";
+
+    const presence = createPresence(element, { retain: true });
+
+    expect(presence.isPresent).toBe(false);
+    expect(element.hidden).toBe(false);
+    expect(element.getAttribute("aria-hidden")).toBe("true");
+    expect(element.hasAttribute("data-presence")).toBe(false);
+});
+
+test("retained content opens in one synchronous write once it has been styled", async () => {
+    supportContentVisibility();
+    const element = makeElement();
+    const panel = element.appendChild(document.createElement("div"));
+    const presence = createPresence(element, { retain: true, motionElements: [panel] });
+    presence.sync(false);
+    await presence.open();
+    await presence.close();
+    const motion = fakeAnimation();
+    panel.getAnimations = () => panel.dataset.state === "open" ? [motion.animation] : [];
+
+    const reads = countStyleReads();
+    const opening = presence.open();
+
+    expect(element.dataset.state).toBe("open");
+    expect(panel.dataset.state).toBe("open");
+    expect(element.dataset.presence).toBe("entering");
+    expect(element.hasAttribute("aria-hidden")).toBe(false);
+    expect(reads.beforeOpenWrite()).toBe(0);
+
+    motion.finish();
+    expect(await opening).toBe(true);
+});
+
+test("the first retained opening styles the skipped content before it moves", async () => {
+    supportContentVisibility();
+    const element = makeElement();
+    const panel = element.appendChild(document.createElement("div"));
+    const presence = createPresence(element, { retain: true, motionElements: [panel] });
+    presence.sync(false);
+    const states = [];
+    const reads = countStyleReads(() => states.push(`${element.dataset.presence}:${panel.dataset.state}`));
+
+    const opening = presence.open();
+
+    expect(states[0]).toBe("preparing:closed");
+    expect(reads.total()).toBeGreaterThan(0);
+    expect(await opening).toBe(true);
+});
+
+test("closing retained content leaves it rendered and skipped instead of hidden", async () => {
+    supportContentVisibility();
+    const element = makeElement();
+    const presence = createPresence(element, { retain: true });
+    presence.sync(true);
+
+    expect(await presence.close()).toBe(true);
+    expect(presence.phase).toBe("closed");
+    expect(element.hidden).toBe(false);
+    expect(element.dataset.state).toBe("closed");
+    expect(element.hasAttribute("data-presence")).toBe(false);
+    expect(element.getAttribute("aria-hidden")).toBe("true");
+});
+
+test("retention falls back to hiding when no stylesheet skips the closed content", () => {
+    supportContentVisibility({ applied: false });
+    const element = makeElement();
+    element.hidden = true;
+    element.dataset.state = "closed";
+
+    const presence = createPresence(element, { retain: true });
+
+    expect(presence.retains).toBe(false);
+    expect(element.hidden).toBe(true);
+    expect(element.hasAttribute("aria-hidden")).toBe(false);
+});
+
+test("retention falls back to hiding where content-visibility is unsupported", async () => {
+    globalThis.CSS = { supports: () => false };
+    const element = makeElement();
+    const presence = createPresence(element, { retain: true });
+    presence.sync(true);
+
+    expect(await presence.close()).toBe(true);
+    expect(element.hidden).toBe(true);
+    expect(element.hasAttribute("aria-hidden")).toBe(false);
+});
+
+function supportContentVisibility({ applied = true, partsOnly = false } = {}) {
+    globalThis.CSS = { supports: (property, value) => property === "content-visibility" && value === "hidden" };
+    const getComputedStyle = globalThis.getComputedStyle;
+    globalThis.getComputedStyle = (element, pseudo) => {
+        const style = getComputedStyle(element, pseudo);
+        const isPart = element.parentElement?.dataset?.motion !== undefined;
+        const skipped = applied && (!partsOnly || isPart) && element.dataset?.state === "closed" && !element.hasAttribute("data-presence");
+
+        return new Proxy(style, {
+            get: (target, property) => property === "contentVisibility" ? (skipped ? "hidden" : "visible") : Reflect.get(target, property),
+        });
+    };
+}
+
+function countStyleReads(onRead = () => {}) {
+    const original = globalThis.getComputedStyle;
+    let total = 0;
+    let beforeOpenWrite = 0;
+    let opened = false;
+    globalThis.getComputedStyle = (target, pseudo) => {
+        total++;
+        if (!opened && target.dataset?.state !== "open") beforeOpenWrite++;
+        else opened = true;
+        onRead();
+
+        return original(target, pseudo);
+    };
+
+    return { total: () => total, beforeOpenWrite: () => beforeOpenWrite };
+}
 
 function makeElement() {
     const element = document.createElement("div");

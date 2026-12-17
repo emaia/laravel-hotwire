@@ -1,8 +1,11 @@
 // @hotwire-package
 import { Controller } from "@hotwired/stimulus";
+import { writeState } from "./_state.js";
 
 const DEFAULT_ROOT_MARGIN = "300px";
 const DEFAULT_THRESHOLD = 1;
+
+const NEXT_PARTS = ':scope > :is([data-slot="pagination-next-content"], [data-slot="pagination-next-loading-content"])';
 
 export default class extends Controller {
     static targets = ["next", "status"];
@@ -93,7 +96,7 @@ export default class extends Controller {
             }
 
             this.#finishRequest(request);
-            this.element.dataset.state = "error";
+            this.#writeState("error");
             this.clearBusy(request);
             this.announce(this.errorLabelValue);
             this.dispatch("error", { detail: { error } });
@@ -176,7 +179,7 @@ export default class extends Controller {
 
         this.#finishRequest(request);
         this.clearBusy(request);
-        if (this.element.dataset.state === "loading") delete this.element.dataset.state;
+        if (this.element.dataset.state === "loading") this.#writeState(null);
         if (this.hasStatusTarget && this.statusTarget.textContent === request.loadingLabel) this.announce("");
 
         request.abort.abort();
@@ -323,8 +326,14 @@ export default class extends Controller {
         return replacement;
     }
 
+    #writeState(state) {
+        const parts = this.nextTargets.flatMap((next) => [next, ...next.querySelectorAll(NEXT_PARTS)]);
+
+        writeState(this.element, state, parts);
+    }
+
     markBusy(link) {
-        this.element.dataset.state = "loading";
+        this.#writeState("loading");
         this.element.setAttribute("aria-busy", "true");
         link.setAttribute("aria-busy", "true");
         if (this.loadingLabelValue !== "") {

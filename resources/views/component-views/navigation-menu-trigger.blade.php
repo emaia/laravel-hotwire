@@ -27,6 +27,6 @@
 <button {{ $triggerAttributes }}>
     {{ $slot }}
     @if ($chevron)
-        <x-hw::icon name="chevron-down" data-slot="{{ $iconSlotName }}" aria-hidden="true" />
+        <x-hw::icon name="chevron-down" data-slot="{{ $iconSlotName }}" data-state="closed" aria-hidden="true" />
     @endif
 </button>

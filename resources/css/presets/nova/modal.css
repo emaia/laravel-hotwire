@@ -1,6 +1,6 @@
 @layer components {
     [data-slot="modal-positioner"] { @apply relative z-10 max-w-full scale-80 opacity-0 transition duration-200 ease-in-out; }
-    [data-slot="modal-overlay"][data-state="open"] > [data-slot="modal-positioner"] { @apply scale-100 opacity-100; }
+    [data-slot="modal-positioner"][data-state="open"] { @apply scale-100 opacity-100; }
     [data-slot="modal-positioner"][data-size="sm"] { @apply w-full md:max-w-md; }
     [data-slot="modal-positioner"][data-size="md"] { @apply w-full md:max-w-xl; }
     [data-slot="modal-positioner"][data-size="lg"] { @apply w-full md:max-w-3xl; }

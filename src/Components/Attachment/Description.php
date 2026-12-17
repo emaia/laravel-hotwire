@@ -13,6 +13,6 @@ class Description extends Component
 
     public function render()
     {
-        return view('hotwire::component-views.slot');
+        return view('hotwire::component-views.attachment-part');
     }
 }

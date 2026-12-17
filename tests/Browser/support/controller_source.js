@@ -1,18 +1,37 @@
 import { readFile } from "node:fs/promises";
 
-let snapshotRuntime;
+// Dependency-free helpers whose exports plain-script fixtures expect on window.
+const SHARED_RUNTIMES = ["_snapshot", "_state"];
+const runtimes = new Map();
 
-/** Supply the shared snapshot dependency to legacy plain-script browser fixtures. */
+/** Supply shared dependency-free helpers to legacy plain-script browser fixtures. */
 export async function readControllerSource(path, encoding) {
-    const source = await readFile(path, encoding);
-    if (!source.includes('_snapshot.js"')) return source;
-    snapshotRuntime ??= readFile("resources/js/controllers/_snapshot.js", "utf8").then((runtime) => {
-        const names = [...runtime.matchAll(/export function (\w+)/g)].map((match) => match[1]);
-        return `(() => { if (window.hotwireSnapshotTestRuntime) return;
-            ${runtime.replace(/^export /gm, "")}
-            Object.assign(window, { ${names.join(", ")} });
-            window.hotwireSnapshotTestRuntime = true;
-        })();`;
-    });
-    return source.replace(/^import .* from "\.{1,2}\/_snapshot\.js";\s*$/gm, await snapshotRuntime);
+    let source = await readFile(path, encoding);
+
+    for (const name of SHARED_RUNTIMES) {
+        if (!source.includes(`${name}.js"`)) continue;
+
+        const runtime = await sharedRuntime(name);
+        const importLine = new RegExp(`^import .* from "\\.{1,2}/${name}\\.js";\\s*$`, "gm");
+        source = source.replace(importLine, runtime);
+    }
+
+    return source;
+}
+
+function sharedRuntime(name) {
+    if (!runtimes.has(name)) {
+        runtimes.set(name, readFile(`resources/js/controllers/${name}.js`, "utf8").then((runtime) => {
+            const names = [...runtime.matchAll(/export function (\w+)/g)].map((match) => match[1]);
+            const flag = `hotwire${name.replace(/^_/, "").replace(/^\w/, (letter) => letter.toUpperCase())}TestRuntime`;
+
+            return `(() => { if (window.${flag}) return;
+                ${runtime.replace(/^export /gm, "")}
+                Object.assign(window, { ${names.join(", ")} });
+                window.${flag} = true;
+            })();`;
+        }));
+    }
+
+    return runtimes.get(name);
 }

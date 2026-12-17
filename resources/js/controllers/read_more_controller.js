@@ -1,5 +1,6 @@
 // @hotwire-package
 import { Controller } from "@hotwired/stimulus";
+import { writeState } from "./_state.js";
 
 const transitionProperties = new Set(["max-block-size", "max-height"]);
 const transitionTimeoutMargin = 50;
@@ -251,7 +252,8 @@ export default class extends Controller {
     sync() {
         const expanded = this.overflowing && this.expandedValue;
 
-        this.element.dataset.state = !this.overflowing ? "static" : expanded ? "expanded" : "collapsed";
+        const state = !this.overflowing ? "static" : expanded ? "expanded" : "collapsed";
+        writeState(this.element, state, this.hasViewportTarget ? [this.viewportTarget] : []);
         this.element.setAttribute("data-ready", "");
 
         if (this.hasTriggerTarget) {

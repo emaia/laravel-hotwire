@@ -12,7 +12,7 @@
     :where([data-slot="file-upload"][data-density="compact"] [data-slot="file-upload-dropzone"]:not([data-file-upload-dropzone-variant="bare"]) [data-slot="empty-state-description"]) { @apply text-xs leading-normal; }
     :where([data-slot="file-upload"][data-dragging="true"] [data-slot="file-upload-dropzone"]:not([data-file-upload-dropzone-variant="bare"])) { @apply border-primary bg-primary/5 text-foreground; }
     :where([data-slot="file-upload-dropzone"]:not([data-file-upload-dropzone-variant="bare"])[aria-invalid="true"]) { @apply border-destructive ring-3 ring-destructive/20; }
-    :where([data-slot="file-upload-dropzone"]:not([data-file-upload-dropzone-variant="bare"])[data-state="error"] [data-slot="empty-state-description"]) { @apply text-destructive; }
+    :where([data-slot="file-upload-dropzone"]:not([data-file-upload-dropzone-variant="bare"]) [data-slot="empty-state-description"][data-state="error"]) { @apply text-destructive; }
     [data-slot="file-upload-feedback"] { @apply text-sm text-muted-foreground; }
     [data-slot="file-upload"][data-upload-state="error"] > [data-slot="file-upload-feedback"] { @apply text-destructive; }
     :where([data-slot="file-upload"][data-view="image"] [data-slot="file-upload-dropzone"]:not([data-file-upload-dropzone-variant="bare"])) { @apply relative min-h-0 w-fit overflow-hidden p-0; }

@@ -12,6 +12,14 @@ const TAP_DURATION = 300;
 const DOUBLE_TAP_DELAY = 250;
 const DOUBLE_TAP_SLOP = 30;
 
+const MOTION_PARTS = [
+    "image-viewer-toolbar",
+    "image-viewer-arrow",
+    "image-viewer-caption",
+    "image-viewer-thumbnails",
+    "image-viewer-loading-icon",
+].map((slot) => `[data-slot="${slot}"]`).join(", ");
+
 export default class extends Controller {
     static targets = [
         "source",
@@ -423,6 +431,16 @@ export default class extends Controller {
         void this.show(index);
     }
 
+    // Presets read the motion opt-out from each animated part, so it follows the overlay's current value.
+    syncMotion() {
+        const motion = this.overlayTarget.dataset.motion;
+        if (!motion) return;
+
+        for (const part of this.overlayTarget.querySelectorAll(MOTION_PARTS)) {
+            if (part.dataset.motion !== motion) part.dataset.motion = motion;
+        }
+    }
+
     show(index) {
         const item = this.items[index];
         if (!item || !this.overlay) return;
@@ -431,6 +449,7 @@ export default class extends Controller {
         if (!this.overlay.isOpen) this.setControlsHidden(false);
         this.active = item;
         this.syncMetadata();
+        this.syncMotion();
         const opening = this.overlay.open();
         this.loadCurrent();
         return opening;

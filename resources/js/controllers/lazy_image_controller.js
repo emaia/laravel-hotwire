@@ -1,8 +1,11 @@
 // @hotwire-package
 import { Controller } from "@hotwired/stimulus";
 import { rememberSnapshotState } from "./_snapshot.js";
+import { writeState } from "./_state.js";
 
 const MAX_RETRY_INTERVAL = 30_000;
+
+const PART_SELECTOR = ':scope > :is([data-slot="lazy-image-image"], [data-slot="lazy-image-loading"], [data-slot="lazy-image-unavailable"])';
 
 export default class extends Controller {
     static targets = ["image", "announcement"];
@@ -104,7 +107,7 @@ export default class extends Controller {
         const run = { url, image, attempts: 0, deadline: Infinity };
         this.run = run;
         if (this.managed) {
-            this.element.dataset.state = "loading";
+            this.writeState("loading");
             image.removeAttribute("src");
             if (this.hasAnnouncementTarget) this.announcementTarget.textContent = "";
             if (!this.isImageURL(url)) return this.unavailable(run, "invalid-source");
@@ -190,7 +193,7 @@ export default class extends Controller {
         }
         this.result = { url: run.url, image: probe };
         run.image.replaceWith(probe);
-        this.element.dataset.state = "ready";
+        this.writeState("ready");
         this.dispatch("ready", { detail: { src: run.url, image: probe } });
     }
 
@@ -222,9 +225,13 @@ export default class extends Controller {
         if (!this.managed) return;
 
         this.result = { url: run.url, image: run.image };
-        this.element.dataset.state = "unavailable";
+        this.writeState("unavailable");
         if (this.hasAnnouncementTarget) this.announcementTarget.textContent = this.announcementTarget.dataset.message;
         this.dispatch("unavailable", { detail: { src: run.url, reason } });
+    }
+
+    writeState(state) {
+        writeState(this.element, state, [...this.element.querySelectorAll(PART_SELECTOR)]);
     }
 
     isCurrent(run) {

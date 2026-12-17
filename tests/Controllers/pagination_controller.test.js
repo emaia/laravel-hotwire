@@ -109,6 +109,8 @@ test.serial("load sends an HTML accept header and marks busy while the request i
     expect(link.getAttribute("aria-busy")).toBe("true");
     expect(mounted.root.querySelector("[role='status']").textContent).toBe("Loading more");
     expect(mounted.root.getAttribute("data-state")).toBe("loading");
+    expect([link, ...link.querySelectorAll(":scope > [data-slot]")].map((part) => part.dataset.state))
+        .toEqual(["loading", "loading", "loading"]);
     expect(mounted.root.querySelector("[data-slot='pagination-next-loading-label']").textContent).toBe("Loading more");
 
     resolveFetch(htmlResponse(nextPageHtml()));

@@ -301,8 +301,8 @@ pages, as described in [HTTP caching](../recipes/http-caching.md).
 
 On mobile viewports, the trigger opens a temporary drawer using `--sidebar-width-mobile`. This mobile Presence state is
 separate from the desktop expanded/collapsed state, so opening the mobile sidebar does not change the persisted desktop
-state. `data-mobile-state="open|closed"`, `hidden`, and `inert` coordinate the mobile lifecycle; reduced motion and
-`motion="none"` complete without waiting.
+state. `data-mobile-state="open|closed"` on the sidebar, its backdrop and its container, plus `hidden`, coordinate the
+mobile lifecycle; reduced motion and `motion="none"` complete without waiting.
 
 Clicking a normal link inside the open mobile drawer waits for the actual exit motion before navigation continues.
 Modified clicks, non-`_self` `target` links, downloads and `mailto:`/`tel:` links are not intercepted.

@@ -6,6 +6,53 @@ Manual steps required when upgrading to a release that introduces a breaking cha
 
 ## Unreleased
 
+### Overlays keep their rendering and style state on the parts that move
+
+Modal, Alert Dialog, Drawer, Sheet and Image Viewer now start moving in the frame after the click, even around long
+forms. Two contracts change to make that possible.
+
+**Closed overlays stay rendered.** A closed overlay keeps `data-state="closed"` and `aria-hidden="true"`. Once its
+backdrop and panel settle closed, the package stylesheet skips their contents with `content-visibility: hidden` and clips
+their boxes, so reopening reuses the style and layout of the form inside. The root stays in the browser's top layer
+after its first opening. `hidden` no longer means closed: read `data-state` in
+application code, and in browser tests assert that content inside the panel is hidden: the closed root and panel keep
+boxes that neither paint nor take pointer input. Browsers without `content-visibility` (Safari before 18), and pages whose stylesheet does
+not include the package structural CSS, keep hiding the root as before.
+
+`inert` is no longer set while an overlay or floating surface opens or closes, because toggling it restyles the whole
+content. A closing surface is hidden from assistive technology at once, focus returns to its trigger, and focus traps
+skip content marked `aria-hidden="true"`. Drop assertions that expect `inert` on a closing surface.
+
+**State selectors move onto the styled element.** Chrome invalidates styles by attribute name, so one rule like
+`[data-state="open"] > [data-slot="x"]` makes every state change restyle each descendant with `data-slot`. The package
+now writes each state onto the parts it styles, and its presets select them directly. Update custom presets and
+application CSS the same way:
+
+```diff
+- [data-slot="sheet-overlay"][data-state="closed"] > [data-slot="sheet-content"] { opacity: 0; }
++ [data-slot="sheet-content"][data-state="closed"] { opacity: 0; }
+```
+
+| Component | Parts that now carry the state |
+|-----------|--------------------------------|
+| Modal, Alert Dialog, Drawer, Sheet, Image Viewer | Backdrop and panel (`*-backdrop`, `modal-positioner`, `alert-dialog-panel`, `drawer-popup`, `sheet-content`, `image-viewer-dialog`) carry `data-state` and `data-motion` |
+| Image Viewer | Toolbar, arrows, caption, thumbnails and loading icon carry `data-motion` |
+| Sidebar | `sidebar-backdrop` and `sidebar-container` carry `data-mobile-state`; `sidebar-rail` carries `data-state` |
+| Lazy Image | Image, loading and unavailable parts |
+| Navigation Menu | `navigation-menu-trigger-icon` |
+| Read More | `read-more-viewport` |
+| Pagination | `pagination-next` and its content and loading content |
+| Side Panel | `side-panel-panel` and `side-panel-panel-content` |
+| Attachment | `attachment-media`, `attachment-title` and `attachment-description` |
+| File Upload | The dropzone's `empty-state-description` |
+
+Avoid Tailwind's `group-data-[state=open]:` and similar ancestor state variants for the same reason. Never change an
+inherited property such as `pointer-events`, `visibility` or `color` with the state of an overlay root or panel either:
+every control inside inherits it, so each change restyles all of them. Overlay roots now always ignore pointer input and
+their backdrops and panels always accept it. `drawer-overlay`
+and `sheet-overlay` no longer carry preset styling, so `hotwire:make-preset` stops scaffolding them; style
+`drawer-popup`, `sheet-content` and the backdrops instead.
+
 ### Navigation Menu links and submenu buttons
 
 For an entry that both navigates and has a submenu, pair `.link` and `.trigger` with the same `value`. The link navigates;

@@ -175,8 +175,8 @@ test("Presence opt-outs override later visual motion", async ({ page }) => {
             }
         </style>
         <div id="tooltip" data-slot="tooltip" data-motion="none"></div>
-        <div data-slot="modal-overlay" data-presence="instant">
-            <div id="modal" data-slot="modal-positioner"></div>
+        <div data-slot="modal-overlay" data-motion="none">
+            <div id="modal" data-slot="modal-positioner" data-motion="none"></div>
         </div>
     `);
 

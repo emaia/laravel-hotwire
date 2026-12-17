@@ -420,13 +420,8 @@ test.serial("intercept prevents the click and opens the dialog", async () => {
 
     expect(defaultPrevented).toBe(true);
     expect(modal.hidden).toBe(false);
-    expect(modal.dataset.state).toBe("closed");
-    expect(modal.hasAttribute("inert")).toBe(true);
-
-    await wait(0);
-
     expect(modal.dataset.state).toBe("open");
-    expect(modal.hasAttribute("inert")).toBe(false);
+    expect(modal.hasAttribute("aria-hidden")).toBe(false);
     expect(mounted.controller.isOpen).toBe(true);
 });
 
@@ -673,7 +668,8 @@ test.serial("confirm waits for the actual exit motion before re-issuing the clic
 
     expect(confirmedClickReached).toBe(false);
     expect(modal.hidden).toBe(false);
-    expect(modal.hasAttribute("inert")).toBe(true);
+    expect(modal.hasAttribute("inert")).toBe(false);
+    expect(modal.getAttribute("aria-hidden")).toBe("true");
 
     motion.finish();
     await confirming;

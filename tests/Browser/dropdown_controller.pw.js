@@ -34,13 +34,14 @@ test("opens with a transition, closes on Escape and restores focus", async ({ pa
 
         return {
             hidden: menu.hidden,
+            ariaHidden: menu.getAttribute("aria-hidden"),
             inert: menu.hasAttribute("inert"),
             state: menu.dataset.state,
             topLayer: menu.matches(":popover-open"),
         };
     });
 
-    expect(duringExit).toEqual({ hidden: false, inert: true, state: "closed", topLayer: true });
+    expect(duringExit).toEqual({ hidden: false, ariaHidden: "true", inert: false, state: "closed", topLayer: true });
     await expect(menu).toBeHidden();
     await expect(trigger).toBeFocused();
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -365,13 +366,13 @@ test("an overlay closed while the menu is still exiting returns focus to the men
 
     const exiting = await page.evaluate(() => {
         const menu = document.querySelector("#menu");
-        const state = { visible: menu.checkVisibility(), inert: menu.inert };
+        const state = { visible: menu.checkVisibility(), ariaHidden: menu.getAttribute("aria-hidden"), inert: menu.inert };
         const root = document.querySelector('[data-controller~="drawer"]');
         window.app.getControllerForElementAndIdentifier(root, "drawer").close();
         return state;
     });
 
-    expect(exiting).toEqual({ visible: true, inert: true });
+    expect(exiting).toEqual({ visible: true, ariaHidden: "true", inert: false });
     await expect(modal).toHaveAttribute("data-state", "closed");
     await expect(page.locator("#second-trigger")).toBeFocused();
     await expect(menu).toBeHidden();

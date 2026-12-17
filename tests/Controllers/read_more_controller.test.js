@@ -81,6 +81,7 @@ test.serial("toggles state, labels, icon semantics, and dispatches change", asyn
     await wait(0);
 
     expect(root().dataset.state).toBe("expanded");
+    expect(viewport().dataset.state).toBe("expanded");
     expect(trigger().getAttribute("aria-expanded")).toBe("true");
     expect(moreLabel().hidden).toBe(true);
     expect(lessLabel().hidden).toBe(false);
@@ -96,6 +97,7 @@ test.serial("toggles state, labels, icon semantics, and dispatches change", asyn
     mounted.controller.collapse();
 
     expect(root().dataset.state).toBe("collapsed");
+    expect(viewport().dataset.state).toBe("collapsed");
     expect(changes).toEqual([{ expanded: true }, { expanded: false }]);
 });
 
@@ -106,6 +108,7 @@ test.serial("leaves short content fully visible and preserves the requested stat
     mounted.controller.refresh();
 
     expect(root().dataset.state).toBe("static");
+    expect(viewport().dataset.state).toBe("static");
     expect(trigger().hidden).toBe(true);
     expect(fade().hidden).toBe(true);
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
@@ -116,6 +119,7 @@ test.serial("leaves short content fully visible and preserves the requested stat
     await wait(20);
 
     expect(root().dataset.state).toBe("expanded");
+    expect(viewport().dataset.state).toBe("expanded");
     expect(trigger().getAttribute("aria-expanded")).toBe("true");
 });
 

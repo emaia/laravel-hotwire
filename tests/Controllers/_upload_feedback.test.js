@@ -20,7 +20,7 @@ beforeEach(() => {
     document.body.innerHTML = `
         <div id="root">
             <div id="dropzone">
-                <span id="status" data-file-upload-default-feedback="Choose files">Choose files</span>
+                <p data-slot="empty-state-description"><span id="status" data-file-upload-default-feedback="Choose files">Choose files</span></p>
             </div>
             <div id="announcer"></div>
         </div>
@@ -68,6 +68,7 @@ test("present writes status and keeps busy orthogonal to an error", () => {
     expect(feedback.error).toBe("File is too large");
     expect(status.textContent).toBe("File is too large");
     expect(dropzone.dataset.state).toBe("error");
+    expect(dropzone.querySelector('[data-slot="empty-state-description"]').dataset.state).toBe("error");
     expect(dropzone.hasAttribute("aria-busy")).toBe(true);
     expect(dropzone.getAttribute("aria-invalid")).toBe("true");
 });

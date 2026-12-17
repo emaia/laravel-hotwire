@@ -279,7 +279,10 @@ test("keeps incremental pagination available while surfacing its loading control
         });
 
     const idle = await surface();
-    await page.locator("#pagination").evaluate((element) => element.setAttribute("data-state", "loading"));
+    // The controller mirrors the loading state onto the next button and its contents.
+    await page.locator("#pagination").evaluate((element) => {
+        for (const part of [element, ...element.querySelectorAll('[data-slot^="pagination-next"]')]) part.setAttribute("data-state", "loading");
+    });
 
     await expect(page.locator("#pagination")).toHaveCSS("opacity", "1");
     expect(await surface()).not.toEqual(idle);
@@ -449,14 +452,14 @@ test("isolates nested overlay motion and lays out Turbo Frame content", async ({
         <style>${bloomCss}</style>
         <div data-slot="modal-overlay" data-state="open">
             <div data-slot="modal-backdrop"></div>
-            <div id="outer" data-slot="modal-positioner">
+            <div id="outer" data-slot="modal-positioner" data-state="open">
                 <section data-slot="modal-panel">
                     <div data-slot="modal-content">
                         <turbo-frame id="frame" data-modal-frame-owner>
                             <header data-slot="modal-header">Frame content</header>
                         </turbo-frame>
                         <div data-slot="modal-overlay" data-state="closed">
-                            <div id="inner" data-slot="modal-positioner"></div>
+                            <div id="inner" data-slot="modal-positioner" data-state="closed"></div>
                         </div>
                     </div>
                 </section>

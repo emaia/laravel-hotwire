@@ -12,7 +12,7 @@
     [data-slot="pagination-previous"][data-size="default"] { @apply ps-2.5; }
     [data-slot="pagination-next"][data-size="default"] { @apply pe-2.5; }
     [data-slot="pagination-previous"] > [data-icon="inline-start"], [data-slot="pagination-next-icon"] { @apply rtl:rotate-180; }
-    [data-slot="pagination"][data-state="loading"] [data-slot="pagination-next"] { @apply border-primary/25 bg-primary/10 text-primary shadow-sm; }
+    [data-slot="pagination-next"][data-state="loading"] { @apply border-primary/25 bg-primary/10 text-primary shadow-sm; }
     [data-slot="pagination-next-content"] { @apply inline-flex items-center gap-1.5; }
     [data-slot="pagination-next-loading-content"] { @apply inline-flex items-center gap-2 font-semibold; }
     [data-slot="pagination-previous-label"], [data-slot="pagination-next-label"], [data-slot="pagination-next-loading-label"] { @apply hidden sm:block; }

@@ -57,6 +57,22 @@ it('renders attachment subcomponents with semantic slots', function () {
         ->assertSeeText('avatar.png');
 });
 
+it('carries the attachment state on the parts presets style by it', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-hw::attachment state="error">
+            <x-hw::attachment.media>!</x-hw::attachment.media>
+            <x-hw::attachment.content>
+                <x-hw::attachment.title>report.pdf</x-hw::attachment.title>
+                <x-hw::attachment.description>Too large</x-hw::attachment.description>
+            </x-hw::attachment.content>
+        </x-hw::attachment>
+    BLADE);
+
+    foreach (['attachment-media', 'attachment-title', 'attachment-description'] as $slot) {
+        expect($html)->toMatch('/data-slot="'.$slot.'"[^>]*data-state="error"/');
+    }
+});
+
 it('rejects unsafe attachment trigger tags', function () {
     expect(fn () => new Trigger(as: 'script'))
         ->toThrow(InvalidArgumentException::class, 'Unsupported attachment trigger tag');

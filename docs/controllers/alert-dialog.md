@@ -177,7 +177,7 @@ the dialog opens, while `autofocus` runs on connect and affected `turbo:frame-lo
 </div>
 ```
 
-The modal target starts closed, hidden and inert so the dialog never flashes before Stimulus connects.
+The modal target starts closed and hidden so the dialog never flashes before Stimulus connects.
 
 ## With a Turbo method link
 

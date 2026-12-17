@@ -13,6 +13,7 @@ beforeEach(() => {
     globalThis.CustomEvent = testWindow.CustomEvent;
     globalThis.Element = testWindow.Element;
     globalThis.KeyboardEvent = testWindow.KeyboardEvent;
+    globalThis.MouseEvent = testWindow.MouseEvent;
     globalThis.getComputedStyle = testWindow.getComputedStyle.bind(testWindow);
     globalThis.requestAnimationFrame = (callback) => {
         callback();
@@ -24,10 +25,11 @@ beforeEach(() => {
 afterEach(() => {
     overlay?.cleanup();
     overlay = null;
+    delete globalThis.CSS;
     testWindow.close();
 });
 
-test("close keeps the overlay inert until descendant motion settles", async () => {
+test("close keeps the overlay present and hidden from assistive technology until descendant motion settles", async () => {
     const motion = fakeAnimation();
     const { modal, backdrop, dialog } = elements();
     const onClose = mock(() => {});
@@ -41,7 +43,8 @@ test("close keeps the overlay inert until descendant motion settles", async () =
     expect(overlay.isClosing).toBe(true);
     expect(modal.dataset.state).toBe("closed");
     expect(modal.hidden).toBe(false);
-    expect(modal.hasAttribute("inert")).toBe(true);
+    expect(modal.hasAttribute("inert")).toBe(false);
+    expect(modal.getAttribute("aria-hidden")).toBe("true");
     expect(onClose).not.toHaveBeenCalled();
 
     motion.finish();
@@ -388,6 +391,175 @@ test("adopting open state moves focus only when explicitly requested", () => {
 
     expect(document.activeElement).toBe(modal);
 });
+
+// --- Retained rendering and the top layer ---
+
+test("a retained overlay stays in the top layer after closing and reopens without re-entering it", async () => {
+    supportContentVisibility();
+    const { modal, backdrop, dialog } = elements();
+    const layer = fakeTopLayer(modal);
+    overlay = createOverlay(null, options({ modal, backdrop, dialog }));
+
+    await overlay.open();
+    await overlay.close();
+    await overlay.open();
+
+    expect(layer.shows()).toBe(1);
+    expect(layer.hides()).toBe(0);
+    expect(modal.hidden).toBe(false);
+});
+
+test("without content-visibility the overlay leaves the top layer when it closes", async () => {
+    const { modal, backdrop, dialog } = elements();
+    const layer = fakeTopLayer(modal);
+    overlay = createOverlay(null, options({ modal, backdrop, dialog }));
+
+    await overlay.open();
+    await overlay.close();
+
+    expect(layer.hides()).toBe(1);
+    expect(modal.hidden).toBe(true);
+});
+
+test("reopening beneath an open layer that entered later brings the overlay to the front", async () => {
+    supportContentVisibility();
+    const first = elements();
+    const second = elements();
+    const firstLayer = fakeTopLayer(first.modal);
+    fakeTopLayer(second.modal);
+    overlay = createOverlay(null, options(first));
+    const other = createOverlay(null, options(second));
+
+    await overlay.open();
+    await overlay.close();
+    await other.open();
+    await overlay.open();
+
+    expect(firstLayer.shows()).toBe(2);
+    expect(firstLayer.hides()).toBe(1);
+
+    other.cleanup();
+});
+
+test("reopening above closed layers that entered later keeps the top-layer membership", async () => {
+    supportContentVisibility();
+    const first = elements();
+    const second = elements();
+    const firstLayer = fakeTopLayer(first.modal);
+    fakeTopLayer(second.modal);
+    overlay = createOverlay(null, options(first));
+    const other = createOverlay(null, options(second));
+
+    await overlay.open();
+    await overlay.close();
+    await other.open();
+    await other.close();
+    await overlay.open();
+
+    expect(firstLayer.shows()).toBe(1);
+    expect(firstLayer.hides()).toBe(0);
+
+    other.cleanup();
+});
+
+test("opens in the triggering task once its content has been styled", async () => {
+    supportContentVisibility();
+    const { modal, backdrop, dialog } = elements();
+    fakeTopLayer(modal);
+    overlay = createOverlay(null, options({ modal, backdrop, dialog }));
+    await overlay.open();
+    await overlay.close();
+
+    const opening = overlay.open();
+
+    expect(modal.dataset.state).toBe("open");
+    expect(dialog.dataset.state).toBe("open");
+    expect(await opening).toBe(true);
+});
+
+test("focus moving back into a closing overlay returns to the trigger", async () => {
+    const motion = fakeAnimation();
+    const { modal, backdrop, dialog, trigger } = elements();
+    dialog.getAnimations = () => modal.dataset.state === "closed" ? [motion.animation] : [];
+    overlay = createOverlay(null, options({ modal, backdrop, dialog }));
+    await overlay.open();
+
+    const closing = overlay.close();
+    dialog.querySelector("button").focus();
+
+    expect(document.activeElement).toBe(trigger);
+
+    motion.finish();
+    await closing;
+});
+
+test("a trigger inside a container that is leaving asks that container to place focus", async () => {
+    const { modal, backdrop, dialog } = elements();
+    const menu = document.createElement("div");
+    const item = document.createElement("button");
+    menu.appendChild(item);
+    document.body.appendChild(menu);
+    item.focus();
+    overlay = createOverlay(null, options({ modal, backdrop, dialog }));
+    await overlay.open();
+
+    let requested = false;
+    menu.addEventListener("hotwire:focus-return", () => { requested = true; });
+    menu.setAttribute("aria-hidden", "true");
+    await overlay.close();
+
+    expect(requested).toBe(true);
+});
+
+test("clicks inside a closing overlay do not reach its controls", async () => {
+    const motion = fakeAnimation();
+    const { modal, backdrop, dialog } = elements();
+    dialog.getAnimations = () => modal.dataset.state === "closed" ? [motion.animation] : [];
+    const button = dialog.querySelector("button");
+    const clicked = mock(() => {});
+    button.addEventListener("click", clicked);
+    overlay = createOverlay(null, options({ modal, backdrop, dialog }));
+    await overlay.open();
+
+    const closing = overlay.close();
+    const event = new MouseEvent("click", { bubbles: true, cancelable: true });
+    button.dispatchEvent(event);
+
+    expect(clicked).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(true);
+
+    motion.finish();
+    await closing;
+    await overlay.open();
+    button.click();
+
+    expect(clicked).toHaveBeenCalledTimes(1);
+});
+
+function supportContentVisibility() {
+    globalThis.CSS = { supports: (property, value) => property === "content-visibility" && value === "hidden" };
+    const getComputedStyle = globalThis.getComputedStyle;
+    globalThis.getComputedStyle = (element, pseudo) => {
+        const style = getComputedStyle(element, pseudo);
+        const skipped = element.dataset?.state === "closed" && !element.hasAttribute("data-presence");
+
+        return new Proxy(style, {
+            get: (target, property) => property === "contentVisibility" ? (skipped ? "hidden" : "visible") : Reflect.get(target, property),
+        });
+    };
+}
+
+function fakeTopLayer(element) {
+    let shows = 0;
+    let hides = 0;
+    let open = false;
+    element.showPopover = () => { shows++; open = true; };
+    element.hidePopover = () => { hides++; open = false; };
+    const matches = element.matches.bind(element);
+    element.matches = (selector) => selector === ":popover-open" ? open : matches(selector);
+
+    return { shows: () => shows, hides: () => hides };
+}
 
 function elements() {
     const trigger = document.createElement("button");

@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import baselines from "./preset_build_baselines.json";
+import { inheritedStateDeclarations, stateSelectorViolations } from "./state_selectors.js";
 import {
     buildCssContract,
     compileCssFixture,
@@ -59,6 +60,26 @@ describe("public CSS presets", () => {
             expect(css).toMatch(carouselMechanic);
             expect(css).not.toContain(".hidden{display:none}");
             expect(css).toContain(".overflow-hidden{overflow:hidden}");
+        }
+    });
+
+    test("keeps state attributes on the styled element so a state change restyles only that element", () => {
+        for (const [preset, css] of Object.entries(contract.outputs.presets)) {
+            expect({ preset, violations: stateSelectorViolations(css) }).toEqual({ preset, violations: [] });
+        }
+    });
+
+    test("never changes an inherited property with the state of a retained overlay or its moving parts", () => {
+        const slots = [
+            "modal-overlay", "modal-backdrop", "modal-positioner",
+            "alert-dialog-overlay", "alert-dialog-backdrop", "alert-dialog-panel",
+            "drawer-overlay", "drawer-backdrop", "drawer-popup",
+            "sheet-overlay", "sheet-backdrop", "sheet-content",
+            "image-viewer-overlay", "image-viewer-backdrop", "image-viewer-dialog",
+        ];
+
+        for (const [preset, css] of Object.entries(contract.outputs.presets)) {
+            expect({ preset, declarations: inheritedStateDeclarations(css, slots) }).toEqual({ preset, declarations: [] });
         }
     });
 
