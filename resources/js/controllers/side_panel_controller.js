@@ -1,5 +1,6 @@
 // @hotwire-package
 import { Controller } from "@hotwired/stimulus";
+import { writeState } from "./_state.js";
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 
@@ -80,9 +81,11 @@ export default class extends Controller {
     }
 
     applyStateTo(root, open, { writeValue = false } = {}) {
-        root.dataset.state = open ? "expanded" : "collapsed";
+        const panels = this.targetsFor(root, "panel");
+        const parts = panels.flatMap((panel) => [panel, ...panel.querySelectorAll(':scope > [data-slot="side-panel-panel-content"]')]);
+        writeState(root, open ? "expanded" : "collapsed", parts);
         if (writeValue) root.setAttribute(`data-${this.identifier}-open-value`, open ? "true" : "false");
-        this.targetsFor(root, "panel").forEach((panel) => panel.toggleAttribute("inert", !open));
+        panels.forEach((panel) => panel.toggleAttribute("inert", !open));
         this.targetsFor(root, "trigger").forEach((trigger) =>
             trigger.setAttribute("aria-expanded", open ? "true" : "false"),
         );

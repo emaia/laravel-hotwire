@@ -149,7 +149,7 @@ test.serial("rolls back when the first placement fails", async () => {
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
     expect(trigger().dataset.multiSelectState).toBe("closed");
     expect(content().hidden).toBe(true);
-    expect(content().hasAttribute("inert")).toBe(true);
+    expect(content().hasAttribute("inert")).toBe(false);
     expect(floatingCleanup).toHaveBeenCalledTimes(1);
     expect(handleError).toHaveBeenCalledTimes(1);
 });
@@ -164,7 +164,7 @@ test.serial("waits for placement before moving focus into content", async () => 
     await wait(0);
 
     expect(content().dataset.state).toBe("closed");
-    expect(content().hasAttribute("inert")).toBe(true);
+    expect(content().hasAttribute("inert")).toBe(false);
     expect(document.activeElement).toBe(trigger());
 
     placement.resolve({ x: 12, y: 18, placement: "bottom-start" });

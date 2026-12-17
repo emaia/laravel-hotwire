@@ -65,6 +65,7 @@
     >
         <div
             data-slot="{{ $backdropSlotName }}"
+            data-mobile-state="closed"
             data-{{ $sidebarIdentifier }}-target="backdrop"
             data-action="click->{{ $sidebarIdentifier }}#clickOutside"
         ></div>
@@ -72,6 +73,7 @@
         <div
             {{ $surfaceAttributes([
                 'data-slot' => $containerSlotName,
+                'data-mobile-state' => 'closed',
                 'data-side' => $side,
                 "data-{$sidebarIdentifier}-target" => 'dialog',
             ]) }}

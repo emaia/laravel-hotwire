@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { readFile } from "node:fs/promises";
+import { readControllerSource as readFile } from "./support/controller_source.js";
 
 test.use({ reducedMotion: "no-preference" });
 
@@ -64,7 +64,7 @@ test("expanded height includes the content outer box", async ({ page }) => {
             data-read-more-collapsed-height-value="200"
             style="--read-more-collapsed-height: 200px"
         >
-            <div id="outer-box-viewport" data-slot="read-more-viewport" data-read-more-target="viewport">
+            <div id="outer-box-viewport" data-slot="read-more-viewport" data-state="collapsed" data-read-more-target="viewport">
                 <div data-slot="read-more-content" data-read-more-target="content" style="height: 300px; border: 10px solid; margin-bottom: 30px">Content</div>
             </div>
             <button id="outer-box-trigger" data-read-more-target="trigger" data-action="read-more#toggle" hidden>Toggle</button>
@@ -93,7 +93,7 @@ test("expanded content does not clip positioned descendants", async ({ page }) =
             data-read-more-collapsed-height-value="200"
             style="--read-more-collapsed-height: 200px"
         >
-            <div id="overlay-viewport" data-slot="read-more-viewport" data-read-more-target="viewport">
+            <div id="overlay-viewport" data-slot="read-more-viewport" data-state="collapsed" data-read-more-target="viewport">
                 <div data-slot="read-more-content" data-read-more-target="content" style="position: relative; height: 300px">
                     Content
                     <div id="positioned-menu" style="position: absolute; top: 300px; height: 70px">Menu</div>
@@ -135,7 +135,7 @@ test("ignores unrelated infinite animations when settling expansion", async ({ p
             data-read-more-collapsed-height-value="200"
             style="--read-more-collapsed-height: 200px"
         >
-            <div id="animated-viewport" data-slot="read-more-viewport" data-read-more-target="viewport">
+            <div id="animated-viewport" data-slot="read-more-viewport" data-state="collapsed" data-read-more-target="viewport">
                 <div data-read-more-target="content" style="height: 600px">Content</div>
             </div>
             <button id="animated-trigger" data-read-more-target="trigger" data-action="read-more#toggle" hidden>Toggle</button>
@@ -494,7 +494,7 @@ async function fixture(visual = "") {
             data-read-more-expanded-value="false"
             style="--read-more-collapsed-height: 200px"
         >
-            <div id="preview-viewport" data-slot="read-more-viewport" data-read-more-target="viewport">
+            <div id="preview-viewport" data-slot="read-more-viewport" data-state="collapsed" data-read-more-target="viewport">
                 <div id="preview-content" data-slot="read-more-content" data-read-more-target="content" style="height: 480px">Content</div>
                 <div data-slot="read-more-fade" data-read-more-target="fade" hidden></div>
             </div>

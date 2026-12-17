@@ -26,7 +26,7 @@ function template(open = true, name = "project-nav") {
              data-side-panel-cookie-name-value="side_panel_${name}_state"
              data-state="${open ? "expanded" : "collapsed"}">
             <aside id="${name}-panel" data-side-panel-target="panel" ${open ? "" : "inert"}>
-                <a href="/tasks">Tasks</a>
+                <div data-slot="side-panel-panel-content"><a href="/tasks">Tasks</a></div>
             </aside>
             <button data-side-panel-target="trigger"
                     data-action="click->side-panel#toggle"
@@ -53,6 +53,8 @@ test("toggle updates state, accessibility and persistence", async () => {
     await wait(0);
 
     expect(mounted.root.dataset.state).toBe("collapsed");
+    expect(mounted.root.querySelector("aside").dataset.state).toBe("collapsed");
+    expect(mounted.root.querySelector('[data-slot="side-panel-panel-content"]').dataset.state).toBe("collapsed");
     expect(mounted.root.querySelector("aside").hasAttribute("inert")).toBe(true);
     expect(mounted.root.querySelector("button").getAttribute("aria-expanded")).toBe("false");
     expect(document.cookie).toContain("side_panel_project-nav_state=false");
@@ -61,6 +63,8 @@ test("toggle updates state, accessibility and persistence", async () => {
     mounted.controller.open();
 
     expect(mounted.root.dataset.state).toBe("expanded");
+    expect(mounted.root.querySelector("aside").dataset.state).toBe("expanded");
+    expect(mounted.root.querySelector('[data-slot="side-panel-panel-content"]').dataset.state).toBe("expanded");
     expect(mounted.root.querySelector("aside").hasAttribute("inert")).toBe(false);
     expect(mounted.root.querySelector("button").getAttribute("aria-expanded")).toBe("true");
 });
@@ -196,6 +200,8 @@ test("same-turn external reversal keeps DOM synchronized with the final value", 
 
     expect(mounted.controller.openValue).toBe(true);
     expect(mounted.root.dataset.state).toBe("expanded");
+    expect(mounted.root.querySelector("aside").dataset.state).toBe("expanded");
+    expect(mounted.root.querySelector('[data-slot="side-panel-panel-content"]').dataset.state).toBe("expanded");
     expect(mounted.root.querySelector("aside").hasAttribute("inert")).toBe(false);
     expect(mounted.root.querySelector("button").getAttribute("aria-expanded")).toBe("true");
 });

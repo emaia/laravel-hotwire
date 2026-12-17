@@ -4,11 +4,14 @@ import { isComposing } from "./_composition.js";
 import { createFloating } from "./_floating.js";
 import { getFocusableElements } from "./_focus_trap.js";
 import { createTopLayer } from "./_top_layer.js";
+import { writeState } from "./_state.js";
 
 const ESCAPE_SCOPE = "data-hotwire-escape-scope";
 const ESCAPE_BOUNDARY = `[${ESCAPE_SCOPE}], [data-hotwire-top-layer], dialog[open]`;
 const VIEWPORT_PROPERTY = "--navigation-menu-viewport-";
 const FLOATING_PROPERTIES = ["--available-width", "--available-height", "--anchor-width", "--anchor-height", "--transform-origin"];
+
+const TRIGGER_ICON = '[data-slot="navigation-menu-trigger-icon"]';
 
 export default class extends Controller {
     static targets = ["list", "trigger", "link", "content", "viewport"];
@@ -263,7 +266,7 @@ export default class extends Controller {
 
     setTriggerState(trigger, open) {
         trigger.setAttribute("aria-expanded", String(open));
-        trigger.dataset.state = open ? "open" : "closed";
+        writeState(trigger, open ? "open" : "closed", [...trigger.querySelectorAll(TRIGGER_ICON)]);
     }
 
     setVisible(element, open) {

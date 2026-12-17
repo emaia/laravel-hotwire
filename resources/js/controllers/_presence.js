@@ -1,70 +1,92 @@
 // @hotwire-package
 import { forgetSnapshotState, rememberSnapshotState } from "./_snapshot.js";
 
+/**
+ * Drive an element's open/close lifecycle with CSS motion.
+ *
+ * State is written to the root and mirrored onto `motionElements` in one write, so presets style the moving
+ * parts with compound selectors and a state change restyles only those elements. With `retain`, a closed
+ * element stays rendered with its contents skipped by CSS (`content-visibility`), so reopening reuses its
+ * style and layout instead of recomputing the whole subtree.
+ */
 export function createPresence(element, options = {}) {
     const reducedMotion = options.reducedMotion ?? prefersReducedMotion;
     const maxWait = number(options.maxWait, 30_000);
     const stateAttribute = options.stateAttribute ?? "state";
-    rememberSnapshotState(element, { attributes: ["hidden", "inert", "data-presence", `data-${stateAttribute.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`] });
+    let retain = options.retain === true && supportsSkippedContent();
+    let retentionVerified = false;
+    const stateDataAttribute = `data-${stateAttribute.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
+    rememberSnapshotState(element, { attributes: ["hidden", "inert", "aria-hidden", "data-presence", stateDataAttribute] });
     const motionElements = uniqueElements(element, options.motionElements);
+    const stateElements = motionElements;
+    const movingParts = stateElements.filter((stateElement) => stateElement !== element);
+    movingParts.forEach((part) => rememberSnapshotState(part, { attributes: [stateDataAttribute, "data-motion", "data-presence"] }));
+    copyMotion();
     let phase = element.hidden || state(element, stateAttribute) !== "open" ? "closed" : "open";
+    let styled = phase === "open";
     let generation = 0;
     let operation = null;
     let motionSuppression = null;
     let destroyed = false;
+
+    element.removeAttribute("inert");
+    applyStableState(phase === "open");
 
     function sync(open) {
         if (destroyed) return false;
 
         invalidate();
         restoreMotion();
-        applyStableState(element, open, stateAttribute);
+        applyStableState(open);
         phase = open ? "open" : "closed";
+        if (open) styled = true;
 
         return true;
     }
 
     async function open({ beforeEnter, onEnter, immediate = false } = {}) {
         if (destroyed) return false;
-        if (phase === "open" && !element.hidden) return true;
+        if (phase === "open") return true;
 
         const current = begin();
-        const wasPresent = !element.hidden;
         phase = "opening";
+        copyMotion();
 
-        if (!wasPresent) {
+        if (!styled || beforeEnter) {
             suppressMotion(current);
-            element.dataset.presence = "preparing";
-            setState(element, stateAttribute, "closed");
+            writePresence("preparing");
+            writeState("closed");
+            element.setAttribute("aria-hidden", "true");
             element.hidden = false;
-            setInert(element, true);
         }
 
         try {
-            const prepared = await prepare(beforeEnter, current.signal);
-            if (!isCurrent(current) || prepared === aborted) return false;
+            // Without preparation the opening stays synchronous, so the state lands in the triggering task.
+            if (beforeEnter) {
+                const prepared = await prepare(beforeEnter, current.signal);
+                if (!isCurrent(current) || prepared === aborted) return false;
 
-            if (prepared === false) {
-                failOpen(current);
+                if (prepared === false) {
+                    failOpen(current);
 
-                return false;
+                    return false;
+                }
             }
 
             const animate = !immediate && motionEnabled(element, reducedMotion);
 
-            if (!wasPresent && animate) {
-                forceStyles(motionElements);
+            if (animate) {
+                // Content shown for the first time has no style to transition from until it is computed.
+                if (!styled) forceStyles(motionElements);
                 restoreMotion(current);
-                element.dataset.presence = "entering";
-                forceStyles(motionElements);
-                if (!await nextFrame(current.signal) || !isCurrent(current)) return false;
-            } else if (!animate && !isMotionSuppressed(current)) {
+            } else if (!isMotionSuppressed(current)) {
                 suppressMotion(current);
             }
 
-            element.dataset.presence = animate ? "entering" : "instant";
-            setInert(element, false);
-            setState(element, stateAttribute, "open");
+            styled = true;
+            writePresence(animate ? "entering" : "instant");
+            element.removeAttribute("aria-hidden");
+            writeState("open");
             onEnter?.({ signal: current.signal });
             if (!isCurrent(current)) return false;
 
@@ -77,8 +99,7 @@ export function createPresence(element, options = {}) {
             if (enterMotion && !await enterMotion) return false;
             if (!isCurrent(current)) return false;
 
-            forceStyles(motionElements);
-            delete element.dataset.presence;
+            writePresence(null);
             phase = "open";
             finish(current);
 
@@ -94,22 +115,23 @@ export function createPresence(element, options = {}) {
 
     async function close({ immediate = false } = {}) {
         if (destroyed) return false;
-        if (phase === "closed" && element.hidden) return true;
+        if (phase === "closed") return true;
 
         const current = begin();
         phase = "closing";
-        setInert(element, true);
-        element.dataset.presence = immediate ? "instant" : "leaving";
-        setState(element, stateAttribute, "closed");
+        const animate = !immediate && motionEnabled(element, reducedMotion);
+        writePresence(animate ? "leaving" : "instant");
+        element.setAttribute("aria-hidden", "true");
+        writeState("closed");
 
-        if (!immediate && motionEnabled(element, reducedMotion)) {
+        if (animate) {
             const exitMotion = waitForMotion(motionElements, current.signal, maxWait);
             if (exitMotion && !await exitMotion) return false;
         }
 
         if (!isCurrent(current)) return false;
 
-        applyStableState(element, false, stateAttribute);
+        applyStableState(false);
         phase = "closed";
         finish(current);
 
@@ -122,8 +144,60 @@ export function createPresence(element, options = {}) {
         invalidate();
         restoreMotion();
         destroyed = true;
-        applyStableState(element, false, stateAttribute);
+        applyStableState(false);
         phase = "closed";
+    }
+
+    // The opt-out lives on the root; presets read it from the moving parts so it never needs an ancestor selector.
+    function copyMotion() {
+        const motion = element.dataset.motion;
+        if (!motion) return;
+
+        movingParts.forEach((part) => {
+            if (part.dataset.motion !== motion) part.dataset.motion = motion;
+        });
+    }
+
+    // Parts carry the phase too, so the stylesheet can skip them once they settle closed without touching the root.
+    function writePresence(value) {
+        for (const target of stateElements) {
+            if (value === null) delete target.dataset.presence;
+            else target.dataset.presence = value;
+        }
+    }
+
+    function writeState(value) {
+        stateElements.forEach((stateElement) => setState(stateElement, stateAttribute, value));
+    }
+
+    function applyStableState(open) {
+        writePresence(null);
+        writeState(open ? "open" : "closed");
+
+        if (open) {
+            element.hidden = false;
+            element.removeAttribute("aria-hidden");
+        } else if (retain && retainsClosedContent()) {
+            element.hidden = false;
+            element.setAttribute("aria-hidden", "true");
+        } else {
+            element.hidden = true;
+            element.removeAttribute("aria-hidden");
+            styled = false;
+        }
+    }
+
+    // Retention depends on the stylesheet skipping the closed parts; without that rule they would stay visible.
+    // The rule targets the moving parts rather than the root: a top-layer root restyles its whole subtree when its
+    // own content-visibility changes.
+    function retainsClosedContent() {
+        if (retentionVerified) return retain;
+
+        element.hidden = false;
+        retentionVerified = true;
+        retain = getComputedStyle(movingParts[0] ?? element).contentVisibility === "hidden";
+
+        return retain;
     }
 
     function begin() {
@@ -157,7 +231,7 @@ export function createPresence(element, options = {}) {
     }
 
     function failOpen(current) {
-        applyStableState(element, false, stateAttribute);
+        applyStableState(false);
         phase = "closed";
         finish(current);
     }
@@ -208,7 +282,8 @@ export function createPresence(element, options = {}) {
     }
 
     return {
-        get isPresent() { return !element.hidden; },
+        get isPresent() { return phase !== "closed"; },
+        get retains() { return retain; },
         get phase() { return phase; },
         sync,
         open,
@@ -225,12 +300,6 @@ async function prepare(beforeEnter, signal) {
     return abortable(Promise.resolve().then(() => signal.aborted ? aborted : beforeEnter({ signal })), signal);
 }
 
-function applyStableState(element, open, stateAttribute) {
-    delete element.dataset.presence;
-    setState(element, stateAttribute, open ? "open" : "closed");
-    setInert(element, !open);
-    element.hidden = !open;
-}
 
 function state(element, attribute) {
     return element.dataset[attribute];
@@ -240,8 +309,9 @@ function setState(element, attribute, value) {
     element.dataset[attribute] = value;
 }
 
-function setInert(element, inert) {
-    element.toggleAttribute("inert", inert);
+
+function supportsSkippedContent() {
+    return globalThis.CSS?.supports?.("content-visibility", "hidden") === true;
 }
 
 function motionEnabled(element, reducedMotion) {

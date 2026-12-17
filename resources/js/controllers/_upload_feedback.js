@@ -1,4 +1,7 @@
 // @hotwire-package
+import { writeState } from "./_state.js";
+
+const descriptions = (dropzone) => [...dropzone.querySelectorAll('[data-slot="empty-state-description"]')];
 
 export function createUploadFeedback({ dropzone, status, announcer, onChange = () => {} }) {
     let baselineElement = null;
@@ -42,11 +45,7 @@ export function createUploadFeedback({ dropzone, status, announcer, onChange = (
         const element = dropzone();
         if (!element) return;
 
-        if (state === null) {
-            delete element.dataset.state;
-        } else {
-            element.dataset.state = state;
-        }
+        writeState(element, state, descriptions(element));
         element.toggleAttribute("aria-busy", state === "uploading" || busy);
         if (state === "error" || serverInvalid) {
             element.setAttribute("aria-invalid", "true");
@@ -59,7 +58,7 @@ export function createUploadFeedback({ dropzone, status, announcer, onChange = (
         const element = dropzone();
         if (!element) return;
 
-        delete element.dataset.state;
+        writeState(element, null, descriptions(element));
         element.toggleAttribute("aria-busy", snapshot.busy);
         if (invalid || snapshot.serverInvalid) {
             element.setAttribute("aria-invalid", "true");

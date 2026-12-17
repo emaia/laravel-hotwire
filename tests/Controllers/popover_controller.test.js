@@ -72,7 +72,7 @@ test.serial("starts closed with aria-expanded false", async () => {
     expect(isOpen()).toBe(false);
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
     expect(content().dataset.state).toBe("closed");
-    expect(content().hasAttribute("inert")).toBe(true);
+    expect(content().hasAttribute("inert")).toBe(false);
 });
 
 test.serial("toggles open and closed from the trigger", async () => {
@@ -200,7 +200,7 @@ test.serial("rolls back when the first placement fails", async () => {
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
     expect(trigger().dataset.popoverState).toBe("closed");
     expect(content().hidden).toBe(true);
-    expect(content().hasAttribute("inert")).toBe(true);
+    expect(content().hasAttribute("inert")).toBe(false);
     expect(floatingCleanup).toHaveBeenCalledTimes(1);
     expect(handleError).toHaveBeenCalledTimes(1);
 });
@@ -216,7 +216,7 @@ test.serial("waits for placement before focusing content and dispatching opened"
     await wait(0);
 
     expect(content().dataset.state).toBe("closed");
-    expect(content().hasAttribute("inert")).toBe(true);
+    expect(content().hasAttribute("inert")).toBe(false);
     expect(document.activeElement).not.toBe(content().querySelector("input"));
     expect(opened).not.toHaveBeenCalled();
 
@@ -546,7 +546,7 @@ test.serial("turbo:before-cache cancels pending positioning and hides cleanly", 
     document.dispatchEvent(new CustomEvent("turbo:before-cache", { bubbles: true }));
 
     expect(content().hidden).toBe(true);
-    expect(content().hasAttribute("inert")).toBe(true);
+    expect(content().hasAttribute("inert")).toBe(false);
 
     resolvePosition({ x: 20, y: 32, placement: "bottom-start" });
     await wait(0);

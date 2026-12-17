@@ -27,7 +27,7 @@ export function createTopLayer(element, { enabled = true, suppressAutofocus = fa
 
     let shown = false;
     let previousPopover = null;
-    const entry = { raise };
+    const entry = { raise, element };
 
     function show(position = null) {
         if (!supported || shown) return;
@@ -145,6 +145,13 @@ export function createTopLayer(element, { enabled = true, suppressAutofocus = fa
         if (!showNative() && element.isConnected) removeEntry();
     }
 
+    /** Report whether a layer that entered after this one matches the predicate, and so paints above it. */
+    function hasLayerAbove(predicate) {
+        const index = topLayers.indexOf(entry);
+
+        return index >= 0 && topLayers.slice(index + 1).some((topLayer) => predicate(topLayer.element));
+    }
+
     function removeEntry() {
         const index = topLayers.indexOf(entry);
         if (index >= 0) topLayers.splice(index, 1);
@@ -173,6 +180,7 @@ export function createTopLayer(element, { enabled = true, suppressAutofocus = fa
         get isShown() { return shown; },
         get isSupported() { return supported; },
         get position() { return topLayers.indexOf(entry); },
+        hasLayerAbove,
         show,
         hide,
         restore,

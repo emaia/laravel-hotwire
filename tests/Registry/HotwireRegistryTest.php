@@ -630,7 +630,7 @@ it('projects the Drawer family slot contract from its component class', function
     $catalog = require __DIR__.'/../../src/Registry/catalog.php';
 
     expect(Drawer::SLOTS)->toBe([
-        'overlay' => ['name' => 'drawer-overlay', 'kind' => 'visual'],
+        'overlay' => ['name' => 'drawer-overlay', 'kind' => 'structural'],
         'trigger' => ['name' => 'drawer-trigger', 'kind' => 'visual'],
         'backdrop' => ['name' => 'drawer-backdrop', 'kind' => 'visual'],
         'popup' => ['name' => 'drawer-popup', 'kind' => 'visual'],
@@ -644,7 +644,7 @@ it('projects the Drawer family slot contract from its component class', function
     ])->and($catalog['components']['drawer']['styling']['slots'])->toBe([
         ['class' => Drawer::class],
     ])->and(HotwireRegistry::make()->component('drawer')->styling->slots)->toBe([
-        'drawer-overlay' => 'visual',
+        'drawer-overlay' => 'structural',
         'drawer-trigger' => 'visual',
         'drawer-backdrop' => 'visual',
         'drawer-popup' => 'visual',
@@ -888,7 +888,7 @@ it('projects the Sheet family slot contract from its component class', function 
     $catalog = require __DIR__.'/../../src/Registry/catalog.php';
 
     expect(Sheet::SLOTS)->toBe([
-        'overlay' => ['name' => 'sheet-overlay', 'kind' => 'visual'],
+        'overlay' => ['name' => 'sheet-overlay', 'kind' => 'structural'],
         'trigger' => ['name' => 'sheet-trigger', 'kind' => 'visual'],
         'backdrop' => ['name' => 'sheet-backdrop', 'kind' => 'visual'],
         'content' => ['name' => 'sheet-content', 'kind' => 'visual'],
@@ -902,7 +902,7 @@ it('projects the Sheet family slot contract from its component class', function 
     ])->and($catalog['components']['sheet']['styling']['slots'])->toBe([
         ['class' => Sheet::class],
     ])->and(HotwireRegistry::make()->component('sheet')->styling->slots)->toBe([
-        'sheet-overlay' => 'visual',
+        'sheet-overlay' => 'structural',
         'sheet-trigger' => 'visual',
         'sheet-backdrop' => 'visual',
         'sheet-content' => 'visual',

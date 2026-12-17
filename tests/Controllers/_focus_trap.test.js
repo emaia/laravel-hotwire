@@ -636,3 +636,21 @@ test.serial("re-activating after deactivate focuses the first focusable again", 
 
     expect(document.activeElement.id).toBe("a");
 });
+
+test.serial("wraps past content that is hidden from assistive technology while it leaves", () => {
+    const { trap } = mountTrap(`
+        <div data-trap>
+            <button id="first">First</button>
+            <button id="last">Last</button>
+            <div aria-hidden="true"><button id="leaving">Leaving dialog action</button></div>
+        </div>
+    `);
+    trap.activate({ moveFocus: false });
+    document.getElementById("last").focus();
+
+    const event = dispatchTab();
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.activeElement.id).toBe("first");
+    trap.deactivate();
+});

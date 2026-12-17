@@ -348,6 +348,21 @@ test.serial("the component keeps an image the server rendered as ready without r
     expect(mounted.root.querySelector("img").getAttribute("src")).toBe("https://example.test/thumb.png");
 });
 
+test.serial("the component mirrors its state onto the parts the presets show and hide", async () => {
+    stubImage({ outcome: "error" });
+    stubIntersectionObserver();
+    await mountComponent({ maxAttempts: 1 });
+    const parts = () => [...mounted.root.querySelectorAll(":scope > [data-slot]")].map((part) => part.dataset.state);
+
+    expect(parts()).toEqual(["loading", "loading", "loading"]);
+
+    observers[0].intersect(true);
+    probes[0].onerror();
+
+    expect(mounted.root.dataset.state).toBe("unavailable");
+    expect(parts()).toEqual(["unavailable", "unavailable", "unavailable"]);
+});
+
 function morphAsReady() {
     const newElement = mounted.root.cloneNode(true);
     newElement.dataset.state = "ready";
@@ -369,7 +384,9 @@ async function mountComponent({
         "lazy-image",
         withScheduler(scheduler),
         `<div data-controller="lazy-image" ${attrs}>
-            <img data-lazy-image-target="image" alt=""${ready ? ` src="${url}"` : ""}>
+            <img data-slot="lazy-image-image" data-lazy-image-target="image" alt=""${ready ? ` src="${url}"` : ""}>
+            <div data-slot="lazy-image-loading"></div>
+            <div data-slot="lazy-image-unavailable"></div>
             <span data-lazy-image-target="announcement" data-message="Unavailable"></span>
         </div>`,
     );

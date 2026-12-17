@@ -5,5 +5,5 @@
 @endphp
 
 <aside {{ $panelAttributes }}>
-    <div data-slot="{{ $panelContentSlotName }}">{{ $slot }}</div>
+    <div data-slot="{{ $panelContentSlotName }}" data-state="{{ $sidePanelState }}">{{ $slot }}</div>
 </aside>

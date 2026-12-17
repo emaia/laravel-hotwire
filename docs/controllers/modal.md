@@ -130,15 +130,17 @@ the modal opens, while `autofocus` runs on connect and affected `turbo:frame-loa
 </div>
 ```
 
-Style closed and open visuals from the overlay state, scoped to direct children so nested modals keep independent motion:
+Presence writes the overlay state onto the backdrop and dialog too, so style each from its own state. Selecting it
+through the overlay would restyle the whole dialog content on every change:
 
 ```css
-[data-modal-target="modal"][data-state="closed"] > [data-modal-target="dialog"] { opacity: 0; scale: .95; }
-[data-modal-target="modal"][data-state="open"] > [data-modal-target="dialog"] { opacity: 1; scale: 1; }
+[data-modal-target="dialog"][data-state="closed"] { opacity: 0; scale: .95; }
+[data-modal-target="dialog"][data-state="open"] { opacity: 1; scale: 1; }
 ```
 
 Presence waits for actual finite CSS motion on the backdrop and dialog. Never set `display: none` in the closed-state
-rule; Presence owns `hidden` and keeps exit content rendered but inert until motion settles.
+rule: Presence owns the closed root, and keeps exit content rendered and hidden from assistive technology until motion
+settles.
 
 The Blade component handles trigger ancestry for you via the `trigger` slot. Controller values such as
 `data-modal-close-on-escape-value` belong on the controller root. Put `aria-label` or `aria-labelledby` directly on the

@@ -7,7 +7,7 @@
     [data-slot="navigation-menu-trigger"][data-state="open"],
     [data-slot="navigation-menu-link"][aria-current="page"] { @apply bg-accent text-accent-foreground; }
     [data-slot="navigation-menu-trigger-icon"] { @apply size-4 shrink-0 transition-transform; }
-    [data-slot="navigation-menu-trigger"][data-state="open"] [data-slot="navigation-menu-trigger-icon"] { transform: rotate(180deg); }
+    [data-slot="navigation-menu-trigger-icon"][data-state="open"] { transform: rotate(180deg); }
     [data-slot="navigation-menu-viewport"] {
         @apply rounded-lg bg-popover text-popover-foreground shadow-lg outline outline-border;
         --navigation-menu-slide-distance: 1rem;

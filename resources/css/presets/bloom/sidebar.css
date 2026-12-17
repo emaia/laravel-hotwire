@@ -26,10 +26,10 @@
     [data-slot="sidebar-rail"] { @apply absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 appearance-none border-0 bg-transparent p-0 transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex; }
     [data-slot="sidebar"][data-side="left"] [data-slot="sidebar-rail"] { @apply -right-4; }
     [data-slot="sidebar"][data-side="right"] [data-slot="sidebar-rail"] { @apply left-0; }
-    [data-slot="sidebar"][data-side="left"][data-state="expanded"] [data-slot="sidebar-rail"] { @apply cursor-w-resize; }
-    [data-slot="sidebar"][data-side="left"][data-state="collapsed"] [data-slot="sidebar-rail"] { @apply cursor-e-resize; }
-    [data-slot="sidebar"][data-side="right"][data-state="expanded"] [data-slot="sidebar-rail"] { @apply cursor-e-resize; }
-    [data-slot="sidebar"][data-side="right"][data-state="collapsed"] [data-slot="sidebar-rail"] { @apply cursor-w-resize; }
+    [data-slot="sidebar"][data-side="left"] [data-slot="sidebar-rail"][data-state="expanded"] { @apply cursor-w-resize; }
+    [data-slot="sidebar"][data-side="left"] [data-slot="sidebar-rail"][data-state="collapsed"] { @apply cursor-e-resize; }
+    [data-slot="sidebar"][data-side="right"] [data-slot="sidebar-rail"][data-state="expanded"] { @apply cursor-e-resize; }
+    [data-slot="sidebar"][data-side="right"] [data-slot="sidebar-rail"][data-state="collapsed"] { @apply cursor-w-resize; }
     [data-slot="sidebar"][data-collapsible="offcanvas"] [data-slot="sidebar-rail"] { @apply translate-x-0 after:left-full hover:bg-sidebar; }
     [data-slot="sidebar-header"], [data-slot="sidebar-footer"] { @apply flex flex-col gap-2 p-2; }
     [data-slot="sidebar-brand"] { @apply relative flex min-h-9 min-w-0 items-center gap-2 overflow-hidden rounded-md px-2 text-sm font-semibold text-sidebar-foreground outline-none transition-[padding] duration-200 ease-linear hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring; }
@@ -87,13 +87,13 @@
         [data-slot="sidebar"][data-mobile-state="closed"] { @apply pointer-events-none; }
         [data-slot="sidebar"][data-mobile-state="open"] { @apply pointer-events-auto; }
         [data-slot="sidebar-backdrop"] { @apply pointer-events-none fixed inset-0 bg-backdrop opacity-0 backdrop-blur-xs transition-opacity duration-150 ease-out; }
-        [data-slot="sidebar"][data-mobile-state="open"] > [data-slot="sidebar-backdrop"] { @apply pointer-events-auto opacity-100; }
-        [data-slot="sidebar"][data-mobile-state] > [data-slot="sidebar-container"] { @apply fixed inset-y-0 z-50 flex h-svh w-(--sidebar-width-mobile) max-w-full border-sidebar-border bg-sidebar text-sidebar-foreground transition-transform duration-200 ease-in-out; }
-        [data-slot="sidebar"][data-mobile-state] > [data-slot="sidebar-container"][data-side="left"] { @apply left-0; }
-        [data-slot="sidebar"][data-mobile-state] > [data-slot="sidebar-container"][data-side="right"] { @apply right-0; }
-        [data-slot="sidebar"][data-mobile-state="closed"] > [data-slot="sidebar-container"][data-side="left"] { @apply -translate-x-full; }
-        [data-slot="sidebar"][data-mobile-state="closed"] > [data-slot="sidebar-container"][data-side="right"] { @apply translate-x-full; }
-        [data-slot="sidebar"][data-mobile-state="open"] > [data-slot="sidebar-container"] { @apply translate-x-0; }
+        [data-slot="sidebar-backdrop"][data-mobile-state="open"] { @apply pointer-events-auto opacity-100; }
+        [data-slot="sidebar-container"][data-mobile-state] { @apply fixed inset-y-0 z-50 flex h-svh w-(--sidebar-width-mobile) max-w-full border-sidebar-border bg-sidebar text-sidebar-foreground transition-transform duration-200 ease-in-out; }
+        [data-slot="sidebar-container"][data-mobile-state][data-side="left"] { @apply left-0; }
+        [data-slot="sidebar-container"][data-mobile-state][data-side="right"] { @apply right-0; }
+        [data-slot="sidebar-container"][data-mobile-state="closed"][data-side="left"] { @apply -translate-x-full; }
+        [data-slot="sidebar-container"][data-mobile-state="closed"][data-side="right"] { @apply translate-x-full; }
+        [data-slot="sidebar-container"][data-mobile-state="open"] { @apply translate-x-0; }
     }
 
     @media (forced-colors: active) {

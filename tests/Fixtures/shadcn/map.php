@@ -1721,11 +1721,6 @@ return [
         'drawer-description' => ['decision' => 'equivalent', 'class' => 'cn-drawer-description'],
         'drawer-footer' => ['decision' => 'equivalent', 'class' => 'cn-drawer-footer'],
         'drawer-header' => ['decision' => 'equivalent', 'class' => 'cn-drawer-header'],
-        'drawer-overlay' => [
-            'decision' => 'divergent',
-            'note' => 'Upstream\'s `*-overlay` class is the dimming element, which the package calls `*-backdrop`; the'
-                .' package\'s overlay is the presence layer that hosts the backdrop and the panel.',
-        ],
         'drawer-popup' => ['decision' => 'equivalent', 'class' => 'cn-drawer-popup'],
         'drawer-title' => ['decision' => 'equivalent', 'class' => 'cn-drawer-title'],
         'drawer-trigger' => [
@@ -2116,11 +2111,6 @@ return [
         'sheet-description' => ['decision' => 'equivalent', 'class' => 'cn-sheet-description'],
         'sheet-footer' => ['decision' => 'equivalent', 'class' => 'cn-sheet-footer'],
         'sheet-header' => ['decision' => 'equivalent', 'class' => 'cn-sheet-header'],
-        'sheet-overlay' => [
-            'decision' => 'divergent',
-            'note' => 'Upstream\'s `*-overlay` class is the dimming element, which the package calls `*-backdrop`; the'
-                .' package\'s overlay is the presence layer that hosts the backdrop and the panel.',
-        ],
         'sheet-title' => ['decision' => 'equivalent', 'class' => 'cn-sheet-title'],
         'sheet-trigger' => [
             'decision' => 'divergent',

@@ -36,7 +36,7 @@ function template(open = true) {
             <div data-slot="sidebar"
                  data-sidebar-collapsible="offcanvas"
                  data-state="${open ? "expanded" : "collapsed"}"
-                 data-collapsible="${open ? "" : "offcanvas"}"></div>
+                 data-collapsible="${open ? "" : "offcanvas"}"><button data-slot="sidebar-rail"></button></div>
         </div>
     `;
 }
@@ -129,6 +129,7 @@ test("toggle collapses and expands the sidebar", async () => {
 
     expect(root().dataset.state).toBe("collapsed");
     expect(sidebar().dataset.state).toBe("collapsed");
+    expect(sidebar().querySelector('[data-slot="sidebar-rail"]').dataset.state).toBe("collapsed");
     expect(sidebar().dataset.collapsible).toBe("offcanvas");
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
 
@@ -232,7 +233,7 @@ test("Turbo before-cache synchronously closes the mobile overlay", async () => {
     expect(sidebar().dataset.mobileState).toBe("closed");
     expect(sidebar().dataset.state).toBe("expanded");
     expect(sidebar().hidden).toBe(true);
-    expect(sidebar().hasAttribute("inert")).toBe(true);
+    expect(sidebar().hasAttribute("inert")).toBe(false);
     expect(document.body.classList.contains("overflow-hidden")).toBe(false);
 
     motion.finish();
@@ -261,21 +262,17 @@ test("mobile toggle opens and closes the mobile drawer without changing desktop 
     expect(sidebar().hidden).toBe(true);
 });
 
-test("mobile open keeps the closed state inert until the enter frame", async () => {
+test("mobile open enters in the triggering task without inert", async () => {
     mockMobile(true);
     await mount(mobileTemplate(true));
     forceMobile();
 
     trigger().click();
 
-    expect(sidebar().dataset.mobileState).toBe("closed");
-    expect(sidebar().hidden).toBe(false);
-    expect(sidebar().hasAttribute("inert")).toBe(true);
-
-    await waitForMobileState("open");
-
     expect(sidebar().dataset.mobileState).toBe("open");
+    expect(sidebar().hidden).toBe(false);
     expect(sidebar().hasAttribute("inert")).toBe(false);
+    expect(sidebar().hasAttribute("aria-hidden")).toBe(false);
 });
 
 test("mobile close keeps the overlay mounted while the panel slides out", async () => {
@@ -292,7 +289,8 @@ test("mobile close keeps the overlay mounted while the panel slides out", async 
 
     expect(sidebar().dataset.mobileState).toBe("closed");
     expect(sidebar().hidden).toBe(false);
-    expect(sidebar().hasAttribute("inert")).toBe(true);
+    expect(sidebar().hasAttribute("inert")).toBe(false);
+    expect(sidebar().getAttribute("aria-hidden")).toBe("true");
 
     await wait(10);
 

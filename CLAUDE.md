@@ -443,9 +443,13 @@ Every PR that introduces a new component or controller must include:
 
 ## New internal helpers
 
-- `_overlay.js` — shared Presence-driven overlay lifecycle (`data-state`, `hidden`, `inert`, FocusTrap, body scroll
-  lock, Escape key, focus return and cancelable CSS motion). Consumed by Modal, Alert Dialog, Drawer, Sheet and Sidebar.
-  Exports `createOverlay(controller, options)` with animated and immediate open/close lifecycle methods.
+- `_overlay.js` — shared Presence-driven overlay lifecycle (`data-state` mirrored onto the moving parts, retained
+  closed rendering, top-layer membership, FocusTrap, body scroll lock, Escape key, focus return and cancelable CSS
+  motion). Consumed by Modal, Alert Dialog, Drawer, Sheet, Image Viewer and Sidebar. Exports
+  `createOverlay(controller, options)` with animated and immediate open/close lifecycle methods.
+- `_state.js` — write a state onto an element and the parts presets style by it. Package CSS never selects a state
+  attribute before a combinator (`tests/Css/state_selectors.js` enforces it), because one such rule makes every state
+  change restyle the whole subtree.
 - `_overlay_host.js` — create and retire per-opening instances from reusable hosts; correlate Frame requests and
   parent/child ownership. Never resolve a missing origin through the top overlay or let a late response affect a new
   opening.

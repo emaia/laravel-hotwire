@@ -146,6 +146,7 @@ test("select adds files, starts a native XHR upload and dispatches added", async
     expect(requests[0].url).toBe("/upload");
     expect(requests[0].body).toBeInstanceOf(FormData);
     expect(mounted.root.querySelector('[data-slot="attachment"]')?.dataset.state).toBe("uploading");
+    expect(mounted.root.querySelector('[data-slot="attachment-media"]')?.dataset.state).toBe("uploading");
     expect(mounted.root.querySelector("[data-file-upload-clear]").hidden).toBe(false);
 });
 

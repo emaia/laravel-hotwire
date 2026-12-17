@@ -598,7 +598,7 @@ test.serial("Turbo cache synchronously cancels a pending exit", async () => {
     mounted.controller.closeForCache();
 
     expect(modal.hidden).toBe(true);
-    expect(modal.hasAttribute("inert")).toBe(true);
+    expect(modal.hasAttribute("inert")).toBe(false);
     expect(document.body.classList.contains("overflow-hidden")).toBe(false);
 
     motion.finish();

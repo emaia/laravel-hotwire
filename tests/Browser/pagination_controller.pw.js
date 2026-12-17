@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { readFile } from "node:fs/promises";
+import { readControllerSource as readFile } from "./support/controller_source.js";
 
 test("incremental pagination appends inside a Turbo Frame instead of navigating to the next page", async ({ page }) => {
     await page.route("**/tasks*", async (route) => {
@@ -338,7 +338,7 @@ async function installController(page) {
 async function installStructuralCss(page) {
     const css = await readFile("resources/css/structural.css", "utf8");
     const paginationRules = [
-        ...css.matchAll(/\[data-slot="pagination"\][^{]+\{[^}]+\}/g),
+        ...css.matchAll(/\[data-slot="pagination(?:-[a-z-]+)?"\][^{]*\{[^}]+\}/g),
     ].map((match) => match[0]).join("\n");
 
     if (!paginationRules.includes("pagination-next-loading-content")) {

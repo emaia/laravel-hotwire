@@ -20,16 +20,19 @@
         ->except(['data-lazy-image-active', 'data-sized']);
 @endphp
 
+@php($state = $ready ? 'ready' : 'loading')
+
 <div {{ $rootAttributes }} @if ($width !== null) data-sized @endif>
     <img
         {{ $imageAttributes }}
         data-slot="{{ $slotNames['image'] }}"
+        data-state="{{ $state }}"
         data-lazy-image-target="image"
         alt="{{ $alt }}"
         @if ($ready) src="{{ $src }}" @endif
         @if ($width !== null) width="{{ $width }}" height="{{ $height }}" @endif
     >
-    <div data-slot="{{ $slotNames['loading'] }}">
+    <div data-slot="{{ $slotNames['loading'] }}" data-state="{{ $state }}">
         @isset($loading)
             {{ $loading }}
         @else
@@ -37,7 +40,7 @@
             <span>{{ $labels['loading'] }}</span>
         @endisset
     </div>
-    <div data-slot="{{ $slotNames['unavailable'] }}">
+    <div data-slot="{{ $slotNames['unavailable'] }}" data-state="{{ $state }}">
         @isset($unavailable)
             {{ $unavailable }}
         @else

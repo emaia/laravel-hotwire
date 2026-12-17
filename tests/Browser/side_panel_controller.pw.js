@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { readFile } from "node:fs/promises";
+import { readControllerSource as readFile } from "./support/controller_source.js";
 
 test.use({ reducedMotion: "no-preference" });
 
@@ -324,8 +324,8 @@ async function fixture(withSidebar = false, open = true, side = "left", directio
              data-side="${side}"
              data-side-panel-open-value="${open}"
              style="--side-panel-width: 240px; width: 800px; height: 200px">
-            <aside id="project-panel" data-slot="side-panel-panel" data-side-panel-target="panel" ${open ? "" : "inert"}>
-                <div id="project-panel-content" data-slot="side-panel-panel-content">
+            <aside id="project-panel" data-slot="side-panel-panel" data-state="${open ? "expanded" : "collapsed"}" data-side-panel-target="panel" ${open ? "" : "inert"}>
+                <div id="project-panel-content" data-slot="side-panel-panel-content" data-state="${open ? "expanded" : "collapsed"}">
                     <a id="panel-link" href="/tasks">Tasks</a>
                 </div>
             </aside>

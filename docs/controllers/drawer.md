@@ -41,9 +41,9 @@ Escape dismissal and focus trapping are suspended during IME composition.
 </div>
 ```
 
-The `modal` target must start as `data-state="closed" data-motion="default" hidden inert`. Presence derives lifecycle
-completion from CSS motion on `backdrop` and `dialog`; `data-motion="none"` and reduced motion skip it. Use direct-child
-state selectors when drawers can be nested.
+The `modal` target must start as `data-state="closed" data-motion="default" hidden`. Presence copies the state onto
+`backdrop` and `dialog` and derives lifecycle completion from their CSS motion; `data-motion="none"` and reduced motion
+skip it. Style those parts from their own `data-state`, which keeps nested drawers independent.
 
 ## Dynamic Frame Behavior
 

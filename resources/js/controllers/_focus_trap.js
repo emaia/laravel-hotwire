@@ -101,7 +101,7 @@ export class FocusTrap {
     }
 }
 
-/** Find sequentially focusable descendants, excluding hidden, inert and disabled elements. */
+/** Find sequentially focusable descendants, excluding hidden, inert, exiting (aria-hidden) and disabled elements. */
 export function getFocusableElements(container) {
     return [...container.querySelectorAll(FOCUS_CANDIDATE_SELECTOR)].filter(
         (element) => (element.tabIndex >= 0 || isEditingHost(element)) && isFocusableElement(element),
@@ -114,7 +114,7 @@ function getDialogElement(container) {
 
 function isFocusableElement(element) {
     if (!element || typeof element.focus !== "function") return false;
-    if (element.closest("[hidden], [inert]") || isDisabledFormControl(element)) return false;
+    if (element.closest('[hidden], [inert], [aria-hidden="true"]') || isDisabledFormControl(element)) return false;
     if (element.matches('input[type="hidden"]')) return false;
     if (
         !element.hasAttribute("tabindex") &&

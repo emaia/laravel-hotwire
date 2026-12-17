@@ -20,6 +20,12 @@ const bodyScrollLock = {
     trailingPaddingProperties: [],
 };
 
+const BLOCKED_WHILE_CLOSING = ["click", "pointerdown", "mousedown", "touchstart", "submit", "input", "change"];
+
+function isOpenSurface(element) {
+    return element.matches('[data-state="open"], [data-mobile-state="open"]');
+}
+
 export function createOverlay(
     _controller,
     {
@@ -39,11 +45,13 @@ export function createOverlay(
         initialFocus = "first-focusable",
         initialFocusFallback = null,
         stateAttribute = "state",
+        retain = true,
     },
 ) {
     const presence = createPresence(modalTarget, {
         motionElements: [backdropTarget, dialogTarget],
         stateAttribute,
+        retain,
     });
     const focusTrap = new FocusTrap(modalTarget, {
         initialFocus,
@@ -107,6 +115,8 @@ export function createOverlay(
 
     document.addEventListener("keydown", handleEscapeKey, escapeCapture);
     modalTarget.addEventListener("turbo:before-morph-attribute", preserveManagedAttributesDuringMorph);
+    modalTarget.addEventListener("focusin", returnFocusWhileClosing);
+    for (const type of BLOCKED_WHILE_CLOSING) modalTarget.addEventListener(type, blockInputWhileClosing, true);
 
     async function open() {
         if (destroyed) return false;
@@ -116,16 +126,16 @@ export function createOverlay(
         initialFocusPending = true;
         triggerElement = typeof getTriggerElement === "function" ? getTriggerElement() : document.activeElement;
 
+        // The top layer comes first: entering it after the content is styled would restyle the content again.
+        enterTopLayer();
+        registerStack();
+        lockScrollIfNeeded();
         const operation = presence.open({
-            beforeEnter: () => desiredOpen,
             onEnter: () => {
                 focusTrapReady = true;
                 activateTopOverlay(stackEntry);
             },
         });
-        topLayerHandle.show();
-        registerStack();
-        lockScrollIfNeeded();
         opening = operation;
         let completed;
         try {
@@ -173,7 +183,8 @@ export function createOverlay(
 
         if (!completed || desiredOpen || destroyed) return false;
 
-        topLayerHandle.hide();
+        // Retained content stays in the top layer, so reopening skips the costly re-entry.
+        if (!presence.retains) topLayerHandle.hide();
         onClose?.(source);
 
         return true;
@@ -186,6 +197,8 @@ export function createOverlay(
         opening = null;
         document.removeEventListener("keydown", handleEscapeKey, escapeCapture);
         modalTarget.removeEventListener("turbo:before-morph-attribute", preserveManagedAttributesDuringMorph);
+        modalTarget.removeEventListener("focusin", returnFocusWhileClosing);
+        for (const type of BLOCKED_WHILE_CLOSING) modalTarget.removeEventListener(type, blockInputWhileClosing, true);
         desiredOpen = false;
         focusTrapReady = false;
         initialFocusPending = false;
@@ -229,6 +242,29 @@ export function createOverlay(
         if (notify) onOpen?.();
 
         return true;
+    }
+
+    function enterTopLayer() {
+        if (!topLayerHandle.isShown) {
+            topLayerHandle.show();
+        } else if (topLayerHandle.hasLayerAbove(isOpenSurface)) {
+            topLayerHandle.bringToFront();
+        }
+    }
+
+    // Stands in for `inert` while the surface leaves: toggling inert would restyle the whole content.
+    function blockInputWhileClosing(event) {
+        if (presence.phase !== "closing" || desiredOpen) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+    }
+
+    function returnFocusWhileClosing(event) {
+        if (presence.phase !== "closing" || desiredOpen) return;
+        if (!modalTarget.contains(event.target)) return;
+
+        restoreTriggerFocus();
     }
 
     function registerStack(position = null) {
@@ -299,8 +335,9 @@ export function createOverlay(
         }
 
         // A trigger that can no longer take focus, such as an item of a menu that has closed or is still exiting,
-        // asks its container to place focus instead of leaving it on the body.
-        if (trigger.isConnected && document.activeElement !== trigger) {
+        // asks its container to place focus instead of leaving it on the body. An exiting surface is hidden from
+        // assistive technology but stays focusable until its motion ends, so it counts as unable to keep focus.
+        if (trigger.isConnected && (document.activeElement !== trigger || trigger.closest('[aria-hidden="true"]'))) {
             trigger.dispatchEvent(new CustomEvent("hotwire:focus-return", { bubbles: true }));
         }
     }

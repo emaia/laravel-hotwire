@@ -645,15 +645,15 @@ it('drives floating presence from semantic state and motion hooks', function (st
         ->toContain('[data-presence="instant"]');
 })->with('design presets');
 
-it('drives overlay motion from semantic presence state', function (string $preset) {
+it('drives overlay motion from the state on the moving parts', function (string $preset) {
     $css = presetVisualCss($preset);
 
     expect($css)
-        ->toContain('[data-slot="modal-overlay"][data-state="open"]')
-        ->toContain('[data-slot="alert-dialog-overlay"][data-state="open"]')
-        ->toContain('[data-slot="drawer-overlay"][data-state="closed"]')
-        ->toContain('[data-slot="sheet-overlay"][data-state="closed"]')
-        ->toContain('[data-slot="sidebar"][data-mobile-state="closed"]')
+        ->toContain('[data-slot="modal-positioner"][data-state="open"]')
+        ->toContain('[data-slot="alert-dialog-panel"][data-state="open"]')
+        ->toContain('[data-slot="drawer-popup"][data-state="closed"]')
+        ->toContain('[data-slot="sheet-content"][data-state="closed"]')
+        ->toContain('[data-slot="sidebar-container"][data-mobile-state="closed"]')
         ->toContain('[data-presence="leaving"]')
         ->not->toContain('data-modal-dialog-hidden-class')
         ->not->toContain('data-drawer-dialog-hidden-class');
@@ -829,14 +829,14 @@ it('uses physical inline CSS only for documented physical contracts', function (
 
     $allowed = [
         '[data-slot="carousel"][data-carousel-axis="y"] > :is([data-slot="carousel-prev-button"], [data-slot="carousel-next-button"])' => ['left-1/2', '-translate-x-1/2'],
-        '[data-slot="sheet-overlay"][data-state="closed"] > [data-slot="sheet-content"][data-side="right"]' => ['translate-x-10'],
-        '[data-slot="sheet-overlay"][data-state="closed"] > [data-slot="sheet-content"][data-side="left"]' => ['-translate-x-10'],
-        '[data-slot="sheet-overlay"][data-state="open"] > [data-slot="sheet-content"]' => ['translate-x-0'],
+        '[data-slot="sheet-content"][data-state="closed"][data-side="right"]' => ['translate-x-10'],
+        '[data-slot="sheet-content"][data-state="closed"][data-side="left"]' => ['-translate-x-10'],
+        '[data-slot="sheet-content"][data-state="open"]' => ['translate-x-0'],
         '[data-slot="sheet-content"][data-side="right"]' => ['right-0', 'border-l'],
         '[data-slot="sheet-content"][data-side="left"]' => ['left-0', 'border-r'],
-        '[data-slot="drawer-overlay"][data-state="closed"] > [data-slot="drawer-popup"][data-direction="right"]' => ['translate-x-full'],
-        '[data-slot="drawer-overlay"][data-state="closed"] > [data-slot="drawer-popup"][data-direction="left"]' => ['-translate-x-full'],
-        '[data-slot="drawer-overlay"][data-state="open"] > [data-slot="drawer-popup"]' => ['translate-x-0'],
+        '[data-slot="drawer-popup"][data-state="closed"][data-direction="right"]' => ['translate-x-full'],
+        '[data-slot="drawer-popup"][data-state="closed"][data-direction="left"]' => ['-translate-x-full'],
+        '[data-slot="drawer-popup"][data-state="open"]' => ['translate-x-0'],
         '[data-slot="drawer-popup"][data-direction="right"]' => ['right-0', $rightRadius, 'border-l'],
         '[data-slot="drawer-popup"][data-direction="left"]' => ['left-0', $leftRadius, 'border-r'],
         '[data-slot="sidebar"][data-variant="sidebar"][data-side="left"] [data-slot="sidebar-container"]' => ['border-r'],
@@ -849,11 +849,11 @@ it('uses physical inline CSS only for documented physical contracts', function (
         '[data-slot="sidebar"][data-collapsible="offcanvas"] [data-slot="sidebar-rail"]' => ['left-full', 'translate-x-0'],
         '[data-slot="sidebar-menu-sub"]' => ['translate-x-px', '-translate-x-px'],
         '[data-slot="sidebar-menu-sub-button"]' => ['-translate-x-px', 'translate-x-px'],
-        '[data-slot="sidebar"][data-mobile-state] > [data-slot="sidebar-container"][data-side="left"]' => ['left-0'],
-        '[data-slot="sidebar"][data-mobile-state] > [data-slot="sidebar-container"][data-side="right"]' => ['right-0'],
-        '[data-slot="sidebar"][data-mobile-state="closed"] > [data-slot="sidebar-container"][data-side="left"]' => ['-translate-x-full'],
-        '[data-slot="sidebar"][data-mobile-state="closed"] > [data-slot="sidebar-container"][data-side="right"]' => ['translate-x-full'],
-        '[data-slot="sidebar"][data-mobile-state="open"] > [data-slot="sidebar-container"]' => ['translate-x-0'],
+        '[data-slot="sidebar-container"][data-mobile-state][data-side="left"]' => ['left-0'],
+        '[data-slot="sidebar-container"][data-mobile-state][data-side="right"]' => ['right-0'],
+        '[data-slot="sidebar-container"][data-mobile-state="closed"][data-side="left"]' => ['-translate-x-full'],
+        '[data-slot="sidebar-container"][data-mobile-state="closed"][data-side="right"]' => ['translate-x-full'],
+        '[data-slot="sidebar-container"][data-mobile-state="open"]' => ['translate-x-0'],
         ':is([data-slot="dropdown-menu"], [data-slot="tooltip"], [data-slot="hover-card-content"], [data-slot="popover-content"], [data-slot="multi-select-content"])[data-state="closed"][data-side="left"]' => ['translate-x-2'],
         ':is([data-slot="dropdown-menu"], [data-slot="tooltip"], [data-slot="hover-card-content"], [data-slot="popover-content"], [data-slot="multi-select-content"])[data-state="closed"][data-side="right"]' => ['-translate-x-2'],
         ':is([data-slot="dropdown-menu"], [data-slot="tooltip"], [data-slot="hover-card-content"], [data-slot="popover-content"], [data-slot="multi-select-content"])[data-state="open"]' => ['translate-x-0'],

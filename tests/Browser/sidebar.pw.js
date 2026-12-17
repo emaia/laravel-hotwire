@@ -79,7 +79,10 @@ for (const preset of ["nova", "bloom"]) {
 
             for (const [id, side, width] of [["shell", "left", "288px"], ["content", "right", "240px"]]) {
                 await collapse(page, id, "offcanvas");
-                await page.locator(`#${id}`).evaluate((sidebar) => { sidebar.dataset.mobileState = "open"; });
+                // Presence mirrors the mobile state onto the parts that move.
+                await page.locator(`#${id}`).evaluate((sidebar) => {
+                    for (const element of [sidebar, ...sidebar.querySelectorAll("[data-mobile-state]")]) element.dataset.mobileState = "open";
+                });
                 await expect(page.locator(`#${id}-gap`)).toBeHidden();
                 await expect(page.locator(`#${id}-container`)).toHaveCSS(side, "0px");
                 await expect(page.locator(`#${id}-container`)).toHaveCSS("width", width);
@@ -155,7 +158,7 @@ function sidebar(id, side) {
     return `
         <div id="${id}" data-slot="sidebar" data-state="expanded" data-collapsible="" data-mobile-state="closed" data-side="${side}" data-variant="sidebar">
             <div id="${id}-gap" data-slot="sidebar-gap"></div>
-            <div id="${id}-container" data-slot="sidebar-container" data-side="${side}">
+            <div id="${id}-container" data-slot="sidebar-container" data-mobile-state="closed" data-side="${side}">
                 <aside data-slot="sidebar-inner">
                     <nav data-slot="sidebar-content">Navigation</nav>
                     <button id="${id}-rail" data-slot="sidebar-rail" type="button" tabindex="-1" aria-label="Toggle sidebar"></button>

@@ -194,6 +194,7 @@ it('classifies presentation-free and controller-owned slots as structural', func
         'copy-button-icon',
         'copy-button-status',
         'drawer',
+        'drawer-overlay',
         'field-label-required',
         'file-upload-announcer',
         'form',
@@ -220,6 +221,7 @@ it('classifies presentation-free and controller-owned slots as structural', func
         'reveal-item',
         'rich-text-input',
         'sheet',
+        'sheet-overlay',
         'side-panel-panel',
         'toast-trigger',
         'toaster',
@@ -249,9 +251,9 @@ it('keeps Read More first-paint geometry in the structural stylesheet', function
         ->toContain('[data-slot="read-more-trigger"][hidden]')
         ->toContain('[data-slot="read-more-fade"][hidden]')
         ->toContain('@media (scripting: enabled)')
-        ->toContain('[data-slot="read-more"]:not([data-ready])[data-state="collapsed"]')
-        ->toContain('[data-slot="read-more"][data-ready][data-state="collapsed"]')
-        ->toContain('[data-state="expanded"]:not([data-transitioning])')
+        ->toContain('[data-slot="read-more"]:not([data-ready]) > [data-slot="read-more-viewport"][data-state="collapsed"]')
+        ->toContain('[data-slot="read-more"][data-ready] > [data-slot="read-more-viewport"][data-state="collapsed"]')
+        ->toContain('[data-slot="read-more"]:not([data-transitioning]) > [data-slot="read-more-viewport"][data-state="expanded"]')
         ->toContain('overflow: hidden')
         ->toContain('overflow: visible')
         ->toContain('var(--read-more-collapsed-height, 20rem)')
@@ -283,7 +285,7 @@ it('keeps Side Panel collapse mechanics in the structural stylesheet', function 
         ->toContain('[data-slot="side-panel"]')
         ->toContain('[data-slot="side-panel-panel"]')
         ->toContain('inline-size: var(--side-panel-width, 16rem)')
-        ->toContain('[data-state="collapsed"] > [data-slot="side-panel-panel"]')
+        ->toContain('[data-slot="side-panel-panel"][data-state="collapsed"]')
         ->toContain('inline-size: var(--side-panel-collapsed-width, 1.75rem)')
         ->toContain('[data-slot="side-panel-panel-content"]')
         ->toContain('overflow: auto')

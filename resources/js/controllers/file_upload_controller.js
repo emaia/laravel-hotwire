@@ -3,6 +3,9 @@ import { Controller } from "@hotwired/stimulus";
 
 import { isComposing } from "./_composition.js";
 import { createUploadFeedback } from "./_upload_feedback.js";
+import { writeState } from "./_state.js";
+
+const ATTACHMENT_PARTS = ':is([data-slot="attachment-media"], [data-slot="attachment-title"], [data-slot="attachment-description"])';
 
 export default class extends Controller {
     static targets = ["announcer", "dropzone", "feedback", "imagePreview", "input", "list", "template"];
@@ -1097,7 +1100,7 @@ export default class extends Controller {
         if (!item.element) return;
 
         const visualState = state === "queued" ? "idle" : state;
-        item.element.setAttribute("data-state", visualState);
+        writeState(item.element, visualState, [...item.element.querySelectorAll(ATTACHMENT_PARTS)]);
 
         const description = item.element.querySelector("[data-file-upload-description]");
         if (visualState === "error") {

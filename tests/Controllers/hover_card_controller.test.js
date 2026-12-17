@@ -75,7 +75,7 @@ test.serial("starts closed with aria-expanded false", async () => {
     expect(isOpen()).toBe(false);
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
     expect(content().dataset.state).toBe("closed");
-    expect(content().hasAttribute("inert")).toBe(true);
+    expect(content().hasAttribute("inert")).toBe(false);
 });
 
 test.serial("opens after hover delay and closes after leave delay", async () => {
@@ -227,7 +227,7 @@ test.serial("rolls back when the first placement fails", async () => {
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
     expect(trigger().dataset.hoverCardState).toBe("closed");
     expect(content().hidden).toBe(true);
-    expect(content().hasAttribute("inert")).toBe(true);
+    expect(content().hasAttribute("inert")).toBe(false);
     expect(floatingCleanup).toHaveBeenCalledTimes(1);
     expect(handleError).toHaveBeenCalledTimes(1);
 });
@@ -243,7 +243,7 @@ test.serial("waits for placement before dispatching opened", async () => {
     await wait(0);
 
     expect(content().dataset.state).toBe("closed");
-    expect(content().hasAttribute("inert")).toBe(true);
+    expect(content().hasAttribute("inert")).toBe(false);
     expect(opened).not.toHaveBeenCalled();
 
     placement.resolve({ x: 18, y: 42, placement: "bottom-start" });

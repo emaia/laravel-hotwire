@@ -618,7 +618,7 @@ test("mobile sidebar preserves desktop state and closes synchronously for Turbo 
         mobileState: "closed",
         desktopState: "expanded",
         hidden: true,
-        inert: true,
+        inert: false,
         scrollLocked: false,
     });
 });

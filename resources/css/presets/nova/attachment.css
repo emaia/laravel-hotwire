@@ -12,15 +12,15 @@
     [data-slot="attachment"][data-orientation="vertical"] [data-slot="attachment-media"] { @apply w-full; }
     [data-slot="attachment"][data-size="sm"] [data-slot="attachment-media"] { @apply w-8; }
     [data-slot="attachment"][data-size="xs"] [data-slot="attachment-media"] { @apply w-7 rounded-md [&_svg:not([class*='size-'])]:size-3.5; }
-    [data-slot="attachment"][data-state="error"] [data-slot="attachment-media"] { @apply bg-destructive/10 text-destructive; }
+    [data-slot="attachment-media"][data-state="error"] { @apply bg-destructive/10 text-destructive; }
     [data-slot="attachment"][data-orientation="vertical"] [data-slot="attachment-media"] svg:not([class*='size-']) { @apply size-6; }
     [data-slot="attachment-media"][data-variant="image"] { @apply opacity-60 [&_img]:aspect-square [&_img]:w-full [&_img]:object-cover; }
-    [data-slot="attachment"][data-state="done"] [data-slot="attachment-media"][data-variant="image"], [data-slot="attachment"][data-state="idle"] [data-slot="attachment-media"][data-variant="image"] { @apply opacity-100; }
+    [data-slot="attachment-media"][data-state="done"][data-variant="image"], [data-slot="attachment-media"][data-state="idle"][data-variant="image"] { @apply opacity-100; }
     [data-slot="attachment-content"] { @apply max-w-full min-w-0 flex-1 leading-tight; }
     [data-slot="attachment"][data-orientation="vertical"] [data-slot="attachment-content"] { @apply px-1; }
     [data-slot="attachment-title"] { @apply block max-w-full min-w-0 truncate font-medium; }
     [data-slot="attachment-description"] { @apply mt-0.5 block max-w-full min-w-0 truncate text-xs text-muted-foreground; }
-    [data-slot="attachment"][data-state="error"] [data-slot="attachment-description"] { @apply text-destructive/80; }
+    [data-slot="attachment-description"][data-state="error"] { @apply text-destructive/80; }
     [data-slot="attachment-actions"] { @apply flex shrink-0 items-center; }
     [data-slot="attachment"][data-orientation="vertical"] [data-slot="attachment-actions"] { @apply absolute top-3 end-3 gap-1; }
     [data-slot="attachment-trigger"] { @apply outline-none; }

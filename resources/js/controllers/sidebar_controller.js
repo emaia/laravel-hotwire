@@ -3,6 +3,7 @@ import { Controller } from "@hotwired/stimulus";
 
 import { isComposing } from "./_composition.js";
 import { createOverlay } from "./_overlay.js";
+import { writeState } from "./_state.js";
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 const MOBILE_QUERY = "(max-width: 767px)";
@@ -258,7 +259,7 @@ export default class extends Controller {
         // Not dataset: a kebab-case identifier makes an invalid dataset key, which throws on write.
         root.setAttribute(`data-${this.identifier}-open-value`, open ? "true" : "false");
         this.sidebarElementsFor(root).forEach((sidebar) => {
-            sidebar.dataset.state = state;
+            writeState(sidebar, state, [...sidebar.querySelectorAll('[data-slot="sidebar-rail"]')]);
             const collapsible = sidebar.dataset.sidebarCollapsible || "offcanvas";
             sidebar.dataset.collapsible = open ? "" : collapsible;
         });
@@ -364,6 +365,7 @@ export default class extends Controller {
 
         this.modalTarget.hidden = false;
         this.modalTarget.removeAttribute("inert");
+        this.modalTarget.removeAttribute("aria-hidden");
         delete this.modalTarget.dataset.presence;
     }
 
@@ -378,6 +380,8 @@ export default class extends Controller {
             escapeCapture: true,
             stopEscapePropagation: true,
             stateAttribute: "mobileState",
+            // The same element is the desktop sidebar, so a closed mobile state cannot leave it skipped.
+            retain: false,
             onOpen: () => this.syncMobileState("open"),
             onClose: () => {
                 this.syncMobileState("closed");

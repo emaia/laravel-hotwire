@@ -41,9 +41,9 @@
         hidden
         inert
     >
-        <div data-slot="{{ $slotNames['backdrop'] }}" data-image-viewer-target="backdrop"></div>
+        <div data-slot="{{ $slotNames['backdrop'] }}" data-motion="{{ $motion }}" data-image-viewer-target="backdrop"></div>
         <section
-            data-slot="{{ $slotNames['dialog'] }}"
+            data-slot="{{ $slotNames['dialog'] }}" data-motion="{{ $motion }}"
             data-image-viewer-target="dialog"
             data-size="{{ $size }}"
             role="dialog"
@@ -51,7 +51,7 @@
             aria-label="{{ $label }}"
             tabindex="-1"
         >
-            <div data-slot="{{ $slotNames['toolbar'] }}" role="group" aria-label="{{ $labels['controls'] }}">
+            <div data-slot="{{ $slotNames['toolbar'] }}" data-motion="{{ $motion }}" role="group" aria-label="{{ $labels['controls'] }}">
                 <span
                     data-slot="{{ $slotNames['counter'] }}"
                     data-image-viewer-target="counter"
@@ -239,7 +239,7 @@
                         hidden
                     >
                         <svg
-                            data-slot="{{ $slotNames['loading-icon'] }}"
+                            data-slot="{{ $slotNames['loading-icon'] }}" data-motion="{{ $motion }}"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
@@ -281,7 +281,7 @@
                     @foreach ($navigation as $action => $path)
                         <button
                             type="button"
-                            data-slot="{{ $slotNames['arrow'] }}"
+                            data-slot="{{ $slotNames['arrow'] }}" data-motion="{{ $motion }}"
                             data-side="{{ $action }}"
                             data-image-viewer-target="{{ $action }}"
                             data-action="image-viewer#{{ $action }}"
@@ -305,10 +305,10 @@
                     @endforeach
                 @endif
             </div>
-            <p data-slot="{{ $slotNames['caption'] }}" data-image-viewer-target="caption"></p>
+            <p data-slot="{{ $slotNames['caption'] }}" data-motion="{{ $motion }}" data-image-viewer-target="caption"></p>
             @if ($thumbnails)
                 <div
-                    data-slot="{{ $slotNames['thumbnails'] }}"
+                    data-slot="{{ $slotNames['thumbnails'] }}" data-motion="{{ $motion }}"
                     data-image-viewer-target="thumbnails"
                     role="group"
                     aria-label="{{ $labels['thumbnails'] }}"

@@ -14,7 +14,7 @@ use Illuminate\View\ComponentAttributeBag;
 class Drawer extends Component
 {
     public const array SLOTS = [
-        'overlay' => ['name' => 'drawer-overlay', 'kind' => 'visual'],
+        'overlay' => ['name' => 'drawer-overlay', 'kind' => 'structural'],
         'trigger' => ['name' => 'drawer-trigger', 'kind' => 'visual'],
         'backdrop' => ['name' => 'drawer-backdrop', 'kind' => 'visual'],
         'popup' => ['name' => 'drawer-popup', 'kind' => 'visual'],

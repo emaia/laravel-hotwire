@@ -24,10 +24,10 @@
         scale: 1;
         transition-property: opacity;
     }
-    [data-slot="image-viewer-overlay"][data-state="open"] > [data-slot="image-viewer-backdrop"] {
+    [data-slot="image-viewer-backdrop"][data-state="open"] {
         @apply opacity-100;
     }
-    [data-slot="image-viewer-overlay"][data-state="open"] > [data-slot="image-viewer-dialog"] {
+    [data-slot="image-viewer-dialog"][data-state="open"] {
         @apply opacity-100 scale-100;
     }
     [data-slot="image-viewer-toolbar"] {

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { readFile } from "node:fs/promises";
+import { readControllerSource as readFile } from "./support/controller_source.js";
 
 // A kebab-case identifier makes an invalid dataset key: writing dataset["workspace-panelOpenValue"]
 // throws SyntaxError in the browser and reading it yields undefined, while happy-dom quietly

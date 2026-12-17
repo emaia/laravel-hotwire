@@ -419,14 +419,23 @@ The same state hooks can drive custom CSS animations. `motion="none"` on support
 temporarily suppresses custom CSS transition and animation in this mode, does the same for
 `prefers-reduced-motion: reduce`, and cancels stale exit cleanup when a surface rapidly reopens.
 
-Scope overlay state selectors to direct children. A descendant selector from an open parent Modal can otherwise apply
-the open visual state to a nested Modal or Alert Dialog before that child opens:
+Select a state on the element it styles, never through an ancestor. Chrome invalidates styles by attribute name, so a
+single rule such as `[data-state="open"] > [data-slot="x"]` makes every `data-state` change restyle each descendant that
+carries `data-slot`, which inside a long form is the whole form. The package therefore writes each state onto the parts
+it styles: overlay backdrops and panels, the Sidebar rail and mobile container, Lazy Image parts, the Navigation Menu
+chevron, the Read More viewport, Pagination's next button, the Side Panel panel, Attachment parts and the File Upload
+dropzone text. The same applies to `data-mobile-state`, `data-presence` and `data-motion`:
 
 ```css
-[data-slot="modal-overlay"][data-state="open"] > [data-slot="modal-positioner"] {
+[data-slot="modal-positioner"][data-state="open"] {
     opacity: 1;
 }
 ```
+
+Because each part carries its own state, a nested Modal or Alert Dialog keeps its closed visuals inside an open parent.
+Avoid ancestor state selectors in application CSS too, including Tailwind's `group-data-[state=open]:` variants. For the
+same reason, a state rule on an overlay root or panel never sets an inherited property such as `pointer-events`,
+`visibility` or `color`: the whole form inside would restyle with it.
 
 Use logical properties for inline semantics: `start`/`end`, `ps`/`pe`, `ms`/`me`, `border-s`/`border-e`,
 `rounded-s`/`rounded-e`, and `text-start`/`text-end`. Attributes named `inline-start`, `inline-end`, `align=start`, or

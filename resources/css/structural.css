@@ -159,9 +159,9 @@
             }
         }
 
-        &:not([data-state="ready"]) > [data-slot="lazy-image-image"],
-        &:not([data-state="loading"]) > [data-slot="lazy-image-loading"],
-        &:not([data-state="unavailable"]) > [data-slot="lazy-image-unavailable"],
+        > [data-slot="lazy-image-image"]:not([data-state="ready"]),
+        > [data-slot="lazy-image-loading"]:not([data-state="loading"]),
+        > [data-slot="lazy-image-unavailable"]:not([data-state="unavailable"]),
         &:not([data-lazy-image-active]) > [data-slot="lazy-image-loading"] [data-slot="spinner"] {
             display: none;
         }
@@ -398,7 +398,7 @@
     }
 
     @media (width < 48rem) {
-        :where([data-slot="sidebar"][data-mobile-state] > [data-slot="sidebar-gap"]) {
+        :where([data-slot="sidebar-gap"]) {
             display: none;
         }
     }
@@ -493,11 +493,11 @@
     transition: opacity var(--side-panel-content-motion-duration, 150ms) var(--side-panel-motion-easing, ease-in-out);
 }
 
-[data-slot="side-panel"][data-state="collapsed"] > [data-slot="side-panel-panel"] {
+[data-slot="side-panel-panel"][data-state="collapsed"] {
     inline-size: var(--side-panel-collapsed-width, 1.75rem);
 }
 
-[data-slot="side-panel"][data-state="collapsed"] > [data-slot="side-panel-panel"] > [data-slot="side-panel-panel-content"] {
+[data-slot="side-panel-panel-content"][data-state="collapsed"] {
     opacity: 0;
 }
 
@@ -751,17 +751,17 @@ html[data-reveal="off"] [data-reveal-armed] {
     display: none !important;
 }
 
-[data-slot="read-more"][data-ready][data-state="collapsed"] > [data-slot="read-more-viewport"] {
+[data-slot="read-more"][data-ready] > [data-slot="read-more-viewport"][data-state="collapsed"] {
     max-block-size: var(--read-more-collapsed-height, 20rem);
     overflow: hidden;
 }
 
-[data-slot="read-more"][data-state="expanded"][data-transitioning] > [data-slot="read-more-viewport"] {
+[data-slot="read-more"][data-transitioning] > [data-slot="read-more-viewport"][data-state="expanded"] {
     max-block-size: var(--read-more-expanded-height, none);
     overflow: hidden;
 }
 
-[data-slot="read-more"][data-state="expanded"]:not([data-transitioning]) > [data-slot="read-more-viewport"] {
+[data-slot="read-more"]:not([data-transitioning]) > [data-slot="read-more-viewport"][data-state="expanded"] {
     max-block-size: none;
     overflow: visible;
 }
@@ -772,13 +772,13 @@ html[data-reveal="off"] [data-reveal-armed] {
     transition: none !important;
 }
 
-[data-slot="read-more"][data-state="static"] > [data-slot="read-more-viewport"] {
+[data-slot="read-more-viewport"][data-state="static"] {
     max-block-size: none;
     overflow: visible;
 }
 
 @media (scripting: enabled) {
-    [data-slot="read-more"]:not([data-ready])[data-state="collapsed"] > [data-slot="read-more-viewport"] {
+    [data-slot="read-more"]:not([data-ready]) > [data-slot="read-more-viewport"][data-state="collapsed"] {
         max-block-size: var(--read-more-collapsed-height, 20rem);
         overflow: hidden;
     }
@@ -802,11 +802,11 @@ html[data-reveal="off"] [data-reveal-armed] {
     border: 0;
 }
 
-[data-slot="pagination"]:not([data-state="loading"]) [data-slot="pagination-next-loading-content"] {
+[data-slot="pagination-next-loading-content"]:not([data-state="loading"]) {
     display: none;
 }
 
-[data-slot="pagination"][data-state="loading"] [data-slot="pagination-next-content"] {
+[data-slot="pagination-next-content"][data-state="loading"] {
     display: none;
 }
 
@@ -830,7 +830,14 @@ html[data-reveal="off"] [data-reveal-armed] {
         justify-content: center;
     }
 
-    :is([data-slot="modal-overlay"], [data-slot="alert-dialog-overlay"], [data-slot="drawer-overlay"], [data-slot="sheet-overlay"])[data-state="open"] {
+    /* `pointer-events` is inherited: toggling it on the root with the state would restyle every control in the
+       overlay. The root never takes pointer input; its parts always do, and closed contents are skipped. */
+    :is(
+        [data-slot="modal-backdrop"], [data-slot="modal-positioner"],
+        [data-slot="alert-dialog-backdrop"], [data-slot="alert-dialog-panel"],
+        [data-slot="drawer-backdrop"], [data-slot="drawer-popup"],
+        [data-slot="sheet-backdrop"], [data-slot="sheet-content"]
+    ) {
         pointer-events: auto;
     }
 
@@ -989,6 +996,35 @@ html[data-reveal="off"] [data-reveal-armed] {
     }
 }
 
+/*
+ * --- Retained overlays ---
+ *
+ * A closed overlay stays rendered so reopening reuses its style and layout instead of restyling the
+ * whole form inside it. The backdrop and panel skip their contents once they settle closed, so those
+ * cannot be focused, read or hit, and the clip keeps the empty boxes from painting or taking input.
+ * The root itself never changes here: a root in the top layer restyles its whole subtree whenever its
+ * own style changes. Both properties are non-inherited for the same reason. Presence keeps
+ * `data-presence` on the parts while they leave, so the contents stay painted until the exit motion
+ * ends. Without `content-visibility` the controller hides the root as before.
+ */
+@supports (content-visibility: hidden) {
+    :is(
+        [data-slot="modal-backdrop"],
+        [data-slot="modal-positioner"],
+        [data-slot="alert-dialog-backdrop"],
+        [data-slot="alert-dialog-panel"],
+        [data-slot="drawer-backdrop"],
+        [data-slot="drawer-popup"],
+        [data-slot="sheet-backdrop"],
+        [data-slot="sheet-content"],
+        [data-slot="image-viewer-backdrop"],
+        [data-slot="image-viewer-dialog"]
+    )[data-state="closed"]:not([data-presence]) {
+        content-visibility: hidden;
+        clip-path: inset(50%);
+    }
+}
+
 /* --- Image viewer viewport and overlay mechanics --- */
 [data-slot="image-viewer-overlay"] {
     position: fixed;
@@ -1003,6 +1039,13 @@ html[data-reveal="off"] [data-reveal-armed] {
     z-index: 1000;
     display: grid;
     place-items: center;
+    /* Constant, so opening never changes an inherited property on the root. */
+    pointer-events: none;
+}
+
+[data-slot="image-viewer-backdrop"],
+[data-slot="image-viewer-dialog"] {
+    pointer-events: auto;
 }
 
 [data-slot="image-viewer-overlay"][hidden] {
@@ -1615,14 +1658,9 @@ html[data-color-scheme-transitioning]::view-transition-new(root) {
         animation: none !important;
     }
 
+    /* Presence copies the root's `data-motion` onto the parts that move, so the opt-out never needs an
+       ancestor selector that would restyle the whole overlay on every state change. */
     :is(
-        [data-slot="modal-overlay"],
-        [data-slot="image-viewer-overlay"],
-        [data-slot="alert-dialog-overlay"],
-        [data-slot="drawer-overlay"],
-        [data-slot="sheet-overlay"],
-        [data-slot="sidebar"]
-    ):is([data-motion="none"], [data-presence="instant"]) > :is(
         [data-slot="modal-backdrop"],
         [data-slot="image-viewer-backdrop"],
         [data-slot="image-viewer-dialog"],
@@ -1635,21 +1673,21 @@ html[data-color-scheme-transitioning]::view-transition-new(root) {
         [data-slot="sheet-content"],
         [data-slot="sidebar-backdrop"],
         [data-slot="sidebar-container"]
-    ) {
+    )[data-motion="none"] {
         transition: none !important;
         animation: none !important;
     }
 
-    [data-slot="image-viewer-overlay"][data-motion="none"] [data-slot="image-viewer-loading-icon"] {
+    [data-slot="image-viewer-loading-icon"][data-motion="none"] {
         animation: none !important;
     }
 
-    [data-slot="image-viewer-overlay"][data-motion="none"] :is(
+    :is(
         [data-slot="image-viewer-toolbar"],
         [data-slot="image-viewer-arrow"],
         [data-slot="image-viewer-caption"],
         [data-slot="image-viewer-thumbnails"]
-    ) {
+    )[data-motion="none"] {
         transition: none !important;
     }
 
@@ -1691,8 +1729,8 @@ html[data-color-scheme-transitioning]::view-transition-new(root) {
 
         :is(
             [data-shimmer="true"],
-            [data-slot="attachment"][data-state="processing"] [data-slot="attachment-title"],
-            [data-slot="attachment"][data-state="uploading"] [data-slot="attachment-title"]
+            [data-slot="attachment-title"][data-state="processing"],
+            [data-slot="attachment-title"][data-state="uploading"]
         ) {
             animation: none !important;
             color: inherit;
@@ -1840,8 +1878,8 @@ html[data-color-scheme-transitioning]::view-transition-new(root) {
     @media print {
         :where(
             [data-shimmer="true"],
-            [data-slot="attachment"][data-state="processing"] [data-slot="attachment-title"],
-            [data-slot="attachment"][data-state="uploading"] [data-slot="attachment-title"]
+            [data-slot="attachment-title"][data-state="processing"],
+            [data-slot="attachment-title"][data-state="uploading"]
         ) {
             color: inherit;
             background-image: none;
