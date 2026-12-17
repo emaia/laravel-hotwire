@@ -138,6 +138,19 @@ export function createPresence(element, options = {}) {
         return true;
     }
 
+    // Compute the retained content's style and layout once, while closed, so the first opening reuses them like any
+    // later one. The parts unlock and lock again within the same task, so nothing is ever painted.
+    function prewarm() {
+        if (destroyed || !retain || phase !== "closed" || movingParts.length === 0) return false;
+
+        movingParts.forEach((part) => { part.dataset.presence = "preparing"; });
+        movingParts.forEach((part) => part.getBoundingClientRect());
+        movingParts.forEach((part) => { delete part.dataset.presence; });
+        styled = true;
+
+        return true;
+    }
+
     function cleanup() {
         if (destroyed) return;
 
@@ -288,6 +301,7 @@ export function createPresence(element, options = {}) {
         sync,
         open,
         close,
+        prewarm,
         cleanup,
     };
 }

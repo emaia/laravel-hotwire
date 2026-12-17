@@ -2110,11 +2110,15 @@ test.describe("preset presentation", () => {
         }) => {
             await page.emulateMedia({ reducedMotion: "no-preference" });
             await start(page);
+            await page.evaluate(() => document.fonts.ready.then(() => new Promise((resolve) => requestIdleCallback(resolve))));
             await page.addStyleTag({ content: css[preset] });
             await page.addStyleTag({
                 content:
                     '[data-slot="image-viewer-dialog"], [data-slot="image-viewer-backdrop"] { transition-duration: 1s !important; }',
             });
+            // A closed viewer stays rendered, so styles injected after load transition its parts into their closed
+            // look. Settle them first, as on a page whose stylesheet was there from the start.
+            await page.evaluate(() => document.getAnimations().forEach((animation) => animation.finish()));
             await page.evaluate(() => {
                 window.pendingOpen = window.viewer().show(0);
             });

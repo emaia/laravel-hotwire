@@ -13,8 +13,9 @@ forms. Two contracts change to make that possible.
 
 **Closed overlays stay rendered.** A closed overlay keeps `data-state="closed"` and `aria-hidden="true"`. Once its
 backdrop and panel settle closed, the package stylesheet skips their contents with `content-visibility: hidden` and clips
-their boxes, so reopening reuses the style and layout of the form inside. The root stays in the browser's top layer
-after its first opening. `hidden` no longer means closed: read `data-state` in
+their boxes, so reopening reuses the style and layout of the form inside. When the page is idle, each closed overlay
+enters the browser's top layer and prepares that style and layout ahead of time, and it stays in the top layer from
+then on. `hidden` no longer means closed: read `data-state` in
 application code, and in browser tests assert that content inside the panel is hidden: the closed root and panel keep
 boxes that neither paint nor take pointer input. Browsers without `content-visibility` (Safari before 18), and pages whose stylesheet does
 not include the package structural CSS, keep hiding the root as before.

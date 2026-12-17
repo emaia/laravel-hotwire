@@ -528,6 +528,33 @@ test("closing retained content leaves it rendered and skipped instead of hidden"
     expect(element.getAttribute("aria-hidden")).toBe("true");
 });
 
+test("prewarm lays out retained content once without opening it", () => {
+    supportContentVisibility();
+    const element = makeElement();
+    const panel = element.appendChild(document.createElement("div"));
+    const presence = createPresence(element, { retain: true, motionElements: [panel] });
+    const phases = [];
+    panel.getBoundingClientRect = () => {
+        phases.push(panel.dataset.presence);
+
+        return { x: 0, y: 0, width: 0, height: 0 };
+    };
+
+    expect(presence.prewarm()).toBe(true);
+    expect(phases).toEqual(["preparing"]);
+    expect(panel.hasAttribute("data-presence")).toBe(false);
+    expect(panel.dataset.state).toBe("closed");
+    expect(presence.phase).toBe("closed");
+    expect(element.getAttribute("aria-hidden")).toBe("true");
+});
+
+test("prewarm does nothing unless the content is retained and closed", () => {
+    const element = makeElement();
+    const presence = createPresence(element);
+
+    expect(presence.prewarm()).toBe(false);
+});
+
 test("retention falls back to hiding when no stylesheet skips the closed content", () => {
     supportContentVisibility({ applied: false });
     const element = makeElement();

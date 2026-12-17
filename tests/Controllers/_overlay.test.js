@@ -536,6 +536,57 @@ test("clicks inside a closing overlay do not reach its controls", async () => {
     expect(clicked).toHaveBeenCalledTimes(1);
 });
 
+test("a retained overlay enters the top layer and prewarms its content once the page is idle", async () => {
+    supportContentVisibility();
+    const idle = [];
+    globalThis.requestIdleCallback = (callback) => idle.push(callback);
+    globalThis.cancelIdleCallback = () => {};
+    const { modal, backdrop, dialog } = elements();
+    const layer = fakeTopLayer(modal);
+    let laidOut = 0;
+    dialog.getBoundingClientRect = () => {
+        laidOut++;
+
+        return { x: 0, y: 0, width: 0, height: 0 };
+    };
+    overlay = createOverlay(null, options({ modal, backdrop, dialog }));
+    await document.fonts?.ready;
+    await tick();
+
+    expect(layer.shows()).toBe(0);
+    idle.forEach((callback) => callback());
+
+    expect(layer.shows()).toBe(1);
+    expect(laidOut).toBe(1);
+    expect(modal.dataset.state).toBe("closed");
+
+    await overlay.open();
+    expect(layer.shows()).toBe(1);
+
+    delete globalThis.requestIdleCallback;
+    delete globalThis.cancelIdleCallback;
+});
+
+test("cleanup cancels a pending prewarm", async () => {
+    supportContentVisibility();
+    const idle = [];
+    globalThis.requestIdleCallback = (callback) => idle.push(callback) && idle.length;
+    globalThis.cancelIdleCallback = () => idle.splice(0);
+    const { modal, backdrop, dialog } = elements();
+    const layer = fakeTopLayer(modal);
+    overlay = createOverlay(null, options({ modal, backdrop, dialog }));
+    await tick();
+
+    overlay.cleanup();
+    overlay = null;
+    idle.forEach((callback) => callback());
+
+    expect(layer.shows()).toBe(0);
+
+    delete globalThis.requestIdleCallback;
+    delete globalThis.cancelIdleCallback;
+});
+
 function supportContentVisibility() {
     globalThis.CSS = { supports: (property, value) => property === "content-visibility" && value === "hidden" };
     const getComputedStyle = globalThis.getComputedStyle;
