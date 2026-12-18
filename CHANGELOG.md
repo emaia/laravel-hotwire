@@ -2,6 +2,31 @@
 
 All notable changes to `laravel-hotwire` will be documented in this file.
 
+## 0.96.0 - 2026-12-18
+
+### Faster overlays around long forms
+
+Modal, Alert Dialog, Drawer, Sheet and Image Viewer now start moving in the frame after the click, even around long forms.
+
+#### Overlays
+
+Opening or closing an overlay no longer restyles every control inside it. Closed overlays stay rendered and reuse their style and layout on the next opening, and once the page is idle each overlay prepares ahead of time, so the first opening costs the same as any later one. Around a 200-control form on a throttled phone, the panel now starts moving in 25–45 ms instead of 210–360 ms.
+
+See [Surface motion](https://github.com/emaia/laravel-hotwire/blob/0.96.0/docs/presets.md#surface-motion) for how presets style overlay states.
+
+#### Alert
+
+When an alert has an icon but no title, the icon now lines up with the first line of the description, and the extra space below the text is gone.
+
+See the [Alert guide](https://github.com/emaia/laravel-hotwire/blob/0.96.0/docs/components/alert.md).
+
+#### Upgrade notes
+
+- `hidden` no longer means an overlay is closed: read `data-state`. A closed overlay keeps `data-state="closed"` and `aria-hidden="true"`, and `inert` is no longer set while a surface opens or closes.
+- In custom presets and application CSS, select a state on the element it styles instead of through an ancestor: `[data-slot="sheet-content"][data-state="closed"]`, not `[data-slot="sheet-overlay"][data-state="closed"] > [data-slot="sheet-content"]`. `drawer-overlay` and `sheet-overlay` no longer carry preset styling. See the [overlay upgrade notes](https://github.com/emaia/laravel-hotwire/blob/0.96.0/docs/upgrade.md#overlays-keep-their-rendering-and-style-state-on-the-parts-that-move) for every part that now carries its state.
+
+**Full Changelog**: https://github.com/emaia/laravel-hotwire/compare/0.95.0...0.96.0
+
 ## 0.95.0 - 2026-12-12
 
 ### Navigation Menu links and submenu buttons
