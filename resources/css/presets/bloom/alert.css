@@ -5,6 +5,7 @@
     [data-slot="alert"][data-variant="destructive"] { @apply border-destructive/25 bg-[color-mix(in_oklab,var(--card),var(--destructive)_12%)] text-destructive; }
     [data-slot="alert"]:has(> [data-slot="alert-action"]) { @apply pe-18; }
     [data-slot="alert-icon"] { @apply row-span-2 size-5 translate-y-0.5 text-current [&>svg]:size-full; }
+    [data-slot="alert"]:not(:has(> [data-slot="alert-title"])) > [data-slot="alert-icon"] { @apply row-span-1 translate-y-0; }
     [data-slot="alert-title"] { @apply text-base font-semibold [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground; }
     [data-slot="alert-description"] { @apply text-sm text-balance text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4; }
     [data-slot="alert"][data-variant="destructive"] > [data-slot="alert-description"] { @apply text-destructive/90; }
