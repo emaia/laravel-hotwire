@@ -46,3 +46,11 @@ it('passes through attributes', function () {
         ->assertSee('class="mt-4"', false)
         ->assertSee('aria-live="polite"', false);
 });
+
+it('lets a polite status replace the alert role', function () {
+    $html = (string) $this->blade('<x-hw::alert role="status">Saved</x-hw::alert>');
+    $alert = (new DOMXPath(dom($html)))->query('//*[@data-slot="alert"]')->item(0);
+
+    expect($alert->getAttribute('role'))->toBe('status')
+        ->and(substr_count($html, 'role='))->toBe(1);
+});
