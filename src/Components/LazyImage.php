@@ -2,6 +2,7 @@
 
 namespace Emaia\LaravelHotwire\Components;
 
+use Emaia\LaravelHotwire\Support\DefaultText;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\ComponentAttributeBag;
@@ -62,7 +63,7 @@ class LazyImage extends BaseComponent
             }
         }
 
-        $this->labels = ['loading' => __('Loading image…'), 'unavailable' => __('Image unavailable')];
+        $this->labels = ['loading' => DefaultText::get('lazy_image.loading'), 'unavailable' => DefaultText::get('lazy_image.unavailable')];
         foreach (array_intersect_key($labels, $this->labels) as $key => $label) {
             if (! is_string($label)) {
                 throw new InvalidArgumentException("Lazy Image `labels.{$key}` must be a string.");

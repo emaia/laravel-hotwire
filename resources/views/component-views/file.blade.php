@@ -37,8 +37,8 @@
 @if ($needsWrapper)<div @if ($wrapperClass !== '') class="{{ $wrapperClass }}" @endif data-slot="{{ $wrapperSlotName }}">
     @if ($currentUrl)
         <p>
-            {{ $currentLabel ?? 'Current file' }}:
-            <a href="{{ $currentUrl }}" target="_blank" rel="noopener">{{ $currentLabel ?? 'Current file' }}</a>
+            {{ $currentLabel ?? __('hotwire::ui.file.current') }}:
+            <a href="{{ $currentUrl }}" target="_blank" rel="noopener">{{ $currentLabel ?? __('hotwire::ui.file.current') }}</a>
         </p>
     @endif
 @endif

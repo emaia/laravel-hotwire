@@ -4,6 +4,7 @@ namespace Emaia\LaravelHotwire\Components\Pagination;
 
 use Emaia\LaravelHotwire\Components\BaseComponent as Component;
 use Emaia\LaravelHotwire\Components\Pagination;
+use Emaia\LaravelHotwire\Support\DefaultText;
 use Emaia\LaravelHotwire\Support\FrameTarget;
 
 class Previous extends Component
@@ -17,6 +18,8 @@ class Previous extends Component
         public bool $turboStream = false,
         public string $ariaLabel = 'Go to previous page',
     ) {
+        $this->label = DefaultText::translate($this->label, 'pagination.previous');
+        $this->ariaLabel = DefaultText::translate($this->ariaLabel, 'pagination.previous_page');
         $this->frame = FrameTarget::normalize($this->frame);
     }
 

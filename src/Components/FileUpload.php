@@ -5,9 +5,11 @@ namespace Emaia\LaravelHotwire\Components;
 use Emaia\LaravelHotwire\Components\BaseComponent as Component;
 use Emaia\LaravelHotwire\Components\Concerns\StripsNullProps;
 use Emaia\LaravelHotwire\Support\ComponentId;
+use Emaia\LaravelHotwire\Support\DefaultText;
 use Emaia\LaravelHotwire\Support\FieldKey;
 use Emaia\LaravelHotwire\Support\StimulusIdentifier;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Str;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\View\ComponentAttributeBag;
 use InvalidArgumentException;
@@ -137,7 +139,7 @@ class FileUpload extends Component
 
         $this->validateMessages($globalMessages, 'hotwire.file_upload.messages');
         $this->validateMessages($messages ?? []);
-        $this->messages = array_replace($globalMessages, $messages ?? []);
+        $this->messages = array_replace($this->translatedMessages($multiple), $globalMessages, $messages ?? []);
         if ($this->messages === []) {
             $this->messages = null;
         }
@@ -259,6 +261,25 @@ class FileUpload extends Component
         }
 
         return json_encode($this->messages, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /**
+     * Return the built-in messages the app's locale translates differently from the controller's English defaults.
+     *
+     * @return array<string, string>
+     */
+    private function translatedMessages(bool $multiple): array
+    {
+        $translated = [];
+        foreach (self::MESSAGE_KEYS as $key) {
+            $textKey = 'file_upload.'.Str::snake($key).($key === 'hint' && $multiple ? '_multiple' : '');
+            $text = DefaultText::localized($textKey);
+            if ($text !== null) {
+                $translated[$key] = $text;
+            }
+        }
+
+        return $translated;
     }
 
     /** @param array<string, mixed> $messages */

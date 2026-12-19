@@ -3,6 +3,7 @@
 namespace Emaia\LaravelHotwire\Components;
 
 use Emaia\LaravelHotwire\Components\BaseComponent as Component;
+use Emaia\LaravelHotwire\Support\DefaultText;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\View\View;
 use InvalidArgumentException;
@@ -47,8 +48,8 @@ class CopyButton extends Component
         }
 
         $this->from = $from === null ? null : trim($from);
-        $this->label ??= __('Copy');
-        $this->labels = ['copied' => __('Copied')];
+        $this->label ??= DefaultText::get('copy_button.copy');
+        $this->labels = ['copied' => DefaultText::get('copy_button.copied')];
         foreach (array_intersect_key($labels, $this->labels) as $key => $text) {
             if (! is_string($text)) {
                 throw new InvalidArgumentException("Copy Button `labels.{$key}` must be a string.");

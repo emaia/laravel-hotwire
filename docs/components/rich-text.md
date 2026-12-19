@@ -234,24 +234,25 @@ Use `required()` plus `min(1)` when a field must contain actual text instead of 
 Laravel's `nullable`, `sometimes`, `string`, and `bail` rules as needed. Default failures use the package's translated
 `hotwire::validation.rich_text.required|min|max|invalid` messages.
 
-The built-in English messages work without publishing. To customize them or add another locale, run:
+The built-in English and Brazilian Portuguese messages work without publishing. The toolbar's button names come from
+the same translations (see [Translations](../translations.md)). To customize them or add another locale, run:
 
 ```bash
 php artisan vendor:publish --tag=hotwire-translations
 ```
 
-Publishing creates `lang/vendor/hotwire/en/validation.php`. For an application using `APP_LOCALE=pt_BR`, add
-`lang/vendor/hotwire/pt_BR/validation.php` with the same structure:
+Publishing creates `lang/vendor/hotwire/{en,pt_BR}/validation.php`. For another locale, add
+`lang/vendor/hotwire/{locale}/validation.php` with the same structure:
 
 ```php
 <?php
 
 return [
     'rich_text' => [
-        'required' => 'O campo :attribute deve conter conteúdo.',
-        'min' => 'O campo :attribute deve conter no mínimo :min caracteres.',
-        'max' => 'O campo :attribute não pode conter mais de :max caracteres.',
-        'invalid' => 'O campo :attribute deve conter conteúdo rich text válido.',
+        'required' => 'El campo :attribute es obligatorio.',
+        'min' => 'El campo :attribute debe tener al menos :min caracteres.',
+        'max' => 'El campo :attribute no debe tener más de :max caracteres.',
+        'invalid' => 'El campo :attribute debe contener texto enriquecido válido.',
     ],
 ];
 ```

@@ -32,6 +32,7 @@
         'data-multi-select-sort-selected-value' => $sortSelected ? 'true' : 'false',
         'data-multi-select-close-list-on-item-select-value' => $closeListOnItemSelect ? 'true' : 'false',
         'data-multi-select-required-value' => $isRequired ? 'true' : 'false',
+        'data-multi-select-required-text-value' => $isRequired ? __('hotwire::ui.multi_select.required') : null,
         'data-multi-select-side-value' => $side,
         'data-multi-select-align-value' => $align,
         'data-multi-select-side-offset-value' => $sideOffset,

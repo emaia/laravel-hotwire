@@ -3,6 +3,7 @@
 namespace Emaia\LaravelHotwire\Components;
 
 use Emaia\LaravelHotwire\Components\BaseComponent as Component;
+use Emaia\LaravelHotwire\Support\DefaultText;
 use Emaia\LaravelHotwire\Support\FrameTarget;
 use Illuminate\Contracts\Support\Htmlable;
 use InvalidArgumentException;
@@ -33,6 +34,8 @@ class Breadcrumb extends Component
         public ?string $collapseBelow = null,
         public ?string $compactLabel = null,
     ) {
+        $this->label = DefaultText::translate($this->label, 'breadcrumb.label');
+        $this->ellipsisLabel = DefaultText::translate($this->ellipsisLabel, 'breadcrumb.more');
         if ($this->collapseBelow !== null && ! isset(self::COLLAPSE_WIDTHS[$this->collapseBelow])) {
             throw new InvalidArgumentException('Breadcrumb [collapse-below] must be sm, md or lg.');
         }

@@ -24,6 +24,7 @@ export default class extends Controller {
         open: { type: Boolean, default: false },
         placeholder: { type: String, default: "Select options" },
         required: { type: Boolean, default: false },
+        requiredText: { type: String, default: "Select at least one option." },
         search: { type: Boolean, default: true },
         selectAll: { type: Boolean, default: false },
         selectAllText: { type: String, default: "Select all" },
@@ -454,7 +455,7 @@ export default class extends Controller {
 
         const hasSelection = this.selectedValues().length > 0;
         this.validationTarget.value = hasSelection ? "1" : "";
-        this.validationTarget.setCustomValidity(hasSelection ? "" : "Select at least one option.");
+        this.validationTarget.setCustomValidity(hasSelection ? "" : this.requiredTextValue);
     }
 
     closeForCache() {

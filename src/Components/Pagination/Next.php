@@ -4,6 +4,7 @@ namespace Emaia\LaravelHotwire\Components\Pagination;
 
 use Emaia\LaravelHotwire\Components\BaseComponent as Component;
 use Emaia\LaravelHotwire\Components\Pagination;
+use Emaia\LaravelHotwire\Support\DefaultText;
 use Emaia\LaravelHotwire\Support\FrameTarget;
 use Illuminate\Contracts\Support\Htmlable;
 
@@ -21,6 +22,8 @@ class Next extends Component
         public string $iconName = 'chevron-right',
         public ?Htmlable $icon = null,
     ) {
+        $this->label = DefaultText::translate($this->label, 'pagination.next');
+        $this->ariaLabel = DefaultText::translate($this->ariaLabel, 'pagination.next_page');
         $this->frame = FrameTarget::normalize($this->frame);
     }
 
