@@ -149,9 +149,14 @@ it('summarizes a Multi Select selection in the app locale', function () {
         '<x-hw::multi-select name="tags" :options="[\'a\' => \'A\', \'b\' => \'B\']" :selected="[\'a\', \'b\']" />',
     ));
 
+    $single = withLocale('pt_BR', fn () => (string) $this->blade(
+        '<x-hw::multi-select name="tags" :options="[\'a\' => \'A\', \'b\' => \'B\']" :selected="[\'a\']" />',
+    ));
+
     expect($html)->toContain('2 selecionados')
-        ->toContain('data-multi-select-selected-text-value=":count selecionados"')
-        ->not->toContain('selected<');
+        ->toContain('data-multi-select-selected-text-value=":count selecionado|:count selecionados"')
+        ->not->toContain('selected<')
+        ->and($single)->toContain('1 selecionado<');
 });
 
 it('sends Carousel dot labels, the shared Alert Dialog title and the overlay return error in the app locale', function () {

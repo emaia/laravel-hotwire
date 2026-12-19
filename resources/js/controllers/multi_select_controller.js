@@ -1184,17 +1184,21 @@ function summary(selected, placeholder, listAll, listAllLimit, listAllMoreText, 
         const limit = Number(listAllLimit);
 
         if (limit > 0 && labels.length > limit) {
-            return `${labels.slice(0, limit).join(", ")}, ${formatMoreText(listAllMoreText, labels.length - limit)}`;
+            return `${labels.slice(0, limit).join(", ")}, ${formatCountText(listAllMoreText, labels.length - limit)}`;
         }
 
         return labels.join(", ");
     }
 
-    return formatMoreText(selectedText, selected.length);
+    return formatCountText(selectedText, selected.length);
 }
 
-function formatMoreText(template, count) {
-    return String(template).replaceAll(":count", String(count));
+// Mirrors MultiSelect::formatCountText() so the server and live summaries agree.
+function formatCountText(template, count) {
+    const forms = String(template).split("|");
+    const form = forms.length === 2 && count !== 1 ? forms[1] : forms[0];
+
+    return form.replaceAll(":count", String(count));
 }
 
 function fullSummary(selected, placeholder) {

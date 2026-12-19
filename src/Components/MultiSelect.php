@@ -55,7 +55,6 @@ class MultiSelect extends Component
         public bool $listAll = false,
         public int|string|null $listAllLimit = 3,
         public string $listAllMoreText = '+:count more',
-        public string $selectedText = ':count selected',
         public bool $sortSelected = false,
         public bool $closeListOnItemSelect = false,
         public string $side = 'bottom',
@@ -72,6 +71,8 @@ class MultiSelect extends Component
         public ?Htmlable $stimulus = null,
         public bool|string $autoSubmit = false,
         public int|string|null $autoSubmitDelay = null,
+        // Appended, not grouped with list-all-more-text: an earlier slot shifts every positional argument.
+        public string $selectedText = ':count selected',
     ) {
         $this->placeholder = DefaultText::translate($this->placeholder, 'multi_select.placeholder');
         $this->searchPlaceholder = DefaultText::translate($this->searchPlaceholder, 'multi_select.search');
@@ -227,13 +228,13 @@ class MultiSelect extends Component
             $limit = (int) $this->listAllLimit;
 
             if ($limit > 0 && $count > $limit) {
-                return implode(', ', array_slice($labels, 0, $limit)).', '.$this->formatMoreText($count - $limit);
+                return implode(', ', array_slice($labels, 0, $limit)).', '.$this->formatCountText($this->listAllMoreText, $count - $limit);
             }
 
             return $this->fullSummary($labels);
         }
 
-        return str_replace(':count', (string) $count, $this->selectedText);
+        return $this->formatCountText($this->selectedText, $count);
     }
 
     /** @param string[] $labels */
@@ -242,8 +243,12 @@ class MultiSelect extends Component
         return $labels === [] ? $this->placeholder : implode(', ', $labels);
     }
 
-    private function formatMoreText(int $count): string
+    /** Fill `:count`, choosing between `singular|plural` forms when the text offers both. */
+    private function formatCountText(string $text, int $count): string
     {
-        return str_replace(':count', (string) $count, $this->listAllMoreText);
+        $forms = explode('|', $text, 2);
+        $form = count($forms) === 2 && $count !== 1 ? $forms[1] : $forms[0];
+
+        return str_replace(':count', (string) $count, $form);
     }
 }

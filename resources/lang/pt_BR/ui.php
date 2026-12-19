@@ -86,7 +86,7 @@ return [
         'select_all' => 'Selecionar todos',
         'clear_all' => 'Limpar tudo',
         'more' => '+:count mais',
-        'selected' => ':count selecionados',
+        'selected' => ':count selecionado|:count selecionados',
         'required' => 'Selecione pelo menos uma opção.',
     ],
     'overlay_return' => [
