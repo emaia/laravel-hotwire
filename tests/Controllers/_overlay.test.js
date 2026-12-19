@@ -201,7 +201,7 @@ test("Turbo morphs cannot overwrite managed presence attributes", async () => {
 
     await overlay.open();
 
-    for (const attributeName of ["data-state", "data-presence", "hidden", "inert"]) {
+    for (const attributeName of ["data-state", "data-presence", "hidden", "inert", "aria-hidden"]) {
         const event = morphAttributeEvent(attributeName);
 
         expect(modal.dispatchEvent(event)).toBe(false);
@@ -214,6 +214,27 @@ test("Turbo morphs cannot overwrite managed presence attributes", async () => {
 
     const descendant = dialog.querySelector("button");
     expect(descendant.dispatchEvent(morphAttributeEvent("hidden"))).toBe(true);
+});
+
+test("Turbo morphs cannot strip the state mirrored onto the moving parts", async () => {
+    const { modal, backdrop, dialog } = elements();
+    overlay = createOverlay(null, options({ modal, backdrop, dialog }));
+
+    await overlay.close();
+
+    for (const part of [backdrop, dialog]) {
+        for (const attributeName of ["data-state", "data-motion", "data-presence"]) {
+            expect(part.dispatchEvent(morphAttributeEvent(attributeName, "remove"))).toBe(false);
+        }
+
+        expect(part.dispatchEvent(morphAttributeEvent("class"))).toBe(true);
+        expect(part.dispatchEvent(morphAttributeEvent("aria-hidden"))).toBe(true);
+    }
+
+    overlay.cleanup();
+    overlay = null;
+
+    expect(dialog.dispatchEvent(morphAttributeEvent("data-state", "remove"))).toBe(true);
 });
 
 test("Turbo morph protection follows a custom state attribute", () => {
@@ -658,11 +679,11 @@ function fakeAnimation() {
     };
 }
 
-function morphAttributeEvent(attributeName) {
+function morphAttributeEvent(attributeName, mutationType = "update") {
     return new CustomEvent("turbo:before-morph-attribute", {
         bubbles: true,
         cancelable: true,
-        detail: { attributeName, mutationType: "update" },
+        detail: { attributeName, mutationType },
     });
 }
 

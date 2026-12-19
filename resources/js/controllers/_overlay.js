@@ -69,12 +69,11 @@ export function createOverlay(
     let opening = null;
     let closing = null;
     let prewarmHandle = null;
-    const managedPresenceAttributes = new Set([
-        "data-presence",
-        "hidden",
-        "inert",
-        `data-${stateAttribute.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`,
-    ]);
+    const stateDataAttribute = `data-${stateAttribute.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
+    const managedPresenceAttributes = new Set(["data-presence", "hidden", "inert", "aria-hidden", stateDataAttribute]);
+    // Presence mirrors the root's state and motion onto the moving parts, which the server renders without them.
+    const managedPartAttributes = new Set(["data-presence", "data-motion", stateDataAttribute]);
+    const morphTargets = [...new Set([modalTarget, backdropTarget, dialogTarget].filter(Boolean))];
     const managedTopLayerAttributes = new Set([
         "popover",
         "data-hotwire-top-layer",
@@ -82,9 +81,13 @@ export function createOverlay(
     ]);
 
     function preserveManagedAttributesDuringMorph(event) {
-        if (event.target !== modalTarget) return;
-
         const attributeName = event.detail?.attributeName;
+        if (event.target !== modalTarget) {
+            if (morphTargets.includes(event.target) && managedPartAttributes.has(attributeName)) event.preventDefault();
+
+            return;
+        }
+
         const managedPresence = managedPresenceAttributes.has(attributeName);
         const activeTopLayer = topLayerHandle.isShown && managedTopLayerAttributes.has(attributeName);
         if (!managedPresence && !activeTopLayer) return;
@@ -115,7 +118,9 @@ export function createOverlay(
     }
 
     document.addEventListener("keydown", handleEscapeKey, escapeCapture);
-    modalTarget.addEventListener("turbo:before-morph-attribute", preserveManagedAttributesDuringMorph);
+    for (const target of morphTargets) {
+        target.addEventListener("turbo:before-morph-attribute", preserveManagedAttributesDuringMorph);
+    }
     modalTarget.addEventListener("focusin", returnFocusWhileClosing);
     schedulePrewarm();
     for (const type of BLOCKED_WHILE_CLOSING) modalTarget.addEventListener(type, blockInputWhileClosing, true);
@@ -199,7 +204,9 @@ export function createOverlay(
         opening = null;
         cancelPrewarm();
         document.removeEventListener("keydown", handleEscapeKey, escapeCapture);
-        modalTarget.removeEventListener("turbo:before-morph-attribute", preserveManagedAttributesDuringMorph);
+        for (const target of morphTargets) {
+            target.removeEventListener("turbo:before-morph-attribute", preserveManagedAttributesDuringMorph);
+        }
         modalTarget.removeEventListener("focusin", returnFocusWhileClosing);
         for (const type of BLOCKED_WHILE_CLOSING) modalTarget.removeEventListener(type, blockInputWhileClosing, true);
         desiredOpen = false;
