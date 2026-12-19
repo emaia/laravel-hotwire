@@ -82,7 +82,7 @@
                     data-slot="{{ $closeIconSlotName }}"
                     data-modal-size="{{ $modalSize }}"
                     data-action="click->modal#close"
-                    aria-label="Close modal"
+                    aria-label="{{ __('hotwire::ui.modal.close') }}"
                 >
                     <x-hw::icon name="x" />
                 </button>

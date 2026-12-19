@@ -4,6 +4,7 @@ namespace Emaia\LaravelHotwire\Components;
 
 use Emaia\LaravelHotwire\Components\BaseComponent as Component;
 use Emaia\LaravelHotwire\Support\ComponentId;
+use Emaia\LaravelHotwire\Support\DefaultText;
 use Emaia\LaravelHotwire\Support\FieldContext;
 use Emaia\LaravelHotwire\Support\OverlayLabelContext;
 use Illuminate\Contracts\Support\Htmlable;
@@ -43,6 +44,8 @@ class AlertDialog extends Component
         public ?Htmlable $stimulus = null,
         public string $initialFocus = 'auto',
     ) {
+        $this->confirmLabel = DefaultText::translate($this->confirmLabel, 'alert_dialog.confirm');
+        $this->cancelLabel = DefaultText::translate($this->cancelLabel, 'alert_dialog.cancel');
         $this->id = app(ComponentId::class)->resolve($this->id, 'hw-alert', 'alert');
         $this->overlayLabelContext = new OverlayLabelContext($this->id, self::SLOTS['root']['name']);
 

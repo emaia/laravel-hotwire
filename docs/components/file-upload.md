@@ -81,8 +81,9 @@ Set reusable, locale-static overrides under `hotwire.file_upload.messages`; inst
 ],
 ```
 
-For request-dependent locales, pass a translated array through `messages` instead of calling `__()` inside a cached
-configuration file.
+The built-in messages follow the application locale through `hotwire::ui.file_upload` (see
+[Translations](../translations.md)); configuration and `messages` override them. For other request-dependent text, pass
+a translated array through `messages` instead of calling `__()` inside a cached configuration file.
 
 ```blade
 <hw:file-upload

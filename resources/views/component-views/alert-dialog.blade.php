@@ -8,6 +8,7 @@
         'data-alert-dialog-close-on-click-outside-value' => $closeOnClickOutside ? 'true' : 'false',
         'data-alert-dialog-initial-focus-value' => $initialFocus,
         'data-alert-dialog-shared-value' => $alertDialogShared ? 'true' : null,
+        'data-alert-dialog-fallback-title-value' => $alertDialogShared ? __('hotwire::ui.alert_dialog.title') : null,
         'data-alert-dialog-lock-scroll-class' => 'overflow-hidden',
         'data-action' => 'turbo:before-cache@window->alert-dialog#closeForCache',
     ], $attributes, $stimulus, protectedPrefixes: ['data-alert-dialog-']);

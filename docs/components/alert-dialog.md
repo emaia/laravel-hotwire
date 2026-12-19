@@ -188,8 +188,8 @@ Regular `data-controller` / `data-action` attributes and the `stimulus` prop are
 internal `alert-dialog` controller. Component-owned `data-alert-dialog-*` attributes are protected; configure supported
 dialog behavior with props instead of overriding those attributes directly.
 
-`<hw:alert-dialog.host>` accepts the same props, but defaults `title` to `Confirm action` so every trigger has an
-accessible fallback. Its default slot contains the collection and its shared triggers rather than one implicit trigger.
+`<hw:alert-dialog.host>` accepts the same props, but defaults `title` to `Confirm action`, in the application locale (see
+[Translations](../translations.md)), so every trigger has an accessible fallback. Its default slot contains the collection and its shared triggers rather than one implicit trigger.
 
 ### Trigger Props
 

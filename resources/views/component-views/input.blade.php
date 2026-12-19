@@ -67,7 +67,7 @@
         data-slot="{{ $clearButtonSlotName }}"
         data-clear-input-target="clearButton"
         @unless ($clearTabbable) tabindex="-1" @endunless
-        aria-label="Clear"
+        aria-label="{{ __('hotwire::ui.input.clear') }}"
     >
         <x-hw::icon name="circle-x" />
     </button>

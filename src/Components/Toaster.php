@@ -3,6 +3,7 @@
 namespace Emaia\LaravelHotwire\Components;
 
 use Emaia\LaravelHotwire\Components\BaseComponent as Component;
+use Emaia\LaravelHotwire\Support\DefaultText;
 use Emaia\LaravelHotwire\Support\SessionToast;
 use Illuminate\Contracts\Support\Htmlable;
 
@@ -45,6 +46,8 @@ class Toaster extends Component
         // Appended, not grouped with turbo-permanent: an earlier slot shifts every positional argument.
         public bool $flash = true,
     ) {
+        $this->containerAriaLabel ??= DefaultText::localized('toast.label');
+
         if (! $this->flash) {
             return;
         }

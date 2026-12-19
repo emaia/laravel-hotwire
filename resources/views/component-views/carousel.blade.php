@@ -18,6 +18,8 @@
         "data-{$controller}-options-value" => e($optionsJson()),
         'data-carousel-axis' => $axis,
         "data-{$controller}-active-dot-class" => $activeDotClass !== '' ? $activeDotClass : null,
+        "data-{$controller}-dot-slide-label-value" => $dots ? __('hotwire::ui.carousel.go_to_slide', ['index' => ':index']) : null,
+        "data-{$controller}-dot-group-label-value" => $dots ? __('hotwire::ui.carousel.go_to_group', ['index' => ':index']) : null,
         "data-{$controller}-disabled-nav-class" => $disabledNavClass !== '' ? $disabledNavClass : null,
         'data-action' => "turbo:before-cache@window->{$controller}#teardownForCache",
         'style' => $style !== '' ? $style : null,
@@ -57,7 +59,7 @@
                 'data-slot' => $previousButtonSlotName,
                 "data-{$controller}-target" => 'prevButton',
                 'data-action' => "{$controller}#prev",
-                'aria-label' => 'Previous',
+                'aria-label' => __('hotwire::ui.carousel.previous'),
                 'class' => $navClass,
             ], ($prev_button ?? new ComponentSlot)->attributes, protectedPrefixes: ["data-{$controller}-target"]);
 
@@ -66,7 +68,7 @@
                 'data-slot' => $nextButtonSlotName,
                 "data-{$controller}-target" => 'nextButton',
                 'data-action' => "{$controller}#next",
-                'aria-label' => 'Next',
+                'aria-label' => __('hotwire::ui.carousel.next'),
                 'class' => $navClass,
             ], ($next_button ?? new ComponentSlot)->attributes, protectedPrefixes: ["data-{$controller}-target"]);
         @endphp

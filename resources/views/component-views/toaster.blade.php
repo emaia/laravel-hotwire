@@ -29,7 +29,7 @@
                     <div data-toaster-title data-slot="{{ $titleSlotName }}"></div>
                     <div data-toaster-description data-slot="{{ $descriptionSlotName }}"></div>
                 </div>
-                <button data-toaster-close data-slot="{{ $closeSlotName }}" type="button" aria-label="Close toast"></button>
+                <button data-toaster-close data-slot="{{ $closeSlotName }}" type="button" aria-label="{{ __('hotwire::ui.toast.close') }}"></button>
             </div>
         </div>
     </template>

@@ -20,10 +20,12 @@ export default class extends Controller {
         listAll: { type: Boolean, default: false },
         listAllLimit: { type: Number, default: 3 },
         listAllMoreText: { type: String, default: '+:count more' },
+        selectedText: { type: String, default: ":count selected" },
         max: Number,
         open: { type: Boolean, default: false },
         placeholder: { type: String, default: "Select options" },
         required: { type: Boolean, default: false },
+        requiredText: { type: String, default: "Select at least one option." },
         search: { type: Boolean, default: true },
         selectAll: { type: Boolean, default: false },
         selectAllText: { type: String, default: "Select all" },
@@ -404,7 +406,7 @@ export default class extends Controller {
 
     updateSummary() {
         const selected = this.selectedOptions();
-        const summaryText = summary(selected, this.placeholderValue, this.listAllValue, this.listAllLimitValue, this.listAllMoreTextValue);
+        const summaryText = summary(selected, this.placeholderValue, this.listAllValue, this.listAllLimitValue, this.listAllMoreTextValue, this.selectedTextValue);
         const fullSummaryText = fullSummary(selected, this.placeholderValue);
 
         this.valueTarget.textContent = summaryText;
@@ -454,7 +456,7 @@ export default class extends Controller {
 
         const hasSelection = this.selectedValues().length > 0;
         this.validationTarget.value = hasSelection ? "1" : "";
-        this.validationTarget.setCustomValidity(hasSelection ? "" : "Select at least one option.");
+        this.validationTarget.setCustomValidity(hasSelection ? "" : this.requiredTextValue);
     }
 
     closeForCache() {
@@ -1175,24 +1177,28 @@ function labelFor(option) {
     return option.querySelector('[data-slot="multi-select-option-text"]')?.textContent?.trim() || option.textContent.trim();
 }
 
-function summary(selected, placeholder, listAll, listAllLimit, listAllMoreText) {
+function summary(selected, placeholder, listAll, listAllLimit, listAllMoreText, selectedText) {
     if (selected.length === 0) return placeholder;
     if (listAll) {
         const labels = selected.map(labelFor);
         const limit = Number(listAllLimit);
 
         if (limit > 0 && labels.length > limit) {
-            return `${labels.slice(0, limit).join(", ")}, ${formatMoreText(listAllMoreText, labels.length - limit)}`;
+            return `${labels.slice(0, limit).join(", ")}, ${formatCountText(listAllMoreText, labels.length - limit)}`;
         }
 
         return labels.join(", ");
     }
 
-    return `${selected.length} selected`;
+    return formatCountText(selectedText, selected.length);
 }
 
-function formatMoreText(template, count) {
-    return String(template).replaceAll(":count", String(count));
+// Mirrors MultiSelect::formatCountText() so the server and live summaries agree.
+function formatCountText(template, count) {
+    const forms = String(template).split("|");
+    const form = forms.length === 2 && count !== 1 ? forms[1] : forms[0];
+
+    return form.replaceAll(":count", String(count));
 }
 
 function fullSummary(selected, placeholder) {

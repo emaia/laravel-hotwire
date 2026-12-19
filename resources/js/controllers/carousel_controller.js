@@ -9,6 +9,8 @@ export default class extends Controller {
 
     static values = {
         options: { type: Object, default: {} },
+        dotSlideLabel: { type: String, default: "Go to slide :index" },
+        dotGroupLabel: { type: String, default: "Go to group :index" },
     };
 
     #dotList = null;
@@ -209,8 +211,11 @@ export default class extends Controller {
         const snaps = this.embla.scrollSnapList();
         const list = this.dotListTarget;
         const template = this.#templateButton();
-        // When slidesToScroll groups slides, a dot is a group/page, not a single slide.
-        const noun = snaps.length === this.embla.slideNodes().length ? "slide" : "group";
+        // When slidesToScroll groups slides, a dot is a group/page, not a single slide. A label authored on the dot
+        // template wins, with :index standing for the dot's position.
+        const groups = snaps.length !== this.embla.slideNodes().length;
+        const labelTemplate = template?.getAttribute("aria-label")
+            || (groups ? this.dotGroupLabelValue : this.dotSlideLabelValue);
 
         if (!this.#canReuseDots(list, template, snaps.length)) {
             this.#dotList = list;
@@ -229,7 +234,7 @@ export default class extends Controller {
         }
 
         this.dotNodes.forEach((node, index) => {
-            const label = `Go to ${noun} ${index + 1}`;
+            const label = labelTemplate.replaceAll(":index", String(index + 1));
             if (node.getAttribute("aria-label") !== label) node.setAttribute("aria-label", label);
         });
     }

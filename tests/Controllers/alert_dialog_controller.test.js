@@ -227,6 +227,21 @@ test.serial("shared host supplies an accessible title when its default and trigg
     expect(modal.getAttribute("aria-labelledby")).toBe("shared-title");
 });
 
+test.serial("shared host falls back to its translated title", async () => {
+    mounted = await mountController(
+        "alert-dialog",
+        AlertDialogController,
+        SHARED_HTML.replace(
+            'id="shared-title" data-alert-dialog-target="title">Confirm action',
+            'id="shared-title" data-alert-dialog-target="title" hidden>',
+        ).replace('data-alert-dialog-shared-value="true"', 'data-alert-dialog-shared-value="true" data-alert-dialog-fallback-title-value="Confirmar ação"'),
+    );
+
+    clickWith(document.getElementById("second-trigger"));
+
+    expect(document.getElementById("shared-title").textContent).toBe("Confirmar ação");
+});
+
 test.serial("shared host uses an authored aria-label when its resolved title is empty", async () => {
     mounted = await mountController(
         "alert-dialog",

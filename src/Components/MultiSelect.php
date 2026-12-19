@@ -6,6 +6,7 @@ use Emaia\LaravelHotwire\Components\BaseComponent as Component;
 use Emaia\LaravelHotwire\Components\Concerns\StripsNullProps;
 use Emaia\LaravelHotwire\Support\AutoSubmit;
 use Emaia\LaravelHotwire\Support\ComponentId;
+use Emaia\LaravelHotwire\Support\DefaultText;
 use Emaia\LaravelHotwire\Support\FieldContext;
 use Emaia\LaravelHotwire\Support\FieldKey;
 use Emaia\LaravelHotwire\Support\OptionPairs;
@@ -70,7 +71,16 @@ class MultiSelect extends Component
         public ?Htmlable $stimulus = null,
         public bool|string $autoSubmit = false,
         public int|string|null $autoSubmitDelay = null,
+        // Appended, not grouped with list-all-more-text: an earlier slot shifts every positional argument.
+        public string $selectedText = ':count selected',
     ) {
+        $this->placeholder = DefaultText::translate($this->placeholder, 'multi_select.placeholder');
+        $this->searchPlaceholder = DefaultText::translate($this->searchPlaceholder, 'multi_select.search');
+        $this->emptyText = DefaultText::translate($this->emptyText, 'multi_select.empty');
+        $this->selectAllText = DefaultText::translate($this->selectAllText, 'multi_select.select_all');
+        $this->deselectAllText = DefaultText::translate($this->deselectAllText, 'multi_select.clear_all');
+        $this->listAllMoreText = DefaultText::translate($this->listAllMoreText, 'multi_select.more');
+        $this->selectedText = DefaultText::translate($this->selectedText, 'multi_select.selected');
         if (is_object($this->id)) {
             $this->id = app(ComponentId::class)->resolve($this->id, 'hw-multi-select', 'multi-select');
         }
@@ -218,13 +228,13 @@ class MultiSelect extends Component
             $limit = (int) $this->listAllLimit;
 
             if ($limit > 0 && $count > $limit) {
-                return implode(', ', array_slice($labels, 0, $limit)).', '.$this->formatMoreText($count - $limit);
+                return implode(', ', array_slice($labels, 0, $limit)).', '.$this->formatCountText($this->listAllMoreText, $count - $limit);
             }
 
             return $this->fullSummary($labels);
         }
 
-        return $count.' selected';
+        return $this->formatCountText($this->selectedText, $count);
     }
 
     /** @param string[] $labels */
@@ -233,8 +243,12 @@ class MultiSelect extends Component
         return $labels === [] ? $this->placeholder : implode(', ', $labels);
     }
 
-    private function formatMoreText(int $count): string
+    /** Fill `:count`, choosing between `singular|plural` forms when the text offers both. */
+    private function formatCountText(string $text, int $count): string
     {
-        return str_replace(':count', (string) $count, $this->listAllMoreText);
+        $forms = explode('|', $text, 2);
+        $form = count($forms) === 2 && $count !== 1 ? $forms[1] : $forms[0];
+
+        return str_replace(':count', (string) $count, $form);
     }
 }

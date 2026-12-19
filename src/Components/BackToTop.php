@@ -3,6 +3,7 @@
 namespace Emaia\LaravelHotwire\Components;
 
 use Emaia\LaravelHotwire\Components\BaseComponent as Component;
+use Emaia\LaravelHotwire\Support\DefaultText;
 use Illuminate\Contracts\Support\Htmlable;
 
 class BackToTop extends Component
@@ -18,7 +19,9 @@ class BackToTop extends Component
         public string $variant = 'default',
         public string $size = 'icon-lg',
         public ?Htmlable $stimulus = null,
-    ) {}
+    ) {
+        $this->label = DefaultText::translate($this->label, 'back_to_top');
+    }
 
     public function render()
     {

@@ -3,6 +3,7 @@
 namespace Emaia\LaravelHotwire\Components;
 
 use Emaia\LaravelHotwire\Components\BaseComponent as Component;
+use Emaia\LaravelHotwire\Support\DefaultText;
 use Emaia\LaravelHotwire\Support\FrameTarget;
 use Illuminate\Contracts\Pagination\CursorPaginator as CursorPaginatorContract;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator as LengthAwarePaginatorContract;
@@ -65,6 +66,16 @@ class Pagination extends Component
         public string $loadedLabel = self::DEFAULT_LOADED_LABEL,
         public string $errorLabel = self::DEFAULT_ERROR_LABEL,
     ) {
+        $this->label = DefaultText::translate($this->label, 'pagination.label');
+        $this->previousLabel = DefaultText::translate($this->previousLabel, 'pagination.previous');
+        $this->nextLabel = DefaultText::translate($this->nextLabel, 'pagination.next');
+        $this->ellipsisLabel = DefaultText::translate($this->ellipsisLabel, 'pagination.more_pages');
+        $this->loadMoreLabel = DefaultText::translate($this->loadMoreLabel, 'pagination.load_more');
+        $this->loadingLabel = DefaultText::translate($this->loadingLabel, 'pagination.loading_more');
+        $this->previousAriaLabel = DefaultText::translate($this->previousAriaLabel, 'pagination.previous_page');
+        $this->nextAriaLabel = DefaultText::translate($this->nextAriaLabel, 'pagination.next_page');
+        $this->loadedLabel = DefaultText::translate($this->loadedLabel, 'pagination.loaded');
+        $this->errorLabel = DefaultText::translate($this->errorLabel, 'pagination.failed');
         $this->frame = FrameTarget::normalize($this->frame);
     }
 
@@ -216,7 +227,7 @@ class Pagination extends Component
 
     public function loadingLabelValue(): string
     {
-        return $this->normalizedOptionalLabel($this->loadingLabel, self::DEFAULT_LOADING_LABEL);
+        return $this->normalizedOptionalLabel($this->loadingLabel, DefaultText::get('pagination.loading_more'));
     }
 
     public function loadMoreAriaLabel(): string
@@ -228,7 +239,7 @@ class Pagination extends Component
 
     private function loadMoreLabelValue(): string
     {
-        return $this->normalizedOptionalLabel($this->loadMoreLabel, self::DEFAULT_LOAD_MORE_LABEL);
+        return $this->normalizedOptionalLabel($this->loadMoreLabel, DefaultText::get('pagination.load_more'));
     }
 
     private function normalizedOptionalLabel(string|bool|null $label, string $default): string
