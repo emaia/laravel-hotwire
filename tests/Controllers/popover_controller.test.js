@@ -605,7 +605,7 @@ test.serial("a morph keeps an open popover open, positioned and expanded", async
     expect(morphAttribute(root, "data-hotwire-escape-scope")).toBe(false);
     expect(morphAttribute(trigger(), "aria-expanded", "update")).toBe(false);
     expect(morphAttribute(trigger(), "data-popover-state", "update")).toBe(false);
-    for (const attributeName of ["hidden", "aria-hidden", "data-state", "style"]) {
+    for (const attributeName of ["hidden", "aria-hidden", "data-state", "style", "data-side", "data-align", "data-anchor-hidden"]) {
         expect(morphAttribute(content(), attributeName, "update")).toBe(false);
     }
 
@@ -619,6 +619,7 @@ test.serial("a morph may restyle a closed popover's content", async () => {
 
     expect(morphAttribute(content(), "data-state", "update")).toBe(false);
     expect(morphAttribute(content(), "style", "update")).toBe(true);
+    expect(morphAttribute(content(), "data-side", "update")).toBe(true);
 });
 
 async function mount({ open = false } = {}) {

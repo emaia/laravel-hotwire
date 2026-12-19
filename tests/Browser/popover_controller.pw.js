@@ -282,6 +282,38 @@ test("a Turbo morph keeps an open popover open while updating its content", asyn
     await expect(content).toBeHidden();
 });
 
+test("a Turbo morph keeps the flipped placement of an open popover", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 400 });
+    const markup = (option) => `
+        <div data-controller="popover" data-popover-side-value="bottom" data-popover-align-value="start">
+            <button type="button" data-popover-target="trigger" data-action="popover#toggle" aria-expanded="false">Filters</button>
+            <div id="content" data-popover-target="content" data-side="bottom" data-align="start" data-state="closed" data-motion="none" hidden inert tabindex="-1" style="height: 200px">
+                <button type="button">${option}</button>
+            </div>
+        </div>
+    `;
+    await page.setContent(`<div id="host" style="position: fixed; inset-block-end: 16px; inset-inline-start: 16px">${markup("Initial")}</div>`);
+    await page.addScriptTag({ path: "node_modules/@hotwired/turbo/dist/turbo.es2017-umd.js" });
+    await installControllers(page, ["popover"]);
+
+    const content = page.locator("#content");
+    await page.locator('[data-popover-target="trigger"]').click();
+    await expect(content).toHaveAttribute("data-side", "top");
+
+    const side = await page.evaluate((html) => {
+        const replacement = document.createElement("div");
+        replacement.id = "host";
+        replacement.setAttribute("style", "position: fixed; inset-block-end: 16px; inset-inline-start: 16px");
+        replacement.innerHTML = html;
+        window.Turbo.morphElements(document.querySelector("#host"), replacement);
+
+        return document.querySelector("#content").dataset.side;
+    }, markup("Updated"));
+
+    expect(side).toBe("top");
+    await expect(content).toContainText("Updated");
+});
+
 async function installControllers(page, controllers) {
     await page.addScriptTag({ path: "node_modules/@hotwired/stimulus/dist/stimulus.umd.js" });
     await page.addScriptTag({ path: "node_modules/@floating-ui/core/dist/floating-ui.core.umd.min.js" });

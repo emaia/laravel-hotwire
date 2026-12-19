@@ -18,7 +18,16 @@ const POPOVER_FOCUSABLE_SELECTOR = [
 const TRIGGER_KEY_ATTRIBUTE = "data-hotwire-popover-trigger-key";
 const TRIGGER_STATE_ATTRIBUTES = new Set(["aria-expanded", "data-popover-state", TRIGGER_KEY_ATTRIBUTE]);
 const CONTENT_STATE_ATTRIBUTES = new Set(["hidden", "inert", "aria-hidden", "data-state", "data-presence"]);
-const CONTENT_OPEN_ATTRIBUTES = new Set(["style", "popover", "data-hotwire-top-layer", "data-hotwire-top-layer-popover"]);
+// Positioning writes the resolved placement, which a flip can move away from the side and align the server renders.
+const CONTENT_OPEN_ATTRIBUTES = new Set([
+    "style",
+    "data-side",
+    "data-align",
+    "data-anchor-hidden",
+    "popover",
+    "data-hotwire-top-layer",
+    "data-hotwire-top-layer-popover",
+]);
 
 export default class extends Controller {
     static targets = ["trigger", "content"];
