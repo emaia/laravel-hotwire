@@ -2,9 +2,10 @@
     /* Alert */
     [data-slot="alert"] { @apply relative grid w-full gap-0.5 rounded-lg border px-2.5 py-2 text-start text-sm has-[[data-slot=alert-icon]]:grid-cols-[auto_1fr] has-[[data-slot=alert-icon]]:gap-x-2; }
     [data-slot="alert"][data-variant="default"] { @apply bg-card text-card-foreground; }
+    [data-slot="alert"][data-variant="success"], [data-slot="alert"][data-variant="warning"], [data-slot="alert"][data-variant="info"] { @apply bg-card text-card-foreground; }
     [data-slot="alert"][data-variant="destructive"] { @apply bg-card text-destructive; }
     [data-slot="alert"]:has(> [data-slot="alert-action"]) { @apply pe-18; }
-    [data-slot="alert-icon"] { @apply row-span-2 size-4 translate-y-0.5 text-current [&>svg]:size-full; }
+    [data-slot="alert-icon"] { @apply row-span-2 flex size-4 translate-y-0.5 text-current [&>svg]:size-full; }
     [data-slot="alert"]:not(:has(> [data-slot="alert-title"])) > [data-slot="alert-icon"] { @apply row-span-1; }
     [data-slot="alert-title"] { @apply font-medium [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground; }
     [data-slot="alert-description"] { @apply text-sm text-balance text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4; }
