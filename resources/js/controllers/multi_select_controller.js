@@ -20,6 +20,7 @@ export default class extends Controller {
         listAll: { type: Boolean, default: false },
         listAllLimit: { type: Number, default: 3 },
         listAllMoreText: { type: String, default: '+:count more' },
+        selectedText: { type: String, default: ":count selected" },
         max: Number,
         open: { type: Boolean, default: false },
         placeholder: { type: String, default: "Select options" },
@@ -405,7 +406,7 @@ export default class extends Controller {
 
     updateSummary() {
         const selected = this.selectedOptions();
-        const summaryText = summary(selected, this.placeholderValue, this.listAllValue, this.listAllLimitValue, this.listAllMoreTextValue);
+        const summaryText = summary(selected, this.placeholderValue, this.listAllValue, this.listAllLimitValue, this.listAllMoreTextValue, this.selectedTextValue);
         const fullSummaryText = fullSummary(selected, this.placeholderValue);
 
         this.valueTarget.textContent = summaryText;
@@ -1176,7 +1177,7 @@ function labelFor(option) {
     return option.querySelector('[data-slot="multi-select-option-text"]')?.textContent?.trim() || option.textContent.trim();
 }
 
-function summary(selected, placeholder, listAll, listAllLimit, listAllMoreText) {
+function summary(selected, placeholder, listAll, listAllLimit, listAllMoreText, selectedText) {
     if (selected.length === 0) return placeholder;
     if (listAll) {
         const labels = selected.map(labelFor);
@@ -1189,7 +1190,7 @@ function summary(selected, placeholder, listAll, listAllLimit, listAllMoreText) 
         return labels.join(", ");
     }
 
-    return `${selected.length} selected`;
+    return formatMoreText(selectedText, selected.length);
 }
 
 function formatMoreText(template, count) {

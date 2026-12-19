@@ -227,6 +227,21 @@ test.serial("labels each dot with an aria-label", async () => {
     expect(dots[2].getAttribute("aria-label")).toBe("Go to slide 3");
 });
 
+test.serial("labels dots from the translated templates and an authored template label", async () => {
+    emblaState.snaps = [0, 0.5, 1];
+    await mount();
+    document.querySelector('[data-controller="carousel"]').setAttribute("data-carousel-dot-slide-label-value", "Ir para o slide :index");
+    emit("reInit");
+
+    expect(dotEls()[1].getAttribute("aria-label")).toBe("Ir para o slide 2");
+
+    mounted.root.querySelector('template[data-carousel-target="dotTemplate"]')
+        .content.firstElementChild.setAttribute("aria-label", "Foto :index");
+    emit("reInit");
+
+    expect(dotEls()[2].getAttribute("aria-label")).toBe("Foto 3");
+});
+
 test.serial("marks the active dot with aria-current and moves it on select", async () => {
     emblaState.selected = 1;
     await mount();

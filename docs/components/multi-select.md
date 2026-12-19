@@ -150,6 +150,7 @@ specific icon set:
 | `list-all` | `false` | Show selected labels instead of a count. |
 | `list-all-limit` | `3` | Maximum labels shown when `list-all` is enabled before appending the hidden count text; use `0` to show every label. |
 | `list-all-more-text` | `+:count more` | Template appended after the visible labels when `list-all-limit` is exceeded; use `:count` for the hidden count. |
+| `selected-text` | `:count selected` | Summary shown when `list-all` is off and options are selected; use `:count` for the number selected. |
 | `sort-selected` | `false` | Move selected options to the top of the list while preserving their original relative order. |
 | `close-list-on-item-select` | `false` | Close after selecting an option. |
 | `side` | `bottom` | Preferred side for the floating listbox: `top`, `right`, `bottom` or `left`. |

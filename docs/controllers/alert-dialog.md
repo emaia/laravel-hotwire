@@ -88,8 +88,8 @@ Add the `title`, `description`, `confirm`, and `cancel` targets to the correspon
 hides its target and removes `aria-describedby` until the host defaults are restored. The Blade
 `<hw:alert-dialog.host>` and `<hw:alert-dialog.trigger>` components wire this mode automatically.
 
-If both the host title and a trigger title are empty, shared mode uses `Confirm action` as the visible accessible
-fallback. An authored non-empty `aria-label` on the modal takes precedence instead; the empty title stays hidden and
+If both the host title and a trigger title are empty, shared mode uses the `fallback-title` value (`Confirm action` by
+default; the host renders it in the application locale) as the visible accessible fallback. An authored non-empty `aria-label` on the modal takes precedence instead; the empty title stays hidden and
 `aria-labelledby` is removed while that action is pending.
 
 ## Targets
@@ -112,6 +112,7 @@ fallback. An authored non-empty `aria-label` on the modal takes precedence inste
 | `close-on-click-outside` | `Boolean` | `true`  | Cancels the dialog when the user clicks outside the panel |
 | `shared`                 | `Boolean` | `false` | Intercepts only marked descendants and applies overrides  |
 | `initial-focus`          | `String`  | `auto`  | `auto`, `dialog`, `first-focusable`, or `none`            |
+| `fallback-title`         | `String`  | `Confirm action` | Shared-mode title when the host and trigger titles are empty |
 
 `auto` focuses an eligible `[autofocus]` element and otherwise the `cancel` target. `dialog` focuses the semantic
 `alertdialog` surface; `first-focusable` selects the first eligible control; `none` leaves focus where it is until Tab

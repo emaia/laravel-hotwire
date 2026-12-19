@@ -271,7 +271,7 @@ class FileUpload extends Component
     private function translatedMessages(bool $multiple): array
     {
         $translated = [];
-        foreach (self::MESSAGE_KEYS as $key) {
+        foreach (array_diff(self::MESSAGE_KEYS, ['button']) as $key) {
             $textKey = 'file_upload.'.Str::snake($key).($key === 'hint' && $multiple ? '_multiple' : '');
             $text = DefaultText::localized($textKey);
             if ($text !== null) {

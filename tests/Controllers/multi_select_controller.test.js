@@ -274,6 +274,14 @@ test.serial("does not steal focus back when enter motion finishes", async () => 
     expect(document.activeElement).toBe(option("active"));
 });
 
+test.serial("summarizes the selection with the translated count text", async () => {
+    await mount({ values: 'data-multi-select-selected-text-value=":count selecionados"' });
+
+    option("active").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+    expect(value().textContent).toBe("1 selecionados");
+});
+
 test.serial("selects and deselects options while syncing the native select", async () => {
     await mount();
 

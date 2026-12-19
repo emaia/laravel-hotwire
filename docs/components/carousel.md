@@ -96,6 +96,10 @@ Slide width is CSS, advance count is an Embla option — use the same breakpoint
 Prev/next take inner content via slots; dot appearance is set with `dot-class` (the component renders the dot
 `<button>` itself). The `dot_template` slot is only for content _inside_ each dot — leave it off for plain dots.
 
+Each dot is labelled "Go to slide 1", or "Go to group 1" when `slidesToScroll` groups slides, in the application locale
+(see [Translations](../translations.md)). An `aria-label` on the `dot_template` slot replaces that text; `:index` stands
+for the dot's position, as in `aria-label="Photo :index"`.
+
 ```html
 
 <hw:carousel dot-class="h-1 w-6 rounded bg-white/40 transition-colors aria-current:bg-white">

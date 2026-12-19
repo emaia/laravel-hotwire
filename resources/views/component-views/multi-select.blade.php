@@ -29,6 +29,7 @@
         'data-multi-select-list-all-value' => $listAll ? 'true' : 'false',
         'data-multi-select-list-all-limit-value' => $listAllLimit,
         'data-multi-select-list-all-more-text-value' => $listAllMoreText,
+        'data-multi-select-selected-text-value' => $selectedText,
         'data-multi-select-sort-selected-value' => $sortSelected ? 'true' : 'false',
         'data-multi-select-close-list-on-item-select-value' => $closeListOnItemSelect ? 'true' : 'false',
         'data-multi-select-required-value' => $isRequired ? 'true' : 'false',

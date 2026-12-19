@@ -3,6 +3,7 @@
 namespace Emaia\LaravelHotwire\Components\AlertDialog;
 
 use Emaia\LaravelHotwire\Components\AlertDialog;
+use Emaia\LaravelHotwire\Support\DefaultText;
 
 class Host extends AlertDialog
 {
@@ -10,7 +11,7 @@ class Host extends AlertDialog
     public function data(): array
     {
         if (trim($this->title) === '') {
-            $this->title = 'Confirm action';
+            $this->title = DefaultText::get('alert_dialog.title');
         }
 
         if ($this->overlayLabelContext->titleId() === null) {

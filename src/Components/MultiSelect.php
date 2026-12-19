@@ -55,6 +55,7 @@ class MultiSelect extends Component
         public bool $listAll = false,
         public int|string|null $listAllLimit = 3,
         public string $listAllMoreText = '+:count more',
+        public string $selectedText = ':count selected',
         public bool $sortSelected = false,
         public bool $closeListOnItemSelect = false,
         public string $side = 'bottom',
@@ -78,6 +79,7 @@ class MultiSelect extends Component
         $this->selectAllText = DefaultText::translate($this->selectAllText, 'multi_select.select_all');
         $this->deselectAllText = DefaultText::translate($this->deselectAllText, 'multi_select.clear_all');
         $this->listAllMoreText = DefaultText::translate($this->listAllMoreText, 'multi_select.more');
+        $this->selectedText = DefaultText::translate($this->selectedText, 'multi_select.selected');
         if (is_object($this->id)) {
             $this->id = app(ComponentId::class)->resolve($this->id, 'hw-multi-select', 'multi-select');
         }
@@ -231,7 +233,7 @@ class MultiSelect extends Component
             return $this->fullSummary($labels);
         }
 
-        return $count.' selected';
+        return str_replace(':count', (string) $count, $this->selectedText);
     }
 
     /** @param string[] $labels */

@@ -2,6 +2,7 @@
 
 return [
     'alert_dialog' => [
+        'title' => 'Confirmar ação',
         'confirm' => 'Confirmar',
         'cancel' => 'Cancelar',
     ],
@@ -13,6 +14,8 @@ return [
     'carousel' => [
         'previous' => 'Anterior',
         'next' => 'Próximo',
+        'go_to_slide' => 'Ir para o slide :index',
+        'go_to_group' => 'Ir para o grupo :index',
         'choose_slide' => 'Escolher slide',
     ],
     'checkbox_group' => [
@@ -30,7 +33,6 @@ return [
         'idle_multiple' => 'Escolher arquivos',
         'hint' => 'Arraste um arquivo para cá ou clique para escolher',
         'hint_multiple' => 'Arraste arquivos para cá ou clique para escolher',
-        'button' => 'Escolher arquivos',
         'uploading' => 'Enviando',
         'uploaded' => 'Enviado',
         'upload_failed' => 'Falha no envio',
@@ -38,7 +40,7 @@ return [
         'clear_all' => 'Limpar tudo',
         'cleared' => 'Arquivos removidos',
         'removed' => 'Removido',
-        'remove_file' => 'Remover arquivo',
+        'remove_file' => 'Remover',
         'delete_failed' => 'Não foi possível remover o arquivo',
         'retry' => 'Tentar enviar de novo',
         'file_too_big' => 'O arquivo é grande demais',
@@ -83,8 +85,12 @@ return [
         'empty' => 'Nenhuma opção encontrada.',
         'select_all' => 'Selecionar todos',
         'clear_all' => 'Limpar tudo',
-        'more' => '+:count',
+        'more' => '+:count mais',
+        'selected' => ':count selecionados',
         'required' => 'Selecione pelo menos uma opção.',
+    ],
+    'overlay_return' => [
+        'failed' => 'Salvo, mas o destino do retorno mudou. Feche esta janela e revise o formulário principal.',
     ],
     'pagination' => [
         'label' => 'Paginação',

@@ -2,6 +2,7 @@
 
 return [
     'alert_dialog' => [
+        'title' => 'Confirm action',
         'confirm' => 'Confirm',
         'cancel' => 'Cancel',
     ],
@@ -13,6 +14,8 @@ return [
     'carousel' => [
         'previous' => 'Previous',
         'next' => 'Next',
+        'go_to_slide' => 'Go to slide :index',
+        'go_to_group' => 'Go to group :index',
         'choose_slide' => 'Choose slide',
     ],
     'checkbox_group' => [
@@ -30,7 +33,6 @@ return [
         'idle_multiple' => 'Choose files',
         'hint' => 'Drop a file here or click to choose',
         'hint_multiple' => 'Drop files here or click to choose',
-        'button' => 'Choose files',
         'uploading' => 'Uploading',
         'uploaded' => 'Uploaded',
         'upload_failed' => 'Upload failed',
@@ -38,7 +40,7 @@ return [
         'clear_all' => 'Clear all',
         'cleared' => 'Cleared files',
         'removed' => 'Removed',
-        'remove_file' => 'Remove file',
+        'remove_file' => 'Remove',
         'delete_failed' => 'Failed to remove file',
         'retry' => 'Retry upload',
         'file_too_big' => 'File is too large',
@@ -84,7 +86,11 @@ return [
         'select_all' => 'Select all',
         'clear_all' => 'Clear all',
         'more' => '+:count more',
+        'selected' => ':count selected',
         'required' => 'Select at least one option.',
+    ],
+    'overlay_return' => [
+        'failed' => 'Saved, but the return destination changed. Close this dialog and review the parent form.',
     ],
     'pagination' => [
         'label' => 'Pagination',

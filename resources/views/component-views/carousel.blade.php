@@ -18,6 +18,8 @@
         "data-{$controller}-options-value" => e($optionsJson()),
         'data-carousel-axis' => $axis,
         "data-{$controller}-active-dot-class" => $activeDotClass !== '' ? $activeDotClass : null,
+        "data-{$controller}-dot-slide-label-value" => $dots ? __('hotwire::ui.carousel.go_to_slide', ['index' => ':index']) : null,
+        "data-{$controller}-dot-group-label-value" => $dots ? __('hotwire::ui.carousel.go_to_group', ['index' => ':index']) : null,
         "data-{$controller}-disabled-nav-class" => $disabledNavClass !== '' ? $disabledNavClass : null,
         'data-action' => "turbo:before-cache@window->{$controller}#teardownForCache",
         'style' => $style !== '' ? $style : null,

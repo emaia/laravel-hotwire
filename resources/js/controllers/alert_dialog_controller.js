@@ -14,6 +14,7 @@ export default class AlertDialogController extends Controller {
         closeOnClickOutside: { type: Boolean, default: true },
         shared: { type: Boolean, default: false },
         initialFocus: { type: String, default: "auto" },
+        fallbackTitle: { type: String, default: "Confirm action" },
     };
 
     pendingAction = null;
@@ -340,7 +341,7 @@ export default class AlertDialogController extends Controller {
             const overridesTitle = this.#hasTriggerOverride(trigger, "data-alert-dialog-title");
             const hasAuthoredLabel = this.hasModalTarget
                 && (this.modalTarget.getAttribute("aria-label")?.trim() ?? "") !== "";
-            if (title === "" && !hasAuthoredLabel) title = "Confirm action";
+            if (title === "" && !hasAuthoredLabel) title = this.fallbackTitleValue;
 
             if (overridesTitle || title !== this.sharedDefaults.title) {
                 this.titleTarget.textContent = title;

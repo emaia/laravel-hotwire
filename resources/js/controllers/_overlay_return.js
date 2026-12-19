@@ -82,7 +82,8 @@ function reportReturnFailure(record) {
         status.tabIndex = -1;
         record.frame.append(status);
     }
-    status.textContent = "Saved, but the return destination changed. Close this dialog and review the parent form.";
+    status.textContent = record.returnContext.region.dataset.overlayReturnError
+        || "Saved, but the return destination changed. Close this dialog and review the parent form.";
     status.focus();
 }
 

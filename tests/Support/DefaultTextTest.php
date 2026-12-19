@@ -57,7 +57,7 @@ it('keeps every translated prop default equal to its English text', function () 
 
         foreach ($calls as [, $property, $key]) {
             $default = $parameters[$property]->getDefaultValue();
-            $english = trans("hotwire::ui.{$key}", [], 'en');
+            $english = DefaultText::english($key);
             if ($default !== $english) {
                 $mismatches[] = "{$class}::\${$property} defaults to '{$default}', but hotwire::ui.{$key} is '{$english}'";
             }
@@ -118,5 +118,61 @@ it('sends file upload messages only where the locale differs from English', func
     expect($english)->not->toContain('messages-value')
         ->and(html_entity_decode($portuguese))
         ->toContain('"hint":"Arraste arquivos para cá ou clique para escolher"')
-        ->toContain('"removeFile":"Remover arquivo"');
+        ->toContain('"removeFile":"Remover"')
+        ->not->toContain('"button":"');
+});
+
+it('keeps an edited English file as the app text in every locale', function () {
+    // A published file is merged over the package's, so load the package lines before adding the edited ones.
+    trans('hotwire::ui.pagination.label', [], 'en');
+    app('translator')->addLines([
+        'ui.pagination.previous' => 'Back',
+        'ui.file_upload.remove_file' => 'Delete',
+    ], 'en', 'hotwire');
+
+    expect(DefaultText::translate('Previous', 'pagination.previous'))->toBe('Back')
+        ->and(DefaultText::localized('file_upload.remove_file'))->toBe('Delete')
+        ->and(DefaultText::localized('file_upload.retry'))->toBeNull()
+        ->and(withLocale('pt_BR', fn () => DefaultText::translate('Previous', 'pagination.previous')))->toBe('Anterior');
+
+    $html = (string) $this->blade(
+        '<x-hw::pagination :paginator="$paginator" /><x-hw::file-upload name="photo" url="/uploads" />',
+        ['paginator' => new LengthAwarePaginator(range(1, 10), 30, 10, 2, ['path' => '/items'])],
+    );
+
+    expect($html)->toContain('>Back<')
+        ->and(html_entity_decode($html))->toContain('"removeFile":"Delete"');
+});
+
+it('summarizes a Multi Select selection in the app locale', function () {
+    $html = withLocale('pt_BR', fn () => (string) $this->blade(
+        '<x-hw::multi-select name="tags" :options="[\'a\' => \'A\', \'b\' => \'B\']" :selected="[\'a\', \'b\']" />',
+    ));
+
+    expect($html)->toContain('2 selecionados')
+        ->toContain('data-multi-select-selected-text-value=":count selecionados"')
+        ->not->toContain('selected<');
+});
+
+it('sends Carousel dot labels, the shared Alert Dialog title and the overlay return error in the app locale', function () {
+    $html = withLocale('pt_BR', fn () => (string) $this->blade(<<<'BLADE'
+        <x-hw::carousel><div>One</div><div>Two</div></x-hw::carousel>
+        <x-hw::alert-dialog.host />
+        <x-hw::overlay-return name="contact">Fields</x-hw::overlay-return>
+    BLADE));
+
+    expect($html)
+        ->toContain('data-carousel-dot-slide-label-value="Ir para o slide :index"')
+        ->toContain('data-carousel-dot-group-label-value="Ir para o grupo :index"')
+        ->toContain('Confirmar ação')
+        ->toContain('data-alert-dialog-fallback-title-value="Confirmar ação"')
+        ->toContain('data-overlay-return-error="Salvo, mas o destino do retorno mudou.');
+});
+
+it('titles a single-file upload in the singular', function () {
+    $html = withLocale('pt_BR', fn () => (string) $this->blade('<x-hw::file-upload name="photo" url="/uploads" />'));
+
+    expect($html)->toContain('aria-label="Escolher arquivo"')
+        ->toContain('Arraste um arquivo para cá ou clique para escolher')
+        ->not->toContain('Escolher arquivos<');
 });
