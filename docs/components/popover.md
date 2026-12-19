@@ -107,6 +107,11 @@ Close it explicitly where needed:
 Outside click, `Escape`, and Turbo's `before-cache` event close the popover automatically. `Escape` returns focus to the
 trigger.
 
+A Turbo morph (a page refresh with `refresh="morph"`, or a frame rendered with `morphChildren`) keeps an open popover
+open: the controller retains its open state, the trigger's `aria-expanded`, and the content's presence, position and
+top-layer attributes, while labels, options and other server markup update. A frame that replaces its content renders a
+new popover, which starts closed.
+
 ## Motion And Presence
 
 Closed content is server-rendered with `data-state="closed" hidden inert`, including when `open="true"`; the controller

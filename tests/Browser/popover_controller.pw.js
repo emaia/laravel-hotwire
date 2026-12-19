@@ -245,6 +245,43 @@ for (const closeWith of ["button", "Escape"]) {
     });
 }
 
+test("a Turbo morph keeps an open popover open while updating its content", async ({ page }) => {
+    const markup = (label) => `
+        <div data-controller="popover">
+            <button type="button" data-popover-target="trigger" data-action="popover#toggle" aria-expanded="false">${label}</button>
+            <div id="content" data-popover-target="content" data-state="closed" data-motion="none" hidden inert tabindex="-1">
+                <button id="option" type="button">${label} option</button>
+            </div>
+        </div>
+    `;
+    await page.setContent(`<div id="host">${markup("Initial")}</div>`);
+    await page.addScriptTag({ path: "node_modules/@hotwired/turbo/dist/turbo.es2017-umd.js" });
+    await installControllers(page, ["popover"]);
+
+    const trigger = page.locator('[data-popover-target="trigger"]');
+    const content = page.locator("#content");
+    await trigger.click();
+    await expect(content).toBeVisible();
+
+    await page.evaluate((html) => {
+        const replacement = document.createElement("div");
+        replacement.id = "host";
+        replacement.innerHTML = html;
+        window.Turbo.morphElements(document.querySelector("#host"), replacement);
+    }, markup("Updated"));
+
+    await expect(content).toBeVisible();
+    await expect(content).toHaveAttribute("data-state", "open");
+    await expect(content).toHaveCSS("left", "8px");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(trigger).toHaveText("Updated");
+    await expect(page.locator("#option")).toHaveText("Updated option");
+    await expect.poll(async () => content.evaluate((element) => element.matches(":popover-open"))).toBe(true);
+
+    await page.keyboard.press("Escape");
+    await expect(content).toBeHidden();
+});
+
 async function installControllers(page, controllers) {
     await page.addScriptTag({ path: "node_modules/@hotwired/stimulus/dist/stimulus.umd.js" });
     await page.addScriptTag({ path: "node_modules/@floating-ui/core/dist/floating-ui.core.umd.min.js" });
