@@ -583,6 +583,45 @@ test.serial("popovers operate independently", async () => {
 
 // --- helpers ---
 
+// --- Turbo morph ---
+
+function morphAttribute(target, attributeName, mutationType = "remove") {
+    const event = new CustomEvent("turbo:before-morph-attribute", {
+        bubbles: true,
+        cancelable: true,
+        detail: { attributeName, mutationType },
+    });
+
+    return target.dispatchEvent(event);
+}
+
+test.serial("a morph keeps an open popover open, positioned and expanded", async () => {
+    await mount();
+    clickTrigger();
+    await wait(20);
+
+    const root = document.querySelector('[data-controller="popover"]');
+    expect(morphAttribute(root, "data-popover-open-value")).toBe(false);
+    expect(morphAttribute(root, "data-hotwire-escape-scope")).toBe(false);
+    expect(morphAttribute(trigger(), "aria-expanded", "update")).toBe(false);
+    expect(morphAttribute(trigger(), "data-popover-state", "update")).toBe(false);
+    for (const attributeName of ["hidden", "aria-hidden", "data-state", "style", "data-side", "data-align", "data-anchor-hidden"]) {
+        expect(morphAttribute(content(), attributeName, "update")).toBe(false);
+    }
+
+    expect(morphAttribute(root, "class", "update")).toBe(true);
+    expect(morphAttribute(trigger(), "aria-label", "update")).toBe(true);
+    expect(morphAttribute(content().querySelector("input"), "hidden", "update")).toBe(true);
+});
+
+test.serial("a morph may restyle a closed popover's content", async () => {
+    await mount();
+
+    expect(morphAttribute(content(), "data-state", "update")).toBe(false);
+    expect(morphAttribute(content(), "style", "update")).toBe(true);
+    expect(morphAttribute(content(), "data-side", "update")).toBe(true);
+});
+
 async function mount({ open = false } = {}) {
     const openAttr = open ? 'data-popover-open-value="true"' : "";
 
