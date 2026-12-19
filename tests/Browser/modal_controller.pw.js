@@ -2453,6 +2453,9 @@ test("Turbo morph updates modal content without overwriting its presence state",
     await expect(modal).not.toHaveAttribute("hidden", "");
     await expect(modal).not.toHaveAttribute("inert", "");
     await expect(modal).toContainText("Morphed open content");
+    await expect(page.locator('[data-modal-target="backdrop"]')).toHaveAttribute("data-state", "open");
+    await expect(page.locator('[data-modal-target="dialog"]')).toHaveAttribute("data-state", "open");
+    await expect(page.locator('[data-modal-target="dialog"]')).toHaveAttribute("data-motion", "none");
     await expect(page.locator("#server-status")).toHaveAttribute("data-state", "updated");
     await expect(page.locator("#server-status")).toHaveAttribute("hidden", "");
     await expect.poll(async () => modal.evaluate((element) => element.matches(":popover-open"))).toBe(true);
