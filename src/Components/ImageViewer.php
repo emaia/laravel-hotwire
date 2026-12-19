@@ -3,6 +3,7 @@
 namespace Emaia\LaravelHotwire\Components;
 
 use Emaia\LaravelHotwire\Support\ComponentId;
+use Emaia\LaravelHotwire\Support\DefaultText;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\View\View;
 
@@ -54,29 +55,30 @@ class ImageViewer extends BaseComponent
         public bool $flip = false,
         public bool $arrows = false,
     ) {
+        $this->label = DefaultText::translate($this->label, 'image_viewer.label');
         $this->resolvedId = $id ?? app(ComponentId::class)->next('hw-image-viewer');
         $this->motion = $motion === 'none' ? 'none' : 'default';
         $this->size = $size === 'full' ? 'full' : 'default';
         $this->labels = array_replace([
-            'previous' => 'Previous image',
-            'next' => 'Next image',
-            'zoomIn' => 'Zoom in',
-            'zoomOut' => 'Zoom out',
-            'zoom' => 'Zoom level',
-            'reset' => 'Fit image',
-            'rotateLeft' => 'Rotate left',
-            'rotateRight' => 'Rotate right',
-            'flipHorizontal' => 'Flip horizontally',
-            'flipVertical' => 'Flip vertically',
-            'close' => 'Close',
-            'download' => 'Download original',
-            'loading' => 'Loading image…',
-            'error' => 'This image could not be loaded.',
-            'viewport' => 'Image. Use + and - to zoom; arrow keys to pan when zoomed.',
-            'controls' => 'Image controls',
-            'tools' => 'More controls',
-            'thumbnails' => 'Choose image',
-            'thumbnail' => 'View image :index of :total',
+            'previous' => DefaultText::get('image_viewer.previous'),
+            'next' => DefaultText::get('image_viewer.next'),
+            'zoomIn' => DefaultText::get('image_viewer.zoom_in'),
+            'zoomOut' => DefaultText::get('image_viewer.zoom_out'),
+            'zoom' => DefaultText::get('image_viewer.zoom'),
+            'reset' => DefaultText::get('image_viewer.reset'),
+            'rotateLeft' => DefaultText::get('image_viewer.rotate_left'),
+            'rotateRight' => DefaultText::get('image_viewer.rotate_right'),
+            'flipHorizontal' => DefaultText::get('image_viewer.flip_horizontal'),
+            'flipVertical' => DefaultText::get('image_viewer.flip_vertical'),
+            'close' => DefaultText::get('image_viewer.close'),
+            'download' => DefaultText::get('image_viewer.download'),
+            'loading' => DefaultText::get('image_viewer.loading'),
+            'error' => DefaultText::get('image_viewer.error'),
+            'viewport' => DefaultText::get('image_viewer.viewport'),
+            'controls' => DefaultText::get('image_viewer.controls'),
+            'tools' => DefaultText::get('image_viewer.tools'),
+            'thumbnails' => DefaultText::get('image_viewer.thumbnails'),
+            'thumbnail' => DefaultText::get('image_viewer.thumbnail', ['index' => ':index', 'total' => ':total']),
         ], $labels);
     }
 

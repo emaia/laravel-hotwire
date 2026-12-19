@@ -6,6 +6,16 @@ Manual steps required when upgrading to a release that introduces a breaking cha
 
 ## Unreleased
 
+### Built-in interface text follows the application locale
+
+Components now translate their built-in text through `hotwire::ui` (see [Translations](translations.md)). An app whose
+locale is `pt_BR` sees the Portuguese text without changes; other locales keep the English text through the fallback
+locale. Props passed by the view are unaffected.
+
+Copy Button and Lazy Image used JSON keys (`Copy`, `Copied`, `Loading image…`, `Image unavailable`). Move translations
+of those keys to `lang/vendor/hotwire/{locale}/ui.php` under `copy_button` and `lazy_image`, or keep passing `label`
+and `labels`.
+
 ### Overlays keep their rendering and style state on the parts that move
 
 Modal, Alert Dialog, Drawer, Sheet and Image Viewer now start moving in the frame after the click, even around long

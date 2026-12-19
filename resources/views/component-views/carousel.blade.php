@@ -57,7 +57,7 @@
                 'data-slot' => $previousButtonSlotName,
                 "data-{$controller}-target" => 'prevButton',
                 'data-action' => "{$controller}#prev",
-                'aria-label' => 'Previous',
+                'aria-label' => __('hotwire::ui.carousel.previous'),
                 'class' => $navClass,
             ], ($prev_button ?? new ComponentSlot)->attributes, protectedPrefixes: ["data-{$controller}-target"]);
 
@@ -66,7 +66,7 @@
                 'data-slot' => $nextButtonSlotName,
                 "data-{$controller}-target" => 'nextButton',
                 'data-action' => "{$controller}#next",
-                'aria-label' => 'Next',
+                'aria-label' => __('hotwire::ui.carousel.next'),
                 'class' => $navClass,
             ], ($next_button ?? new ComponentSlot)->attributes, protectedPrefixes: ["data-{$controller}-target"]);
         @endphp

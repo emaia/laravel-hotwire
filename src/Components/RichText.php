@@ -5,6 +5,7 @@ namespace Emaia\LaravelHotwire\Components;
 use Emaia\LaravelHotwire\Components\BaseComponent as Component;
 use Emaia\LaravelHotwire\Components\Concerns\StripsNullProps;
 use Emaia\LaravelHotwire\Support\ComponentId;
+use Emaia\LaravelHotwire\Support\DefaultText;
 use Emaia\LaravelHotwire\Support\FieldKey;
 use Emaia\LaravelHotwire\Support\StimulusIdentifier;
 use Illuminate\Contracts\Support\Htmlable;
@@ -111,7 +112,9 @@ class RichText extends Component
     {
         return array_values(array_filter(
             array_map(
-                fn (string $button): ?array => self::TOOLBAR_BUTTONS[$button] ?? null,
+                fn (string $button): ?array => isset(self::TOOLBAR_BUTTONS[$button])
+                    ? array_replace(self::TOOLBAR_BUTTONS[$button], ['label' => DefaultText::get('rich_text.'.str_replace('-', '_', $button))])
+                    : null,
                 $this->toolbarButtonKeys(),
             )
         ));

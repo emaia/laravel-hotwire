@@ -65,6 +65,7 @@ For lean installs, CI flags and loader details, see [Advanced installation](docs
 | [**Frame-backed modals**](docs/recipes/server-driven-modals.md)     | Shared modal hosts driven by Turbo Frames and regular Blade responses             |
 | [**Stimulus helpers**](docs/stimulus-helpers.md)                    | Fluent helpers for controllers, actions, targets, values, classes and outlets     |
 | [**Styling and theming**](docs/theming.md)                          | Semantic tokens, preset hooks, dark mode and application overrides                |
+| [**Translations**](docs/translations.md)                            | Built-in interface text in English and Portuguese, and how to change or add it    |
 | [**Extending controllers**](docs/extending-controllers.md)          | Subclass package controllers or publish their source for customization            |
 | [**Recipes**](docs/recipes/readme.md)                               | Practical patterns for Turbo, overlays, forms, streams and component composition  |
 | [**Registry**](docs/registry.md)                                    | Catalog metadata, categories, dependencies, docs paths and styling hooks          |

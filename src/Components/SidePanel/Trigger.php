@@ -4,6 +4,7 @@ namespace Emaia\LaravelHotwire\Components\SidePanel;
 
 use Emaia\LaravelHotwire\Components\BaseComponent as Component;
 use Emaia\LaravelHotwire\Components\SidePanel;
+use Emaia\LaravelHotwire\Support\DefaultText;
 use Emaia\LaravelHotwire\Support\StimulusAttributes;
 use Emaia\LaravelHotwire\Support\StimulusIdentifier;
 use Illuminate\View\ComponentAttributeBag;
@@ -13,7 +14,9 @@ class Trigger extends Component
 {
     public function __construct(
         public string $label = 'Toggle Side Panel',
-    ) {}
+    ) {
+        $this->label = DefaultText::translate($this->label, 'side_panel.toggle');
+    }
 
     public function render()
     {

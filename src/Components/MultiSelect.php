@@ -6,6 +6,7 @@ use Emaia\LaravelHotwire\Components\BaseComponent as Component;
 use Emaia\LaravelHotwire\Components\Concerns\StripsNullProps;
 use Emaia\LaravelHotwire\Support\AutoSubmit;
 use Emaia\LaravelHotwire\Support\ComponentId;
+use Emaia\LaravelHotwire\Support\DefaultText;
 use Emaia\LaravelHotwire\Support\FieldContext;
 use Emaia\LaravelHotwire\Support\FieldKey;
 use Emaia\LaravelHotwire\Support\OptionPairs;
@@ -71,6 +72,12 @@ class MultiSelect extends Component
         public bool|string $autoSubmit = false,
         public int|string|null $autoSubmitDelay = null,
     ) {
+        $this->placeholder = DefaultText::translate($this->placeholder, 'multi_select.placeholder');
+        $this->searchPlaceholder = DefaultText::translate($this->searchPlaceholder, 'multi_select.search');
+        $this->emptyText = DefaultText::translate($this->emptyText, 'multi_select.empty');
+        $this->selectAllText = DefaultText::translate($this->selectAllText, 'multi_select.select_all');
+        $this->deselectAllText = DefaultText::translate($this->deselectAllText, 'multi_select.clear_all');
+        $this->listAllMoreText = DefaultText::translate($this->listAllMoreText, 'multi_select.more');
         if (is_object($this->id)) {
             $this->id = app(ComponentId::class)->resolve($this->id, 'hw-multi-select', 'multi-select');
         }

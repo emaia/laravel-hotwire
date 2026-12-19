@@ -3,6 +3,7 @@
 namespace Emaia\LaravelHotwire\Components;
 
 use Emaia\LaravelHotwire\Components\BaseComponent as Component;
+use Emaia\LaravelHotwire\Support\DefaultText;
 use InvalidArgumentException;
 
 class VideoEmbed extends Component
@@ -24,7 +25,7 @@ class VideoEmbed extends Component
         public bool $privacy = false,
     ) {
         $this->url = trim($url);
-        $this->title = trim($title) !== '' ? trim($title) : 'Embedded media';
+        $this->title = DefaultText::translate(trim($title) !== '' ? trim($title) : 'Embedded media', 'video_embed.title');
         $this->ratio = $this->normalizeRatio($ratio);
         $this->loading = strtolower(trim($loading));
 

@@ -56,7 +56,7 @@
                 @if ($elementAction) data-action="{!! $elementAction !!}" @endif
                 @if ($autoSubmitDelayParam !== null) data-auto-submit-delay-param="{{ $autoSubmitDelayParam }}" @endif
             />
-            <span data-slot="{{ $itemContentSlotName }}">{{ $checkboxGroupSelectAllLabel ?: 'Select all' }}</span>
+            <span data-slot="{{ $itemContentSlotName }}">{{ $checkboxGroupSelectAllLabel ?: __('hotwire::ui.checkbox_group.select_all') }}</span>
         </label>
     @endif
 

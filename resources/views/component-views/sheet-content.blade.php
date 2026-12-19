@@ -74,7 +74,7 @@
             type="button"
             data-slot="{{ $closeIconSlotName }}"
             data-action="sheet#close"
-            aria-label="Close sheet"
+            aria-label="{{ __('hotwire::ui.sheet.close') }}"
         >
             <x-hw::icon name="x" />
         </button>

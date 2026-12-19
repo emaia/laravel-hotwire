@@ -59,7 +59,7 @@
         <div
             data-slot="{{ $toolbarSlotName }}"
             role="toolbar"
-            aria-label="Formatting"
+            aria-label="{{ __('hotwire::ui.rich_text.toolbar') }}"
             data-controller="rich-text-toolbar"
             data-rich-text-toolbar-editor-value="{{ $outletSelector }}"
         >
