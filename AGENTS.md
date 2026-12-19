@@ -458,6 +458,9 @@ Every PR that introduces a new component or controller must include:
   identities.
 - `_overlay_presentation.js` — apply size/side per opening, preserve only managed presentation during morph and restore
   host defaults without overwriting unrelated styles.
+- `_submit_busy.js` — installed by the generated loader; marks the submitter Turbo reports with `data-busy` for Buttons
+  rendered with `busy`, honouring `data-busy-delay`, and releases it on submit end, before cache and for removed
+  submitters. Never infer the submitter from the form's `aria-busy` or the button's `disabled`.
 
 ## Controller auto-loading
 

@@ -40,22 +40,36 @@ Use `data-icon` when the spinner sits next to a label so button and badge spacin
 </hw:badge>
 ```
 
-## Conditional Display
+## Busy indicators
 
-The spinner has no built-in visibility behavior — it always renders. Hide or show it with your own CSS, typically tied
-to `aria-busy` on a parent element:
+Without props the spinner always renders. `busy-when` shows it only while a busy state Turbo already announces is
+active:
+
+| Value   | Shown while                                                              |
+|---------|--------------------------------------------------------------------------|
+| `form`  | the closest `<form>` submits (`aria-busy="true"`)                        |
+| `frame` | the closest `<turbo-frame>` loads (`aria-busy="true"`)                   |
+| `visit` | Turbo visits another page (`aria-busy="true"` on `<html>`)               |
+| `self`  | the spinner itself carries `aria-busy="true"`, for application-set state |
 
 ```blade
-<button type="submit" aria-busy="false">
-    Save
-    <hw:spinner class="hidden aria-busy:block" />
-</button>
+<form method="post" action="/codes/verify">
+    <hw:input-otp name="code" auto-submit />
+    <hw:spinner busy-when="form" />
+</form>
+
+<turbo-frame id="results">
+    <hw:spinner busy-when="frame" />
+    ...
+</turbo-frame>
 ```
 
-Turbo automatically toggles `aria-busy="true"` on forms during submission, so the spinner appears while the request is
-in flight and disappears when the response arrives.
+Turbo marks the form, frame or page rather than the control that started the request, so these indicators describe an
+area. For the button that submits a form, use [`<hw:button busy>`](./button.md#busy-state-while-submitting), which also
+covers a submitter outside its form. Other unknown values fail at render.
 
 ## Styling hooks
 
 - `data-slot="spinner"`
+- `data-busy-when="form|frame|visit|self"` when `busy-when` is set
 - `data-icon="inline-start|inline-end"`

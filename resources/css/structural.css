@@ -1597,6 +1597,61 @@ html[data-reveal="off"] [data-reveal-armed] {
 }
 
 /*
+ * --- Busy state ---
+ *
+ * A submit Button rendered with `busy` keeps its content in `button-content`, which takes no box
+ * until the submit tracker marks the button `data-busy`. With a leading `data-icon="inline-start"`
+ * the spinner takes the icon's place and the label stays; otherwise the content stays in the flow
+ * at no opacity, keeping the width, and the spinner sits centred over it. The mark changes only on
+ * the submitting button, so selecting its two children through it restyles nothing else. A Spinner
+ * with `busy-when` shows only while the form, frame or page it names is busy.
+ */
+
+@layer components {
+    [data-busy-layout] > [data-slot="button-content"] {
+        display: contents;
+    }
+
+    [data-busy-layout] > [data-button-spinner] {
+        display: none;
+    }
+
+    [data-busy-layout][data-busy]:is([data-busy-layout="overlay"], :not(:has(> [data-slot="button-content"] > [data-icon="inline-start"]))) {
+        position: relative;
+    }
+
+    [data-busy-layout][data-busy]:is([data-busy-layout="overlay"], :not(:has(> [data-slot="button-content"] > [data-icon="inline-start"]))) > [data-slot="button-content"] {
+        display: inline-flex;
+        align-items: center;
+        gap: inherit;
+        opacity: 0;
+    }
+
+    [data-busy-layout][data-busy]:is([data-busy-layout="overlay"], :not(:has(> [data-slot="button-content"] > [data-icon="inline-start"]))) > [data-button-spinner] {
+        display: block;
+        position: absolute;
+        inset: 0;
+        margin: auto;
+    }
+
+    [data-busy-layout="auto"][data-busy]:has(> [data-slot="button-content"] > [data-icon="inline-start"]) > [data-slot="button-content"] > [data-icon="inline-start"] {
+        display: none;
+    }
+
+    [data-busy-layout="auto"][data-busy]:has(> [data-slot="button-content"] > [data-icon="inline-start"]) > [data-button-spinner] {
+        display: block;
+        order: -1;
+    }
+
+    [data-busy-when="form"]:not(form[aria-busy="true"] *),
+    [data-busy-when="frame"]:not(turbo-frame[aria-busy="true"] *),
+    [data-busy-when="visit"]:not(html[aria-busy="true"] *),
+    [data-busy-when="self"]:not([aria-busy="true"]) {
+        display: none;
+    }
+}
+
+/*
  * --- Back to top mechanics ---
  *
  * Visibility is package state. The preset still owns offsets, stacking, surface treatment and the

@@ -28,6 +28,15 @@ it('installs snapshot normalization before registering any lazy controllers', fu
         ->toBeLessThan(strpos($content, 'registerControllers(Stimulus,'));
 });
 
+it('installs the submit busy tracker before registering any lazy controllers', function () {
+    $content = LoaderStub::generate($this->registry, []);
+
+    expect($content)->toContain('import { installSubmitBusy } from "../../../vendor/emaia/laravel-hotwire/resources/js/controllers/_submit_busy.js";')
+        ->toContain('installSubmitBusy(document);')
+        ->and(strpos($content, 'installSubmitBusy(document);'))
+        ->toBeLessThan(strpos($content, 'registerControllers(Stimulus,'));
+});
+
 it('emits the auto-generated marker as the first line', function () {
     $content = LoaderStub::generate($this->registry);
 

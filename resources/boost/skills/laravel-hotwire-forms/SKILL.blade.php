@@ -136,6 +136,18 @@ status such as 422; do not return a successful 200 HTML response to a failed POS
 {!! $close('form') !!}
 ```
 
+## Submit feedback
+
+Give a submit button `busy` to show a spinner while its form submits, instead of hand-writing `form-busy:` classes. A
+leading `data-icon="inline-start"` icon is replaced by the spinner and the label stays; otherwise the content hides in
+place. It also works for a submitter outside its form (`form="id"`). A form submitted without a button, such as an
+auto-submitting field, marks no button: place a spinner with `busy-when="form"` instead.
+
+```blade
+{!! $open('button', 'type="submit" busy') !!}Save{!! $close('button') !!}
+{!! $self('spinner', 'busy-when="form"') !!}
+```
+
 ## Multistep forms
 
 Give each step its own GET page and POST action inside one stable Frame. Add `advance` when step navigation should push

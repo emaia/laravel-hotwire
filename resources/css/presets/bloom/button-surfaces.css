@@ -22,4 +22,6 @@
         :where(:scope, :scope *):is([data-slot="button"], [data-slot="attachment-action"], [data-slot="modal-trigger"], [data-slot="modal-close"], [data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"], [data-slot="hover-card-trigger"], [data-slot="color-scheme-toggle"], [data-slot="back-to-top"], [data-slot="read-more-trigger"])[data-variant="outline"] { @apply border-input bg-input/30 hover:bg-input/50; }
         :where(:scope, :scope *):is([data-slot="button"], [data-slot="attachment-action"], [data-slot="modal-trigger"], [data-slot="modal-close"], [data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"], [data-slot="hover-card-trigger"], [data-slot="color-scheme-toggle"], [data-slot="back-to-top"], [data-slot="read-more-trigger"])[data-variant="ghost"] { @apply hover:bg-muted/50; }
     }
+    /* The submit tracker's busy button stays disabled, but shows its spinner at full strength. */
+    :is([data-slot="button"], [data-slot="attachment-action"], [data-slot="modal-trigger"], [data-slot="modal-close"], [data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"], [data-slot="hover-card-trigger"], [data-slot="color-scheme-toggle"], [data-slot="back-to-top"], [data-slot="read-more-trigger"])[data-busy] { @apply opacity-100; }
 }
