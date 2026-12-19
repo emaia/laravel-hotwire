@@ -158,6 +158,16 @@ it('projects the Alert Dialog family slot contract from its component class', fu
     ]);
 });
 
+it('projects the Button busy content slot contract from its component class', function () {
+    expect(Button::SLOTS)->toBe([
+        'root' => ['name' => 'button', 'kind' => 'visual'],
+        'content' => ['name' => 'button-content', 'kind' => 'structural'],
+    ])->and(HotwireRegistry::make()->component('button')->styling->slots)->toBe([
+        'button' => 'visual',
+        'button-content' => 'structural',
+    ]);
+});
+
 it('projects singleton primitive slot contracts from their component classes', function (string $key, string $class, string $name, string $kind) {
     $catalog = require __DIR__.'/../../src/Registry/catalog.php';
 
@@ -172,7 +182,6 @@ it('projects singleton primitive slot contracts from their component classes', f
     'aspect ratio' => ['aspect-ratio', AspectRatio::class, 'aspect-ratio', 'structural'],
     'back to top' => ['back-to-top', BackToTop::class, 'back-to-top', 'visual'],
     'badge' => ['badge', Badge::class, 'badge', 'visual'],
-    'button' => ['button', Button::class, 'button', 'visual'],
     'checkbox' => ['checkbox', Checkbox::class, 'checkbox', 'visual'],
     'icon' => ['icon', Icon::class, 'icon', 'visual'],
     'map' => ['map', Map::class, 'map', 'visual'],

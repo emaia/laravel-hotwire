@@ -219,6 +219,58 @@ milliseconds. See [copy confirmation](../controllers/copy-to-clipboard.md#with-a
 When `tooltip` is active, configure tooltip values through Button props. Raw `data-tooltip-*` attributes are reserved for
 the internal controller wiring and are ignored in favour of the explicit props.
 
+## Busy state while submitting
+
+`busy` shows a spinner on a submit Button while its Turbo form submits, with no classes to coordinate:
+
+```blade
+{{-- A leading icon: the spinner takes its place and the label stays --}}
+<hw:button type="submit" busy>
+    <hw:icon name="check" data-icon="inline-start" />
+    Save
+</hw:button>
+
+{{-- No leading icon, or an icon-only button: the content hides and the spinner sits centred --}}
+<hw:button type="submit" busy>Sign in</hw:button>
+
+{{-- Hide the content even when the button has a leading icon --}}
+<hw:button type="submit" busy="overlay">
+    <hw:icon name="send" data-icon="inline-start" />
+    Send
+</hw:button>
+```
+
+The package's generated controller loader installs a small tracker that marks the button Turbo reports as the
+submitter with `data-busy` until the submission ends, after an error, or before Turbo caches the page. Because it follows
+the submitter Turbo reports, it works for:
+
+- a submitter outside its form (`form="settings"`), such as a Save button in a page header;
+- forms with several submit buttons: only the one that was pressed shows the spinner;
+- a button that was already disabled for another reason: it never shows a spinner it did not start.
+
+Either layout keeps the button's width and its accessible name; the spinner is decorative, and the form's `aria-busy`
+remains the announcement of the pending request. Turbo still disables the submitter as usual.
+
+Set `busy-delay` (milliseconds) to show the spinner only for submissions that take longer, or
+`hotwire.button.busy_delay` for every busy Button. Content and spinner swap together, so a fast submission never
+changes the button:
+
+```blade
+<hw:button type="submit" busy :busy-delay="150">Save</hw:button>
+```
+
+Limitations:
+
+- `busy` needs `type="submit"` and renders a `<button>`; links and other buttons fail at render. Busy links that start
+  a frame navigation or visit are not supported yet.
+- It cannot combine with `data-turbo-submits-with`, which replaces the button content while it submits.
+- A form submitted without a submitter, such as `form.requestSubmit()` from an auto-submitting field or Input OTP,
+  marks no button. Show progress there with [`<hw:spinner busy-when="form" />`](./spinner.md#busy-indicators).
+- The icon layout recognises only a direct `data-icon="inline-start"` child. A spinner at the button's icon size
+  replaces it, so an icon with a custom size changes the button's width by the difference.
+- Re-run `php artisan hotwire:install` (or `hotwire:check --fix`) after upgrading so the loader installs the tracker;
+  `hotwire:check` reports a loader generated before it.
+
 ## Rendering as a different tag
 
 By default the component renders `<button>`. Pass `as="a"` to render an anchor with the same look — useful when the action navigates to a different page:
@@ -256,6 +308,8 @@ button `type` is likewise restricted to `button`, `submit`, or `reset`.
 | `tooltip-enabled-when`     | `string\|null`                | `null`      | Set `data-tooltip-enabled-when-value` when `tooltip` is active.                                                                                                               |
 | `tooltip-manual`           | `bool`                        | `false`     | Open the tooltip only through `tooltip#show`, not on hover or focus.                                                                                                          |
 | `tooltip-auto-close-after` | `int\|null`                   | `null`      | Close a manual tooltip after this many milliseconds.                                                                                                                          |
+| `busy`                     | `bool\|string`                | `false`     | Show a spinner while this submit button's form submits: `true` picks the layout from a leading icon, `"overlay"` always hides the content. See [Busy state](#busy-state-while-submitting). |
+| `busy-delay`               | `int\|null`                   | config      | Milliseconds before the busy swap; defaults to `hotwire.button.busy_delay` (0).                                                                                               |
 | `stimulus`                 | `Htmlable\|null`              | `null`      | Optional Stimulus binding from `stimulus()`, `stimulus_controller()`, `stimulus_action()` or `stimulus_target()`. Pass via `:stimulus="..."`; merged with regular attributes. |
 
 All other HTML attributes (`id`, `name`, `disabled`, `aria-*`, `data-*`, `href`, `target`, `class`) pass through to the rendered element. Package styling is not emitted as inline classes; presets target the data attributes below.
@@ -269,6 +323,12 @@ Every rendered button carries:
 - `data-size="<size>"`
 
 Useful for app CSS hooks (`[data-variant="destructive"]:focus { ... }`) and automated tests that target a button without depending on Tailwind class strings.
+
+A Button rendered with `busy` also carries:
+
+- `data-busy-layout="auto|overlay"`
+- `data-busy` while its submission is in flight
+- `data-slot="button-content"` around the content, a structural wrapper that takes no box until the overlay layout hides it
 
 ## Already integrated in shipped components
 

@@ -48,4 +48,19 @@ return [
         'messages' => [],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Button Busy Delay
+    |--------------------------------------------------------------------------
+    |
+    | Milliseconds a submit Button rendered with `busy` waits before showing
+    | its spinner, so submissions that finish sooner never swap the content.
+    | The `busy-delay` prop takes precedence.
+    |
+    */
+
+    'button' => [
+        'busy_delay' => 0,
+    ],
+
 ];

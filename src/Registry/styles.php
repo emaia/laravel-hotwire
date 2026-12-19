@@ -253,7 +253,7 @@ return [
         'sidebar' => $module(['sidebar']),
         'skeleton' => $module(['skeleton']),
         'slider' => $module(['slider']),
-        'spinner' => $module(['spinner']),
+        'spinner' => $module(['spinner', 'button']),
         'switch' => $module(['switch']),
         'table' => $module(['table']),
         'tabs' => $module(['tabs']),

@@ -14,6 +14,9 @@
         $overlaySize,
     );
     $opensOverlay = $presentation['family'] !== null || $overlayReturn !== null;
+    if ($busyLayout !== null && $attributes->has('data-turbo-submits-with')) {
+        throw new InvalidArgumentException('Button [busy] cannot combine with data-turbo-submits-with, which replaces the button content while it submits.');
+    }
     if ($opensOverlay && (! $isAnchor || (! $disabled && ($resolvedFrame === null || ! $attributes->get('href'))))) {
         throw new InvalidArgumentException('Overlay options require a framed anchor button.');
     }
@@ -40,11 +43,18 @@
         'data-tooltip-enabled-when-value' => $hasTooltip ? $tooltipEnabledWhen : null,
         'data-tooltip-manual-value' => $hasTooltip && $tooltipManual ? 'true' : null,
         'data-tooltip-auto-close-after-value' => $hasTooltip ? $tooltipAutoCloseAfter : null,
-    ], $attributes, $stimulus, except: ['type', 'href', 'disabled', 'aria-disabled', 'tabindex', 'frame', 'data-turbo-frame', 'hotkey', 'tooltip', 'tooltip-side', 'tooltip-align', 'tooltip-motion', 'tooltip-enabled-when', 'tooltip-manual', 'tooltip-auto-close-after', 'data-tooltip-content-value', 'overlay', 'overlay-side', 'overlay-size', 'overlay-return', 'data-overlay-return-to'], protectedPrefixes: $buttonProtectedPrefixes);
+        'data-busy-layout' => $busyLayout,
+        'data-busy-delay' => $busyDelayValue,
+    ], $attributes, $stimulus, except: ['busy', 'busy-delay', 'type', 'href', 'disabled', 'aria-disabled', 'tabindex', 'frame', 'data-turbo-frame', 'hotkey', 'tooltip', 'tooltip-side', 'tooltip-align', 'tooltip-motion', 'tooltip-enabled-when', 'tooltip-manual', 'tooltip-auto-close-after', 'data-tooltip-content-value', 'overlay', 'overlay-side', 'overlay-size', 'overlay-return', 'data-overlay-return-to'], protectedPrefixes: $buttonProtectedPrefixes);
 @endphp
 
 <{{ $as }} {{ $buttonAttributes }}>
-    {{ $slot }}
+    @if ($busyLayout !== null)
+        <span data-slot="{{ $contentSlotName }}">{{ $slot }}</span>
+        <x-hw::spinner data-button-spinner role="presentation" aria-hidden="true" aria-label="" />
+    @else
+        {{ $slot }}
+    @endif
     @if ($hasTooltip)
         <x-hw::tooltip>{{ $tooltip }}</x-hw::tooltip>
     @endif

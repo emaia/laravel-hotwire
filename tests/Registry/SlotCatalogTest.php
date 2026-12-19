@@ -184,6 +184,7 @@ it('classifies presentation-free and controller-owned slots as structural', func
         'alert-dialog',
         'alert-dialog-trigger',
         'aspect-ratio',
+        'button-content',
         'carousel-viewport',
         'carousel-container',
         'carousel-nav-wrapper',

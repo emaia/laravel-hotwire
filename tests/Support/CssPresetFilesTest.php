@@ -550,12 +550,13 @@ it('resolves migrated integrations to exact canonical visual sources', function 
     expect(app(CssPresetFiles::class)->sourceForSelection('nova', $components)?->visualStylesheetPaths())
         ->toBe($expected);
 })->with([
-    'Button with Tooltip' => [
+    'Button with Tooltip and busy Spinner' => [
         ['button'],
         [
             'presets/nova/button-surfaces.css',
             'presets/nova/floating-presence.css',
             'presets/nova/kbd.css',
+            'presets/nova/spinner.css',
             'presets/nova/tooltip.css',
         ],
     ],

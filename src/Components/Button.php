@@ -7,12 +7,16 @@ use Emaia\LaravelHotwire\Support\FrameTarget;
 use Emaia\LaravelHotwire\Support\OverlayReturnRegion;
 use Emaia\LaravelHotwire\Support\PolymorphicTag;
 use Illuminate\Contracts\Support\Htmlable;
+use InvalidArgumentException;
 
 class Button extends Component
 {
     public const array SLOTS = [
         'root' => ['name' => 'button', 'kind' => 'visual'],
+        'content' => ['name' => 'button-content', 'kind' => 'structural'],
     ];
+
+    private const array BUSY_LAYOUTS = ['auto', 'overlay'];
 
     public function __construct(
         public string $variant = 'default',
@@ -34,6 +38,9 @@ class Button extends Component
         public ?string $overlayReturn = null,
         public bool $tooltipManual = false,
         public ?int $tooltipAutoCloseAfter = null,
+        // Appended after the existing props: an earlier slot shifts every positional argument.
+        public bool|string $busy = false,
+        public ?int $busyDelay = null,
     ) {
         $this->frame = FrameTarget::normalize($this->frame);
         $this->as = PolymorphicTag::normalize($this->as, ['button', 'a'], 'button');
@@ -41,6 +48,7 @@ class Button extends Component
         if ($overlayReturn !== null) {
             OverlayReturnRegion::name($overlayReturn);
         }
+        $this->validateBusy();
     }
 
     public function render()
@@ -55,8 +63,50 @@ class Button extends Component
         $data['buttonAction'] = $this->buttonAction();
         $data['buttonProtectedPrefixes'] = $this->buttonProtectedPrefixes();
         $data['hasTooltip'] = $this->hasTooltip();
+        $data['busyLayout'] = $this->busyLayout();
+        $data['busyDelayValue'] = $this->busyDelayValue();
+        $data['contentSlotName'] = self::SLOTS['content']['name'];
 
         return $data;
+    }
+
+    private function busyLayout(): ?string
+    {
+        return match ($this->busy) {
+            false => null,
+            true => 'auto',
+            default => strtolower(trim($this->busy)),
+        };
+    }
+
+    private function busyDelayValue(): ?int
+    {
+        if ($this->busyLayout() === null) {
+            return null;
+        }
+
+        $delay = $this->busyDelay ?? config('hotwire.button.busy_delay', 0);
+
+        return is_int($delay) && $delay > 0 ? $delay : null;
+    }
+
+    private function validateBusy(): void
+    {
+        if ($this->busyLayout() === null) {
+            return;
+        }
+
+        if (! in_array($this->busyLayout(), self::BUSY_LAYOUTS, true)) {
+            throw new InvalidArgumentException('Button [busy] must be true or "overlay".');
+        }
+
+        if ($this->as !== 'button' || $this->type !== 'submit') {
+            throw new InvalidArgumentException('Button [busy] requires a <button type="submit">; links and other buttons do not submit a form.');
+        }
+
+        if ($this->busyDelay !== null && $this->busyDelay < 0) {
+            throw new InvalidArgumentException('Button [busy-delay] must be zero or a positive number of milliseconds.');
+        }
     }
 
     private function buttonController(): ?string
@@ -95,6 +145,7 @@ class Button extends Component
         return array_values(array_filter([
             $this->hasHotkey() ? 'data-hotkey-' : null,
             $this->hasTooltip() ? 'data-tooltip-' : null,
+            $this->busyLayout() !== null ? 'data-busy' : null,
         ]));
     }
 
