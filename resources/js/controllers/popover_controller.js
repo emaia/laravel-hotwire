@@ -16,6 +16,9 @@ const POPOVER_FOCUSABLE_SELECTOR = [
     "[tabindex]:not([tabindex='-1'])",
 ].join(",");
 const TRIGGER_KEY_ATTRIBUTE = "data-hotwire-popover-trigger-key";
+const TRIGGER_STATE_ATTRIBUTES = new Set(["aria-expanded", "data-popover-state", TRIGGER_KEY_ATTRIBUTE]);
+const CONTENT_STATE_ATTRIBUTES = new Set(["hidden", "inert", "aria-hidden", "data-state", "data-presence"]);
+const CONTENT_OPEN_ATTRIBUTES = new Set(["style", "popover", "data-hotwire-top-layer", "data-hotwire-top-layer-popover"]);
 
 export default class extends Controller {
     static targets = ["trigger", "content"];
@@ -37,6 +40,7 @@ export default class extends Controller {
         this.onDocumentFocusIn = this.onDocumentFocusIn.bind(this);
         this.onFocusReturn = this.onFocusReturn.bind(this);
         this.closeForCache = this.closeForCache.bind(this);
+        this.preserveStateDuringMorph = this.preserveStateDuringMorph.bind(this);
         this.activeTrigger = null;
         this.focusedTrigger = null;
         this.contentHasFocus = false;
@@ -64,6 +68,7 @@ export default class extends Controller {
         document.addEventListener("focusin", this.onDocumentFocusIn);
         document.addEventListener("turbo:before-cache", this.closeForCache);
         this.element.addEventListener("hotwire:focus-return", this.onFocusReturn);
+        this.element.addEventListener("turbo:before-morph-attribute", this.preserveStateDuringMorph);
 
         this.syncState();
         if (this.hasContentTarget && this.presenceElement !== this.contentTarget) this.setupContent(this.contentTarget);
@@ -75,6 +80,7 @@ export default class extends Controller {
         document.removeEventListener("focusin", this.onDocumentFocusIn);
         document.removeEventListener("turbo:before-cache", this.closeForCache);
         this.element.removeEventListener("hotwire:focus-return", this.onFocusReturn);
+        this.element.removeEventListener("turbo:before-morph-attribute", this.preserveStateDuringMorph);
         this.element.removeAttribute("data-hotwire-escape-scope");
         this.focusedTrigger = null;
         this.contentHasFocus = false;
@@ -210,6 +216,25 @@ export default class extends Controller {
         this.presence?.sync(false);
         this.cleanupFloating();
         this.topLayer?.hide();
+    }
+
+    // A morph renders the server's closed markup over the live popover; keep the state this controller owns so an open
+    // popover stays open, positioned and in the top layer while its labels and options still update.
+    preserveStateDuringMorph(event) {
+        const { target } = event;
+        const attributeName = event.detail?.attributeName;
+        let owned = false;
+
+        if (target === this.element) {
+            owned = attributeName === `data-${this.identifier}-open-value` || attributeName === "data-hotwire-escape-scope";
+        } else if (this.triggerTargets.includes(target)) {
+            owned = TRIGGER_STATE_ATTRIBUTES.has(attributeName);
+        } else if (target === this.presenceElement) {
+            owned = CONTENT_STATE_ATTRIBUTES.has(attributeName) ||
+                (this.openValue && CONTENT_OPEN_ATTRIBUTES.has(attributeName));
+        }
+
+        if (owned) event.preventDefault();
     }
 
     rememberTrigger(event) {
