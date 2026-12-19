@@ -109,8 +109,8 @@ trigger.
 
 A Turbo morph (a page refresh with `refresh="morph"`, or a frame rendered with `morphChildren`) keeps an open popover
 open: the controller retains its open state, the trigger's `aria-expanded`, and the content's presence, position,
-resolved placement (`data-side`, `data-align`) and top-layer attributes, while labels, options and other server markup update. A frame that replaces its content renders a
-new popover, which starts closed.
+resolved placement (`data-side`, `data-align`) and top-layer attributes, while labels, options and other server markup
+update. A frame that replaces its content renders a new popover, which starts closed.
 
 ## Motion And Presence
 
