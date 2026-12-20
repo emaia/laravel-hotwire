@@ -103,6 +103,8 @@ return [
         'loading_more' => 'Loading more',
         'loaded' => 'More results loaded',
         'failed' => 'Loading failed',
+        'page_of' => 'Page :current of :last',
+        'summary' => ':first–:last of :total result|:first–:last of :total results',
     ],
     'read_more' => [
         'more' => 'Read more',

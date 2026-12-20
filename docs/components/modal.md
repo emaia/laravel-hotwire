@@ -96,6 +96,9 @@ When the modal is backed by a Turbo Frame, anchor triggers inherit the modal's f
 The `as` prop is trimmed, lowercased, and restricted to `button` or `a`; unsupported values are rejected. Disabled
 anchors omit `href` and receive `aria-disabled="true"` and `tabindex="-1"`.
 
+A button anywhere on the page can open the modal by its `id` with `<hw:button command="open" command-for="…">`; see
+[overlay commands](../overlay-commands.md).
+
 ## Closing a Modal
 
 The X close icon is shown by default. You may hide it with `:close-button="false"`:
@@ -304,6 +307,7 @@ content, and `size="full"` keeps each row at its natural height while the combin
 | `frame`            | `string\|object\|false\|null` | `null`      | Enables dynamic modal content using a Turbo Frame. Objects are resolved with `dom_id()`    |
 | `motion`           | `string`                      | `'default'` | `default` follows CSS motion; `none` disables it                                           |
 | `initial-focus`    | `string`                      | `'auto'`    | `auto`, `dialog`, `first-focusable`, or `none`; invalid values use `auto`                  |
+| `close-when`       | `string\|null`                | `null`      | Media query that closes the modal and keeps it closed while it matches; see [closing at a breakpoint](../overlay-commands.md#closing-at-a-breakpoint) |
 | `stimulus`         | `Htmlable\|null`              | `null`      | Additional Stimulus attributes to merge onto the root element                              |
 | `view-transition`  | `bool`                        | `false`     | Animates successive renders inside the frame host with the View Transitions API            |
 | `aria-label`       | `string\|null`                | `null`      | Authored accessible name routed to the dialog overlay                                      |
@@ -367,7 +371,7 @@ Pass an arbitrary size to set an inline max width on the dialog positioner:
 
 | Event          | Description                                 |
 |----------------|---------------------------------------------|
-| `modal:opened` | Fired after the opening animation completes |
+| `modal:opened` | Fired after the opening animation completes; `detail.trigger` is the element that opened it |
 | `modal:closed` | Fired when the overlay closes; `detail.source` identifies the [origin of the close](./frame-or-page.md#close-event-sources). |
 
 ## Accessibility

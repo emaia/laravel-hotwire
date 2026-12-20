@@ -105,5 +105,5 @@ drawer opens, while `autofocus` runs on connect and affected `turbo:frame-load` 
 
 | Event | When |
 |-------|------|
-| `drawer:opened` | After the open transition completes. |
+| `drawer:opened` | After the open transition completes; `detail.trigger` is the element that opened it. |
 | `drawer:closed` | After the close transition completes. |

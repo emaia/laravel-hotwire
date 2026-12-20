@@ -20,6 +20,9 @@ export function createPresence(element, options = {}) {
     const motionElements = uniqueElements(element, options.motionElements);
     const stateElements = motionElements;
     const movingParts = stateElements.filter((stateElement) => stateElement !== element);
+    // Mirrors carry only the state, for readers such as the identified root of an overlay; never presence or motion.
+    const stateMirrors = uniqueElements(element, options.stateMirrors).filter((mirror) => mirror !== element);
+    stateMirrors.forEach((mirror) => rememberSnapshotState(mirror, { attributes: [stateDataAttribute] }));
     movingParts.forEach((part) => rememberSnapshotState(part, { attributes: [stateDataAttribute, "data-motion", "data-presence"] }));
     copyMotion();
     let phase = element.hidden || state(element, stateAttribute) !== "open" ? "closed" : "open";
@@ -181,6 +184,7 @@ export function createPresence(element, options = {}) {
 
     function writeState(value) {
         stateElements.forEach((stateElement) => setState(stateElement, stateAttribute, value));
+        stateMirrors.forEach((mirror) => setState(mirror, stateAttribute, value));
     }
 
     function applyStableState(open) {

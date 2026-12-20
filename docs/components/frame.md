@@ -107,6 +107,31 @@ clamped to the new document height:
 </hw:frame>
 ```
 
+## Listings
+
+Three options make a filtered, paginated list inside a frame comfortable to use:
+
+```blade
+<hw:frame id="results" advance keep-focus scroll-top="h1" loading-state>
+    <hw:form method="GET" :action="route('properties.index')" frame="results" auto-submit>
+        ...
+    </hw:form>
+
+    <div class="in-data-loading:opacity-50">
+        <h1>{{ $properties->total() }} properties</h1>
+        ...
+    </div>
+
+    <hw:pagination :paginator="$properties" />
+</hw:frame>
+```
+
+- `keep-focus` keeps the visitor on the field or filter they were using. See [Keep Focus](../controllers/turbo/keep-focus.md).
+- `scroll-top` brings visitors to the top of the list after a link, such as the next page, loads new content. Pass a
+  selector to stop at an element inside the frame. See [Scroll Top](../controllers/turbo/scroll-top.md).
+- `loading-state` marks the frame with `data-loading` until the new content appears, for dimming the current list. See
+  [Loading State](../controllers/turbo/loading-state.md).
+
 ## Props
 
 | Prop              | Type                 | Default | Description                                                              |
@@ -124,6 +149,9 @@ clamped to the new document height:
 | `poll-interval`   | `int\|null`          | `null`  | Polling interval in milliseconds; controller default is `5000`           |
 | `view-transition` | `bool\|string`       | `false` | Mounts the `turbo--view-transition` controller on the frame              |
 | `preserve-scroll` | `bool\|string`       | `false` | Mounts the `turbo--preserve-scroll` controller on the frame              |
+| `keep-focus`      | `bool\|string`       | `false` | Mounts the `turbo--keep-focus` controller on the frame                   |
+| `scroll-top`      | `bool\|string`       | `false` | Mounts `turbo--scroll-top`; a selector sets where it scrolls to          |
+| `loading-state`   | `bool\|string`       | `false` | Mounts the `turbo--loading-state` controller on the frame                |
 
 Any other HTML attribute (`class`, `data-*`, `aria-*`, `disabled`, `busy`, `complete`, `refresh`) passes through to the
 `<turbo-frame>` element. Boolean alias props do not render as HTML attributes.
@@ -132,7 +160,8 @@ Any other HTML attribute (`class`, `data-*`, `aria-*`, `disabled`, `busy`, `comp
 `autoscroll="false"`. The component omits false-like string values (`"false"`, `"0"`, `"off"`, `"no"`) so bound config
 values can safely disable it.
 
-`action` and boolean alias props (`lazy`, `advance`, `replace`, `poll`, `view-transition`, `preserve-scroll`) also treat
+`action` and boolean alias props (`lazy`, `advance`, `replace`, `poll`, `view-transition`, `preserve-scroll`,
+`keep-focus`, `scroll-top`, `loading-state`) also treat
 those false-like strings as disabled, which keeps environment/config-driven values from accidentally enabling the
 behavior.
 

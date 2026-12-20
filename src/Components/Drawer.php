@@ -51,6 +51,8 @@ class Drawer extends Component
         public ?string $ariaDescription = null,
         public ?string $ariaDescribedby = null,
         public string $initialFocus = 'auto',
+        // Appended after the existing props: an earlier slot shifts every positional argument.
+        public ?string $closeWhen = null,
     ) {
         $this->frame = FrameTarget::normalize($this->frame);
         $this->id = app(ComponentId::class)->resolve($this->id, 'hw-drawer', 'drawer', $this->frame);
@@ -123,6 +125,7 @@ class Drawer extends Component
             $data['ariaDescription'],
             $data['ariaDescribedby'],
             $data['initialFocus'],
+            $data['closeWhen'],
         );
 
         return $data;
@@ -141,6 +144,7 @@ class Drawer extends Component
                 'data-drawer-close-on-escape-value' => $this->closeOnEscape ? 'true' : 'false',
                 'data-drawer-close-on-click-outside-value' => $this->closeOnClickOutside ? 'true' : 'false',
                 'data-drawer-initial-focus-value' => $this->initialFocus,
+                'data-drawer-close-when-value' => $this->closeWhen(),
                 'data-drawer-lock-scroll-class' => 'overflow-hidden',
                 'data-action' => 'turbo:before-cache@window->drawer#closeForCache',
                 'style' => $this->style(),
@@ -169,5 +173,12 @@ class Drawer extends Component
             'bottom' => 'down',
             default => $direction,
         };
+    }
+
+    private function closeWhen(): ?string
+    {
+        $query = trim((string) $this->closeWhen);
+
+        return $query === '' ? null : $query;
     }
 }

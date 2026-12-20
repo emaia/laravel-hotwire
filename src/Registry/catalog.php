@@ -528,8 +528,15 @@ return [
             'view' => 'hotwire::component-views.frame',
             'docs' => 'docs/components/frame.md',
             'category' => 'turbo',
-            'description' => 'Turbo Frame with lazy loading, history control, polling, transitions and scroll preservation',
-            'controllers' => ['turbo--polling', 'turbo--view-transition', 'turbo--preserve-scroll'],
+            'description' => 'Turbo Frame with lazy loading, history control, polling, transitions, scroll and focus handling, and a loading mark',
+            'controllers' => [
+                'turbo--polling',
+                'turbo--view-transition',
+                'turbo--preserve-scroll',
+                'turbo--keep-focus',
+                'turbo--scroll-top',
+                'turbo--loading-state',
+            ],
             'styling' => [
                 'slots' => $slots(),
             ],
@@ -1781,6 +1788,18 @@ return [
             'category' => 'turbo',
             'description' => 'Sends the Turbo Frame source URL with same-frame form submissions',
         ],
+        'turbo--keep-focus' => [
+            'source' => 'resources/js/controllers/turbo/keep_focus_controller.js',
+            'docs' => 'docs/controllers/turbo/keep-focus.md',
+            'category' => 'turbo',
+            'description' => 'Restores the focused control after a Turbo Frame re-renders it',
+        ],
+        'turbo--loading-state' => [
+            'source' => 'resources/js/controllers/turbo/loading_state_controller.js',
+            'docs' => 'docs/controllers/turbo/loading-state.md',
+            'category' => 'turbo',
+            'description' => 'Marks a Turbo Frame with data-loading from its request until the new content renders',
+        ],
         'turbo--morph-guard' => [
             'source' => 'resources/js/controllers/turbo/morph_guard_controller.js',
             'docs' => 'docs/controllers/turbo/morph-guard.md',
@@ -1804,6 +1823,12 @@ return [
             'docs' => 'docs/controllers/turbo/progress.md',
             'category' => 'turbo',
             'description' => 'Shows the Turbo progress bar for Turbo Frame and Turbo Stream requests',
+        ],
+        'turbo--scroll-top' => [
+            'source' => 'resources/js/controllers/turbo/scroll_top_controller.js',
+            'docs' => 'docs/controllers/turbo/scroll-top.md',
+            'category' => 'turbo',
+            'description' => 'Scrolls to the top of a Turbo Frame after a link loads new content into it',
         ],
         'turbo--view-transition' => [
             'source' => 'resources/js/controllers/turbo/view_transition_controller.js',

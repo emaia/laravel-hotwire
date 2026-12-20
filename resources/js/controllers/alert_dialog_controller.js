@@ -2,6 +2,7 @@
 import { Controller } from "@hotwired/stimulus";
 
 import { captureAction, replayAction, resolveActionElement } from "./_action_replay.js";
+import { listenForCommands, syncInvokers } from "./_commands.js";
 import { createOverlay } from "./_overlay.js";
 
 export default class AlertDialogController extends Controller {
@@ -41,6 +42,12 @@ export default class AlertDialogController extends Controller {
 
     connect() {
         this.connected = true;
+        // It opens by intercepting the action it confirms, so a command can only dismiss it, which cancels.
+        this.stopCommands?.();
+        this.stopCommands = listenForCommands(this.element, {
+            close: () => this.cancel({ source: "command" }),
+            commands: ["--close"],
+        });
         if (this.sharedValue && this.sharedDefaults === null) this.#captureSharedDefaults();
         if (this.sharedValue) {
             this.element.addEventListener("turbo:before-morph-attribute", this.beforeMorphAttribute);
@@ -68,6 +75,8 @@ export default class AlertDialogController extends Controller {
 
     disconnect() {
         this.connected = false;
+        this.stopCommands?.();
+        this.stopCommands = null;
         this.overlayRefreshQueued = false;
         this.sharedRefreshQueued = false;
         this.sharedMorphRefreshQueued = false;
@@ -151,8 +160,17 @@ export default class AlertDialogController extends Controller {
             initialFocus: () => this.initialFocusValue,
             initialFocusFallback: () => (this.hasCancelTarget ? this.cancelTarget : this.modalTarget),
             onEscape: () => this.cancel(),
-            getTriggerElement: () =>
-                this.pendingAction ? resolveActionElement(this.pendingAction, this.element) : null,
+            onOpen: () => {
+                syncInvokers(this.element, true);
+                this.dispatch("opened", { detail: { trigger: this.#actionElement() } });
+            },
+            onClose: (source) => {
+                syncInvokers(this.element, false);
+                this.dispatch("closed", { detail: { source } });
+            },
+            getTriggerElement: () => this.#actionElement(),
+            stateMirrors: [this.element],
+            requestClose: () => this.cancel(),
         });
 
         if (forceOpen) {
@@ -162,6 +180,10 @@ export default class AlertDialogController extends Controller {
         } else {
             this.overlay.closeNow({ restoreFocus: false });
         }
+    }
+
+    #actionElement() {
+        return this.pendingAction ? resolveActionElement(this.pendingAction, this.element) : null;
     }
 
     intercept(event) {
@@ -255,9 +277,9 @@ export default class AlertDialogController extends Controller {
         }
     }
 
-    cancel() {
+    cancel({ source } = {}) {
         this.#refreshTriggerElement();
-        const closing = this.overlay?.close();
+        const closing = this.overlay?.close(source ? { source } : undefined);
         this.pendingAction = null;
 
         if (!this.sharedValue) return closing;

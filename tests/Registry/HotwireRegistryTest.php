@@ -880,6 +880,8 @@ it('projects the Pagination family slot contract from its component class', func
         'next-spinner' => ['name' => 'pagination-next-spinner', 'kind' => 'visual'],
         'next-icon' => ['name' => 'pagination-next-icon', 'kind' => 'visual'],
         'ellipsis' => ['name' => 'pagination-ellipsis', 'kind' => 'visual'],
+        'page' => ['name' => 'pagination-page', 'kind' => 'visual'],
+        'summary' => ['name' => 'pagination-summary', 'kind' => 'visual'],
         'status' => ['name' => 'pagination-status', 'kind' => 'structural'],
     ])->and($catalog['components']['pagination']['styling']['slots'])->toBe([
         ['class' => Pagination::class],
@@ -898,6 +900,8 @@ it('projects the Pagination family slot contract from its component class', func
         'pagination-next-spinner' => 'visual',
         'pagination-next-icon' => 'visual',
         'pagination-ellipsis' => 'visual',
+        'pagination-page' => 'visual',
+        'pagination-summary' => 'visual',
         'pagination-status' => 'structural',
     ]);
 });

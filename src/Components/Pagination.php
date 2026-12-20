@@ -10,6 +10,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator as LengthAwarePaginator
 use Illuminate\Contracts\Pagination\Paginator as PaginatorContract;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Pagination\UrlWindow;
+use Illuminate\Support\Number;
 
 class Pagination extends Component
 {
@@ -28,6 +29,8 @@ class Pagination extends Component
         'next-spinner' => ['name' => 'pagination-next-spinner', 'kind' => 'visual'],
         'next-icon' => ['name' => 'pagination-next-icon', 'kind' => 'visual'],
         'ellipsis' => ['name' => 'pagination-ellipsis', 'kind' => 'visual'],
+        'page' => ['name' => 'pagination-page', 'kind' => 'visual'],
+        'summary' => ['name' => 'pagination-summary', 'kind' => 'visual'],
         'status' => ['name' => 'pagination-status', 'kind' => 'structural'],
     ];
 
@@ -65,6 +68,8 @@ class Pagination extends Component
         public string $nextAriaLabel = 'Go to next page',
         public string $loadedLabel = self::DEFAULT_LOADED_LABEL,
         public string $errorLabel = self::DEFAULT_ERROR_LABEL,
+        public bool|string|null $summary = false,
+        public string $pageLabel = 'Page :current of :last',
     ) {
         $this->label = DefaultText::translate($this->label, 'pagination.label');
         $this->previousLabel = DefaultText::translate($this->previousLabel, 'pagination.previous');
@@ -76,13 +81,17 @@ class Pagination extends Component
         $this->nextAriaLabel = DefaultText::translate($this->nextAriaLabel, 'pagination.next_page');
         $this->loadedLabel = DefaultText::translate($this->loadedLabel, 'pagination.loaded');
         $this->errorLabel = DefaultText::translate($this->errorLabel, 'pagination.failed');
+        $this->pageLabel = DefaultText::translate($this->pageLabel, 'pagination.page_of');
         $this->frame = FrameTarget::normalize($this->frame);
     }
 
     public function render()
     {
         return view('hotwire::component-views.pagination', [
-            'links' => $this->normalizedLinks(),
+            'layouts' => $this->layouts(),
+            'summaryText' => $this->summaryText(),
+            'summarySlotName' => self::SLOTS['summary']['name'],
+            'pageSlotName' => self::SLOTS['page']['name'],
             'slotName' => self::SLOTS['root']['name'],
             'statusSlotName' => self::SLOTS['status']['name'],
         ]);
@@ -107,6 +116,10 @@ class Pagination extends Component
         }
 
         $display = $this->resolvedDisplay();
+
+        if ($display === 'responsive') {
+            $display = 'full';
+        }
         $links = [];
 
         if ($this->usesIncrementalLoading()) {
@@ -132,15 +145,99 @@ class Pagination extends Component
 
     private function resolvedDisplay(): string
     {
-        $display = in_array($this->display, ['full', 'numbers', 'controls', 'icons'], true)
+        $display = in_array($this->display, ['full', 'numbers', 'controls', 'icons', 'responsive'], true)
             ? $this->display
             : 'full';
 
-        if (! $this->paginator instanceof LengthAwarePaginatorContract && in_array($display, ['full', 'numbers'], true)) {
+        if (! $this->paginator instanceof LengthAwarePaginatorContract && in_array($display, ['full', 'numbers', 'responsive'], true)) {
             return 'controls';
         }
 
         return $display;
+    }
+
+    /**
+     * Group the links by layout: one unnamed list, or a compact and a full list that the stylesheet swaps by width.
+     *
+     * @return array<string, array<int, array<string, mixed>>>
+     */
+    private function layouts(): array
+    {
+        $links = $this->normalizedLinks();
+
+        if ($this->paginator === null || $this->usesIncrementalLoading() || $this->resolvedDisplay() !== 'responsive') {
+            return ['' => $links];
+        }
+
+        return ['compact' => $this->compactLinks(), 'full' => $links];
+    }
+
+    /**
+     * Return icon-only previous and next controls around a "Page 3 of 12" status.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function compactLinks(): array
+    {
+        /** @var LengthAwarePaginatorContract $paginator */
+        $paginator = $this->paginator;
+
+        return [
+            $this->controlLink('previous', $paginator->previousPageUrl(), null, 'icons'),
+            [
+                'type' => 'page-status',
+                'label' => strtr($this->pageLabel, [
+                    ':current' => $this->formatNumber($paginator->currentPage()),
+                    ':last' => $this->formatNumber($paginator->lastPage()),
+                ]),
+                'url' => null,
+                'active' => true,
+                'disabled' => false,
+            ],
+            $this->controlLink('next', $paginator->nextPageUrl(), null, 'icons'),
+        ];
+    }
+
+    /**
+     * Return the "1–20 of 340 results" line, or null when it is off or the paginator has no total.
+     *
+     * A string summary may hold Laravel plural choices ("…:total home|…:total homes"), chosen by the total.
+     */
+    private function summaryText(): ?string
+    {
+        if (! $this->paginator instanceof LengthAwarePaginatorContract) {
+            return null;
+        }
+
+        $line = match (true) {
+            $this->summary === true => 'hotwire::ui.pagination.summary',
+            ! is_string($this->summary) => null,
+            in_array(strtolower(trim($this->summary)), ['1', 'true', 'on', 'yes'], true) => 'hotwire::ui.pagination.summary',
+            in_array(strtolower(trim($this->summary)), ['', '0', 'false', 'off', 'no'], true) => null,
+            default => $this->summary,
+        };
+
+        if ($line === null) {
+            return null;
+        }
+
+        $total = $this->paginator->total();
+
+        return trans_choice($line, $total, [
+            'first' => $this->formatNumber((int) $this->paginator->firstItem()),
+            'last' => $this->formatNumber((int) $this->paginator->lastItem()),
+            'total' => $this->formatNumber($total),
+        ]);
+    }
+
+    /** Format a count in the app locale; without intl, leave digits ungrouped rather than guess a separator. */
+    private function formatNumber(int $value): string
+    {
+        if (! class_exists(\NumberFormatter::class)) {
+            return (string) $value;
+        }
+
+        return (string) Number::format($value, locale: app()->getLocale());
     }
 
     private function showsControls(string $display): bool

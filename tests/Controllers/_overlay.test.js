@@ -237,6 +237,52 @@ test("Turbo morphs cannot strip the state mirrored onto the moving parts", async
     expect(dialog.dispatchEvent(morphAttributeEvent("data-state", "remove"))).toBe(true);
 });
 
+test("mirrors the state onto the identified root and keeps it through morphs", async () => {
+    const { modal, backdrop, dialog } = elements();
+    const root = document.createElement("div");
+    root.id = "saved-searches";
+    modal.replaceWith(root);
+    root.append(modal);
+    overlay = createOverlay(null, options({ modal, backdrop, dialog, stateMirrors: [root] }));
+
+    expect(root.dataset.state).toBe("closed");
+
+    await overlay.open();
+
+    expect(root.dataset.state).toBe("open");
+    expect(root.hasAttribute("data-presence")).toBe(false);
+    expect(root.hasAttribute("data-motion")).toBe(false);
+    expect(root.dispatchEvent(morphAttributeEvent("data-state", "remove"))).toBe(false);
+    expect(root.dispatchEvent(morphAttributeEvent("data-motion", "remove"))).toBe(true);
+
+    await overlay.close();
+
+    expect(root.dataset.state).toBe("closed");
+});
+
+test("closes when another overlay opens exclusively, unless one contains the other", async () => {
+    const { modal, backdrop, dialog } = elements();
+    const requestClose = mock(() => {});
+    overlay = createOverlay(null, options({ modal, backdrop, dialog, requestClose }));
+    const exclusive = (element) => document.dispatchEvent(
+        new CustomEvent("hotwire:overlay-exclusive-open", { detail: { element } }),
+    );
+    const nested = document.createElement("div");
+    dialog.append(nested);
+    const elsewhere = document.createElement("div");
+    document.body.append(elsewhere);
+
+    exclusive(elsewhere);
+    expect(requestClose).not.toHaveBeenCalled();
+
+    await overlay.open();
+    exclusive(nested);
+    expect(requestClose).not.toHaveBeenCalled();
+
+    exclusive(elsewhere);
+    expect(requestClose).toHaveBeenCalledTimes(1);
+});
+
 test("Turbo morph protection follows a custom state attribute", () => {
     const { modal, backdrop, dialog } = elements();
     overlay = createOverlay(null, options({

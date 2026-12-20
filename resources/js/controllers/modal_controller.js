@@ -1,6 +1,7 @@
 // @hotwire-package
 import { Controller } from "@hotwired/stimulus";
 
+import { listenForCommands, syncInvokers } from "./_commands.js";
 import { createOverlay } from "./_overlay.js";
 import { createFrameOverlay } from "./_frame_overlay.js";
 import { createOverlayPresentation } from "./_overlay_presentation.js";
@@ -16,6 +17,7 @@ export default class ModalController extends Controller {
         closeOnEscape: { type: Boolean, default: true },
         closeOnClickOutside: { type: Boolean, default: true },
         initialFocus: { type: String, default: "auto" },
+        closeWhen: { type: String, default: "" },
     };
 
     frameOverlay = null;
@@ -35,6 +37,11 @@ export default class ModalController extends Controller {
         this.connected = true;
         this.#setupOverlay(false, null, null, !this.hasConnected);
         this.element.addEventListener("hotwire:overlay-close", this.closeOverlayHandler);
+        this.stopCommands = listenForCommands(this.element, {
+            open: (source) => this.#openFrom(source),
+            close: () => this.close(undefined, "command"),
+            isOpen: () => this.isOpen || Boolean(this.overlay?.isOpening),
+        });
         this.frameHost = createOverlayHost(this);
         this.hasConnected = true;
     }
@@ -45,6 +52,8 @@ export default class ModalController extends Controller {
         this.frameHost?.cleanup();
         this.frameHost = null;
         this.element.removeEventListener("hotwire:overlay-close", this.closeOverlayHandler);
+        this.stopCommands?.();
+        this.stopCommands = null;
         this.frameOverlay?.cleanup();
         this.frameOverlay = null;
 
@@ -88,13 +97,18 @@ export default class ModalController extends Controller {
             initialFocusFallback: () => this.modalTarget,
             onEscape: () => this.close(undefined, "user"),
             onOpen: () => {
-                this.#dispatchEvent("modal:opened");
+                syncInvokers(this.element, true);
+                this.#dispatchEvent("modal:opened", { trigger: this.triggerElement ?? null });
             },
             onClose: (source) => {
+                syncInvokers(this.element, false);
                 this.#dispatchEvent("modal:closed", { source });
                 this.frameOverlay?.handleOverlayClosed();
             },
             getTriggerElement: () => this.triggerElement,
+            stateMirrors: [this.element],
+            closeWhen: this.closeWhenValue || null,
+            requestClose: () => this.close(undefined, "command"),
         });
 
         this.frameOverlay ??= createFrameOverlay(this);
@@ -128,6 +142,15 @@ export default class ModalController extends Controller {
         if (frameLink) {
             return this.overlay?.isClosing ? this.overlay.open() : undefined;
         }
+
+        return this.overlay?.open();
+    }
+
+    // A command carries its source instead of an event, and opens even when the source is outside the modal.
+    #openFrom(source) {
+        if (this.overlay?.isOpening || this.isOpen) return;
+
+        this.triggerElement = source ?? document.activeElement;
 
         return this.overlay?.open();
     }

@@ -103,6 +103,8 @@ return [
         'loading_more' => 'Carregando mais',
         'loaded' => 'Mais resultados carregados',
         'failed' => 'Falha ao carregar',
+        'page_of' => 'Página :current de :last',
+        'summary' => ':first–:last de :total resultado|:first–:last de :total resultados',
     ],
     'read_more' => [
         'more' => 'Ler mais',

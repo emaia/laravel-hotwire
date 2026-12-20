@@ -21,3 +21,21 @@ export function submissionFrameId(form, event) {
 
     return target && target !== "_top" ? target : null;
 }
+
+/** Return the id of the frame a Turbo fetch event loads, or null for prefetches and requests outside a frame. */
+export function fetchedFrameId(event) {
+    const headers = event?.detail?.fetchOptions?.headers ?? event?.detail?.request?.fetchOptions?.headers;
+    const purpose = String(headerValue(headers, "x-sec-purpose") ?? "").split(";")[0].trim().toLowerCase();
+    if (purpose === "prefetch") return null;
+
+    return headerValue(headers, "turbo-frame") ?? null;
+}
+
+function headerValue(headers, name) {
+    if (!headers) return undefined;
+    if (typeof Headers !== "undefined" && headers instanceof Headers) return headers.get(name) ?? undefined;
+
+    const key = Object.keys(headers).find((candidate) => candidate.toLowerCase() === name);
+
+    return key === undefined ? undefined : headers[key];
+}
