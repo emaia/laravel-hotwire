@@ -32,7 +32,7 @@ test.beforeAll(async () => {
         }
 
         response.writeHead(200, { "cache-control": "no-store", "content-type": "text/html; charset=utf-8" });
-        response.end(page());
+        response.end(page({ permanent: url.pathname === "/permanent" }));
     });
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
     origin = `http://127.0.0.1:${server.address().port}`;
@@ -52,17 +52,19 @@ const item = (index, value = "") => `
         <button type="button" data-repeater-target="remove" data-action="repeater#remove">Remove ${index}</button>
     </div>`;
 
-function page() {
+function page({ permanent = false } = {}) {
     return `<!doctype html>
 <html>
 <head><meta charset="utf-8"><meta name="turbo-refresh-method" content="morph"><script src="/bundle.js" defer></script></head>
 <body>
     <form id="faq" action="/" method="post" data-controller="unsaved-changes">
+        <div id="keep" ${permanent ? "data-turbo-permanent" : ""}>
         <div id="questions" data-controller="repeater">
             <input type="hidden" name="items" value="">
             <div data-repeater-target="list">${saved.map(([index, value]) => item(index, value)).join("")}</div>
             <template data-repeater-target="template">${item("__INDEX__").replace(' data-index="__INDEX__"', "")}</template>
             <button type="button" data-repeater-target="add" data-action="repeater#add">Add</button>
+        </div>
         </div>
         <button type="submit">Save</button>
     </form>
@@ -113,4 +115,23 @@ test("never repeats the index of an item that arrived without the add button", a
     await expect(page.getByRole("textbox", { name: "Question 6" })).toBeFocused();
     const indices = await page.locator("[data-repeater-target='item']").evaluateAll((items) => items.map((item) => item.dataset.index));
     expect(indices).toEqual(["0", "1", "5", "6"]);
+});
+
+test("keeps local changes through a page refresh that does not morph the repeater", async ({ page }) => {
+    await page.goto(`${origin}/permanent`);
+    const repeater = page.locator("#questions");
+    await expect(page.getByRole("button", { name: "Add" })).toBeEnabled();
+
+    await page.getByRole("button", { name: "Add" }).click();
+    await expect(repeater).toHaveAttribute("data-unsaved-change", "");
+
+    await page.evaluate(() => {
+        window.confirm = () => true;
+        window.morphed = new Promise((resolve) => document.addEventListener("turbo:morph", resolve, { once: true }));
+        window.Turbo.visit(window.location.href, { action: "replace" });
+    });
+    await page.evaluate(() => window.morphed);
+
+    await expect(page.getByRole("textbox", { name: "Question 2" })).toBeVisible();
+    await expect(repeater).toHaveAttribute("data-unsaved-change", "");
 });

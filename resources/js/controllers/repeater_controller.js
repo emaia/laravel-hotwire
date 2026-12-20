@@ -1,6 +1,5 @@
 // @hotwire-package
 import { Controller } from "@hotwired/stimulus";
-import { frameEventAffects } from "./_frame_events.js";
 
 const FIELD_SELECTOR = [
     "[autofocus]",
@@ -25,28 +24,31 @@ export default class extends Controller {
     connect() {
         this.lastIndex = Math.max(this.lastIndex ?? -1, this.itemTargets.length - 1);
         for (const item of this.itemTargets) this.track(item);
-        this.renderedOrder = this.order;
+        this.renderedKeys = this.keys;
         this.ready = true;
 
-        // The items the server rendered last are the saved ones, as a field's default value is: rebase on every render
-        // that reaches this repeater, like the defaults of the fields around it.
+        // The items the server rendered last are the saved ones, as a field's default value is. Only renders of this
+        // list count: a Frame or Stream inside an item, or a morph that skipped this subtree, leave local changes as
+        // they are.
         this.onMorph = (event) => {
-            if (event.detail?.currentElement?.contains?.(this.element)) this.rebase();
+            if (event.target === this.element) this.rebase();
         };
         this.onFrameRender = (event) => {
-            if (frameEventAffects(this.element, event)) this.rebase();
+            if (event.target?.tagName === "TURBO-FRAME" && event.target.contains(this.element)) this.rebase();
         };
         this.onStream = (event) => {
             const targets = event.target?.targetElements ?? [];
-            if (!targets.some((target) => target.contains(this.element) || this.element.contains(target))) return;
+            const whole = targets.some((target) => target.contains(this.element));
+            if (!whole && !targets.some((target) => this.element.contains(target))) return;
 
+            const before = this.keys;
             const render = event.detail.render;
             event.detail.render = async (stream) => {
                 await render(stream);
-                this.rebase();
+                whole ? this.rebase() : this.merge(before);
             };
         };
-        document.addEventListener("turbo:morph", this.onMorph);
+        this.element.addEventListener("turbo:morph-element", this.onMorph);
         document.addEventListener("turbo:frame-render", this.onFrameRender);
         document.addEventListener("turbo:before-stream-render", this.onStream);
 
@@ -55,7 +57,7 @@ export default class extends Controller {
 
     disconnect() {
         this.ready = false;
-        document.removeEventListener("turbo:morph", this.onMorph);
+        this.element.removeEventListener("turbo:morph-element", this.onMorph);
         document.removeEventListener("turbo:frame-render", this.onFrameRender);
         document.removeEventListener("turbo:before-stream-render", this.onStream);
     }
@@ -73,7 +75,26 @@ export default class extends Controller {
     rebase() {
         if (!this.ready || !this.element.isConnected) return;
 
-        this.renderedOrder = this.order;
+        this.renderedKeys = this.keys;
+        this.sync();
+    }
+
+    // A Stream into the list saves only the items it added or removed. Items it kept stay in their saved order, so a
+    // local move or addition is still a change.
+    merge(before) {
+        if (!this.ready || !this.element.isConnected) return;
+
+        const after = this.keys;
+        const had = new Set(before);
+        const has = new Set(after);
+        const saved = new Set(this.renderedKeys);
+        const kept = this.renderedKeys.filter((key) => had.has(key) && has.has(key));
+
+        this.renderedKeys = after.flatMap((key) => {
+            if (!had.has(key)) return [key];
+
+            return saved.has(key) ? [kept.shift()] : [];
+        });
         this.sync();
     }
 
@@ -168,15 +189,15 @@ export default class extends Controller {
             for (const button of this.controls(item, "moveDown")) button.disabled = position === count - 1;
         });
 
-        this.element.toggleAttribute("data-unsaved-change", this.order !== this.renderedOrder);
+        this.element.toggleAttribute("data-unsaved-change", this.keys.join(",") !== this.renderedKeys.join(","));
     }
 
     get full() {
         return this.maxValue > 0 && this.itemTargets.length >= this.maxValue;
     }
 
-    get order() {
-        return this.itemTargets.map((item, position) => item.dataset.index ?? `#${position}`).join(",");
+    get keys() {
+        return this.itemTargets.map((item, position) => item.dataset.index ?? `#${position}`);
     }
 
     get listContainer() {
