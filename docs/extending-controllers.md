@@ -94,6 +94,11 @@ A subclass registered under another identifier dispatches under that identifier 
 Controllers that change a form value also dispatch the native `input` or `change` event a browser would, so native
 listeners — `auto-submit`, conditional fields, the application's own handlers — keep working.
 
+Requests go the other way through the platform's `command` event: an overlay runs `--open`, `--close` and `--toggle`
+sent by a `commandfor` button or a `CommandEvent` (see [overlay commands](overlay-commands.md)). Commands are the
+public way to ask a component to act; future components extend the same channel with their own `--` commands instead
+of new event names.
+
 Events in the `hotwire:` namespace (`hotwire:overlay-close`, `hotwire:focus-return`, `hotwire:top-layer:show`)
 coordinate package controllers with each other. They are internal and may change in any release; do not dispatch or
 listen to them from application code.

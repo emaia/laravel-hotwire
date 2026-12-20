@@ -37,6 +37,15 @@ it('installs the submit busy tracker before registering any lazy controllers', f
         ->toBeLessThan(strpos($content, 'registerControllers(Stimulus,'));
 });
 
+it('installs the overlay command polyfill before registering any lazy controllers', function () {
+    $content = LoaderStub::generate($this->registry, []);
+
+    expect($content)->toContain('import { installCommands } from "../../../vendor/emaia/laravel-hotwire/resources/js/controllers/_commands.js";')
+        ->toContain('installCommands(document);')
+        ->and(strpos($content, 'installCommands(document);'))
+        ->toBeLessThan(strpos($content, 'registerControllers(Stimulus,'));
+});
+
 it('emits the auto-generated marker as the first line', function () {
     $content = LoaderStub::generate($this->registry);
 

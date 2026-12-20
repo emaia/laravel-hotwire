@@ -135,6 +135,12 @@ Custom CSS may use transitions or finite animations keyed by `data-state`. A clo
 `display: none` or `hidden`; Presence owns the `hidden` attribute. Rapid reopen cancels stale exit cleanup, and
 `prefers-reduced-motion: reduce` skips motion automatically.
 
+## Opening from elsewhere
+
+A button anywhere on the page can open, close or toggle the popover by its `id` with
+`<hw:button command="open" command-for="…">`, or plain `commandfor`/`command` attributes. The element with the id carries
+`data-state="open|closed"`. See [overlay commands](../overlay-commands.md).
+
 ## Props
 
 | Component | Prop | Default | Description |

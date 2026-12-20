@@ -46,10 +46,14 @@ export function createOverlay(
         initialFocusFallback = null,
         stateAttribute = "state",
         retain = true,
+        stateMirrors = [],
+        closeWhen = null,
+        requestClose = null,
     },
 ) {
     const presence = createPresence(modalTarget, {
         motionElements: [backdropTarget, dialogTarget],
+        stateMirrors,
         stateAttribute,
         retain,
     });
@@ -73,7 +77,8 @@ export function createOverlay(
     const managedPresenceAttributes = new Set(["data-presence", "hidden", "inert", "aria-hidden", stateDataAttribute]);
     // Presence mirrors the root's state and motion onto the moving parts, which the server renders without them.
     const managedPartAttributes = new Set(["data-presence", "data-motion", stateDataAttribute]);
-    const morphTargets = [...new Set([modalTarget, backdropTarget, dialogTarget].filter(Boolean))];
+    const mirrorTargets = stateMirrors.filter((mirror) => mirror && mirror !== modalTarget);
+    const morphTargets = [...new Set([modalTarget, backdropTarget, dialogTarget, ...mirrorTargets].filter(Boolean))];
     const managedTopLayerAttributes = new Set([
         "popover",
         "data-hotwire-top-layer",
@@ -83,7 +88,10 @@ export function createOverlay(
     function preserveManagedAttributesDuringMorph(event) {
         const attributeName = event.detail?.attributeName;
         if (event.target !== modalTarget) {
-            if (morphTargets.includes(event.target) && managedPartAttributes.has(attributeName)) event.preventDefault();
+            const managed = mirrorTargets.includes(event.target)
+                ? attributeName === stateDataAttribute
+                : morphTargets.includes(event.target) && managedPartAttributes.has(attributeName);
+            if (managed) event.preventDefault();
 
             return;
         }
@@ -117,6 +125,26 @@ export function createOverlay(
         }
     }
 
+    // Above the breakpoint the overlay closes and refuses to open, so an open sheet hidden by CSS cannot lock the page.
+    const closeMedia = closeWhen && typeof window.matchMedia === "function" ? window.matchMedia(closeWhen) : null;
+    const closeForMedia = () => {
+        if (closeMedia.matches && (desiredOpen || presence.phase === "opening")) {
+            void close({ restoreFocus: false, source: "media" });
+        }
+    };
+    closeMedia?.addEventListener("change", closeForMedia);
+
+    // Another overlay opening exclusively closes this one, unless one of them contains the other.
+    const closeForExclusiveOpen = (event) => {
+        const target = event.detail?.element;
+        if (!target || (!desiredOpen && presence.phase !== "opening")) return;
+        if (modalTarget.contains(target) || target.contains(modalTarget)) return;
+
+        if (requestClose) requestClose();
+        else void close({ source: "command" });
+    };
+    document.addEventListener("hotwire:overlay-exclusive-open", closeForExclusiveOpen);
+
     document.addEventListener("keydown", handleEscapeKey, escapeCapture);
     for (const target of morphTargets) {
         target.addEventListener("turbo:before-morph-attribute", preserveManagedAttributesDuringMorph);
@@ -126,7 +154,7 @@ export function createOverlay(
     for (const type of BLOCKED_WHILE_CLOSING) modalTarget.addEventListener(type, blockInputWhileClosing, true);
 
     async function open() {
-        if (destroyed) return false;
+        if (destroyed || closeMedia?.matches) return false;
         if (desiredOpen && presence.phase !== "closing") return opening ?? true;
 
         desiredOpen = true;
@@ -203,6 +231,8 @@ export function createOverlay(
         destroyed = true;
         opening = null;
         cancelPrewarm();
+        closeMedia?.removeEventListener("change", closeForMedia);
+        document.removeEventListener("hotwire:overlay-exclusive-open", closeForExclusiveOpen);
         document.removeEventListener("keydown", handleEscapeKey, escapeCapture);
         for (const target of morphTargets) {
             target.removeEventListener("turbo:before-morph-attribute", preserveManagedAttributesDuringMorph);
@@ -240,6 +270,11 @@ export function createOverlay(
 
     function setOpen({ notify = true, focus = false, stackPosition = null, topLayerPosition = null } = {}) {
         if (destroyed || desiredOpen) return false;
+        // Markup restored as open past the breakpoint settles closed instead.
+        if (closeMedia?.matches) {
+            presence.sync(false);
+            return false;
+        }
 
         desiredOpen = true;
         initialFocusPending = focus;

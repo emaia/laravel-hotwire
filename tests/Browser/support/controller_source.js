@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 
 // Dependency-free helpers whose exports plain-script fixtures expect on window.
-const SHARED_RUNTIMES = ["_snapshot", "_state"];
+const SHARED_RUNTIMES = ["_snapshot", "_state", "_commands"];
 const runtimes = new Map();
 
 /** Supply shared dependency-free helpers to legacy plain-script browser fixtures. */

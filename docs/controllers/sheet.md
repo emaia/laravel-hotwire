@@ -88,5 +88,5 @@ sheet opens, while `autofocus` runs on connect and affected `turbo:frame-load` e
 
 | Event | Description |
 |-------|-------------|
-| `sheet:opened` | Dispatched after the open transition. |
+| `sheet:opened` | Dispatched after the open transition; `detail.trigger` is the element that opened it. |
 | `sheet:closed` | Dispatched after the close transition. |

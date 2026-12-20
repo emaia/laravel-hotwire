@@ -283,6 +283,12 @@ roving tabindex and does not capture arrow keys, `Home` or `End`. Users navigate
 Sidebar, the dropdown consumes the first `Escape`; the parent overlay handles a later `Escape` after the dropdown has
 closed.
 
+## Opening from elsewhere
+
+A button anywhere on the page can open, close or toggle the dropdown by its `id` with
+`<hw:button command="open" command-for="…">`, or plain `commandfor`/`command` attributes. The element with the id carries
+`data-state="open|closed"`. See [overlay commands](../overlay-commands.md).
+
 ## Props
 
 | Component | Prop | Default | Description |

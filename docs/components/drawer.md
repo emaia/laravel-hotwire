@@ -124,6 +124,12 @@ other open drafts. See [frame-backed overlay instances](./frame-or-page.md#frame
   `_overlay_presentation.js`, `_presence.js`, and `_top_layer.js`; publishing the `drawer` controller publishes these
   helpers too.
 
+## Opening from elsewhere
+
+A button anywhere on the page can open, close or toggle the drawer by its `id` with
+`<hw:button command="open" command-for="…">`, or plain `commandfor`/`command` attributes. The element with the id carries
+`data-state="open|closed"`. See [overlay commands](../overlay-commands.md).
+
 ## Props
 
 | Prop                  | Default                                                      | Description                                                                              |
@@ -136,6 +142,7 @@ other open drafts. See [frame-backed overlay instances](./frame-or-page.md#frame
 | `backdrop`            | `true`                                                       | Render the backdrop and click-outside target.                                            |
 | `motion`              | `default`                                                    | `default` follows CSS motion; `none` disables it.                                        |
 | `initial-focus`       | `auto`                                                       | `auto`, `dialog`, `first-focusable`, or `none`; invalid values use `auto`.               |
+| `close-when`          | `null`                                                       | Media query that closes the drawer and keeps it closed while it matches; see [closing at a breakpoint](../overlay-commands.md#closing-at-a-breakpoint). |
 | `lockScroll`          | `true`                                                       | Lock body scroll while open.                                                             |
 | `closeOnEscape`       | `true`                                                       | Close when Escape is pressed.                                                            |
 | `closeOnClickOutside` | `true`                                                       | Close when the backdrop is clicked.                                                      |

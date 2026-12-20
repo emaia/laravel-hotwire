@@ -96,6 +96,16 @@ Motion is configured on the menu itself with `data-motion="default|none"`; it is
 | `open`   | Open the menu                            |
 | `close`  | Close the menu                           |
 
+## Events
+
+| Event              | Detail        | Description                                         |
+|--------------------|---------------|-----------------------------------------------------|
+| `dropdown:opened`  | `{ trigger }` | After the menu is placed and its motion has settled |
+| `dropdown:closed`  | —             | When the menu starts closing                        |
+
+The menu target, which carries the dropdown's `id`, also runs `--open`, `--close` and `--toggle`
+[commands](../overlay-commands.md).
+
 ## Copyable Styled Example
 
 This example includes the package slot hooks used by the presets:

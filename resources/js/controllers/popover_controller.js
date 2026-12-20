@@ -1,6 +1,7 @@
 // @hotwire-package
 import { Controller } from "@hotwired/stimulus";
 
+import { isInvokerOf, listenForCommands, syncInvokers } from "./_commands.js";
 import { isComposing } from "./_composition.js";
 import { createFloating } from "./_floating.js";
 import { createPresence } from "./_presence.js";
@@ -51,6 +52,7 @@ export default class extends Controller {
         this.closeForCache = this.closeForCache.bind(this);
         this.preserveStateDuringMorph = this.preserveStateDuringMorph.bind(this);
         this.activeTrigger = null;
+        this.commandSource = null;
         this.focusedTrigger = null;
         this.contentHasFocus = false;
         this.pendingTriggerReplacement = null;
@@ -165,12 +167,26 @@ export default class extends Controller {
     }
 
     open(event) {
+        if (event) this.commandSource = null;
         this.rememberTrigger(event);
         if (this.openValue || !this.hasContentTarget) return;
 
         this.openValue = true;
         this.syncState();
         this.present({ focus: true, notify: true });
+    }
+
+    // A button outside the component that opens it through a command anchors it and gets the focus back, like a trigger.
+    openFromCommand(source) {
+        if (this.openValue) return;
+
+        if (source && this.triggerTargets.includes(source)) {
+            this.commandSource = null;
+            this.rememberTrigger({ currentTarget: source });
+        } else {
+            this.commandSource = source?.isConnected ? source : null;
+        }
+        this.open();
     }
 
     close({ focusTrigger = false } = {}) {
@@ -184,11 +200,13 @@ export default class extends Controller {
         this.syncState();
         this.dismiss();
         if (focusTrigger) this.currentTrigger?.focus();
+        this.commandSource = null;
         this.dispatch("closed");
     }
 
     onOutsideClick(event) {
         if (event === this.toggleEvent) return;
+        if (isInvokerOf(event.target, this.presenceElement)) return;
         if (this.openValue && !this.element.contains(event.target)) this.close();
     }
 
@@ -216,6 +234,7 @@ export default class extends Controller {
     }
 
     closeForCache() {
+        this.commandSource = null;
         this.invalidatePositioning();
         this.pendingTriggerReplacement = null;
         this.pendingContentReplacement = null;
@@ -259,10 +278,11 @@ export default class extends Controller {
     syncState() {
         this.element.toggleAttribute("data-hotwire-escape-scope", this.openValue);
         this.triggerTargets.forEach((trigger) => this.syncTrigger(trigger));
+        syncInvokers(this.presenceElement, this.openValue);
     }
 
     startFloating() {
-        if (!this.openValue || !this.hasContentTarget || !this.hasTriggerTarget || !this.topLayer) {
+        if (!this.openValue || !this.hasContentTarget || !this.topLayer) {
             return Promise.resolve(false);
         }
 
@@ -316,6 +336,12 @@ export default class extends Controller {
         this.contentHasFocus = false;
         this.teardownContent();
         this.presenceElement = content;
+        // The panel carries the popover's id, so commands sent through it arrive there.
+        this.stopCommands = listenForCommands(content, {
+            open: (source) => this.openFromCommand(source),
+            close: () => this.close(),
+            isOpen: () => this.openValue,
+        });
         this.topLayer = createTopLayer(content);
         this.presence = createPresence(content);
 
@@ -328,6 +354,8 @@ export default class extends Controller {
     }
 
     teardownContent() {
+        this.stopCommands?.();
+        this.stopCommands = null;
         this.invalidatePositioning();
         this.presence?.cleanup();
         this.cleanupFloating();
@@ -393,10 +421,12 @@ export default class extends Controller {
         const shouldNotify = this.notifyOnOpen;
         this.clearOpenIntent();
         if (shouldFocus) this.focusContent();
-        if (shouldNotify) this.dispatch("opened");
+        if (shouldNotify) this.dispatch("opened", { detail: { trigger: this.currentTrigger } });
     }
 
     get currentTrigger() {
+        if (this.commandSource?.isConnected) return this.commandSource;
+
         if (this.activeTrigger?.isConnected && this.triggerTargets.includes(this.activeTrigger)) {
             return this.activeTrigger;
         }

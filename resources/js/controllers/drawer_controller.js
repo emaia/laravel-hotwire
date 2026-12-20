@@ -1,6 +1,7 @@
 // @hotwire-package
 import { Controller } from "@hotwired/stimulus";
 
+import { listenForCommands, syncInvokers } from "./_commands.js";
 import { createOverlay } from "./_overlay.js";
 import { createFrameOverlay } from "./_frame_overlay.js";
 import { createOverlayPresentation } from "./_overlay_presentation.js";
@@ -16,6 +17,7 @@ export default class DrawerController extends Controller {
         closeOnEscape: { type: Boolean, default: true },
         closeOnClickOutside: { type: Boolean, default: true },
         initialFocus: { type: String, default: "auto" },
+        closeWhen: { type: String, default: "" },
     };
 
     overlay = null;
@@ -36,6 +38,11 @@ export default class DrawerController extends Controller {
         this.connected = true;
         this.#setupOverlay(false, null, null, !this.hasConnected);
         this.element.addEventListener("hotwire:overlay-close", this.closeOverlayHandler);
+        this.stopCommands = listenForCommands(this.element, {
+            open: (source) => this.#openFrom(source),
+            close: () => this.close(undefined, "command"),
+            isOpen: () => this.isOpen || Boolean(this.overlay?.isOpening),
+        });
         this.frameHost = createOverlayHost(this);
         this.hasConnected = true;
     }
@@ -46,6 +53,8 @@ export default class DrawerController extends Controller {
         this.frameHost?.cleanup();
         this.frameHost = null;
         this.element.removeEventListener("hotwire:overlay-close", this.closeOverlayHandler);
+        this.stopCommands?.();
+        this.stopCommands = null;
         this.frameOverlay?.cleanup();
         this.frameOverlay = null;
         this.overlay?.cleanup();
@@ -89,12 +98,19 @@ export default class DrawerController extends Controller {
             escapeCapture: true,
             stopEscapePropagation: true,
             onEscape: () => this.close(undefined, "user"),
-            onOpen: () => this.dispatch("opened"),
+            onOpen: () => {
+                syncInvokers(this.element, true);
+                this.dispatch("opened", { detail: { trigger: this.triggerElement ?? null } });
+            },
             onClose: (source) => {
+                syncInvokers(this.element, false);
                 this.dispatch("closed", { detail: { source } });
                 this.frameOverlay?.handleOverlayClosed();
             },
             getTriggerElement: () => this.triggerElement,
+            stateMirrors: [this.element],
+            closeWhen: this.closeWhenValue || null,
+            requestClose: () => this.close(undefined, "command"),
         });
 
         this.frameOverlay ??= createFrameOverlay(this);
@@ -120,6 +136,15 @@ export default class DrawerController extends Controller {
         this.frameOverlay?.markDismissedWhileLoading();
         dismissOverlayInstance(this);
         return this.overlay?.close({ source });
+    }
+
+    // A command carries its source instead of an event, and opens even when the source is outside the drawer.
+    #openFrom(source) {
+        if (this.isOpen) return;
+
+        this.triggerElement = source ?? document.activeElement;
+
+        return this.overlay?.open();
     }
 
     toggle(event) {
