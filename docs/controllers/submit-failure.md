@@ -1,7 +1,8 @@
 # Submit Failure
 
-Shows an element when a Turbo form submission ends without an answer the page can show: no network, a timeout, or an
-error response without a page. Use it through [`hw:form.failure`](../components/form.md#when-a-submission-fails), which
+Shows an element when a Turbo form submission ends without an answer the page can show: no network, a timeout, an
+error response without a page, or, for a form that targets a Turbo Frame, a page without that frame that the app does not
+handle through `turbo:frame-missing`. Use it through [`hw:form.failure`](../components/form.md#when-a-submission-fails), which
 renders this markup with an Alert.
 
 **Identifier:** `submit-failure`

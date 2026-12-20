@@ -30,6 +30,7 @@ test.beforeAll(async () => {
             if (outcome === "network") return request.socket.destroy();
             if (outcome === "gateway") return send(502, "text/plain", "");
             if (outcome === "error-page") return send(500, "text/html; charset=utf-8", "<!doctype html><title>Error</title><h1>Server Error</h1>");
+            if (outcome === "slow") return setTimeout(() => send(303, "text/plain", "", { location: "/" }), 400);
 
             return send(303, "text/plain", "", { location: "/" });
         });
@@ -52,6 +53,11 @@ function page() {
         ${notice}
         <button type="submit">Send</button>
     </form>
+    <turbo-frame id="editor"><p>Editor</p></turbo-frame>
+    <form id="frame-form" method="post" action="/?outcome=error-page" data-turbo-frame="editor">
+        ${notice}
+        <button type="submit">Save in frame</button>
+    </form>
 </body>
 </html>`;
 }
@@ -63,7 +69,7 @@ const sendWith = async (page, outcome) => {
 
 test("shows the notice when the request never gets an answer, and hides it on the next send", async ({ page }) => {
     await page.goto(origin);
-    const alert = page.getByRole("alert");
+    const alert = page.locator("#contact").getByRole("alert");
     await expect(alert).toBeHidden();
 
     await sendWith(page, "network");
@@ -86,7 +92,7 @@ test("stays hidden after a successful send", async ({ page }) => {
     await sendWith(page, "ok");
     await followed;
 
-    await expect(page.getByRole("alert")).toBeHidden();
+    await expect(page.locator("#contact").getByRole("alert")).toBeHidden();
 });
 
 test("leaves the server's error page to Turbo", async ({ page }) => {
@@ -94,4 +100,29 @@ test("leaves the server's error page to Turbo", async ({ page }) => {
     await sendWith(page, "error-page");
 
     await expect(page.getByRole("heading", { name: "Server Error" })).toBeVisible();
+});
+
+test("does not count a submission that a newer one cancelled", async ({ page }) => {
+    await page.goto(origin);
+    await page.evaluate(() => {
+        window.failures = 0;
+        document.addEventListener("submit-failure:failed", () => window.failures++);
+        const form = document.getElementById("contact");
+        form.action = "/?outcome=slow";
+        form.requestSubmit();
+        setTimeout(() => form.requestSubmit(), 100);
+    });
+
+    await page.waitForResponse((response) => response.request().method() === "GET" && response.url() === `${origin}/`);
+    expect(await page.evaluate(() => window.failures)).toBe(0);
+    await expect(page.locator("#contact").getByRole("alert")).toBeHidden();
+});
+
+test("shows the notice when an error page for a form that targets a frame has no frame", async ({ page }) => {
+    await page.goto(origin);
+
+    await page.getByRole("button", { name: "Save in frame" }).click();
+
+    await expect(page.locator("#frame-form").getByRole("alert")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Server Error" })).toHaveCount(0);
 });

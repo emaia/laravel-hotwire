@@ -68,7 +68,9 @@ the user cannot tell whether the form was sent. Add `hw:form.failure` where the 
 
 The notice is hidden until a submission ends that way, is read out by screen readers, and hides again when the form is
 sent again. It stays hidden on success, on validation errors and when the server sends an error page, which Turbo shows
-instead. It works in any form that contains it, not only `hw:form`.
+instead. For a form that targets a Turbo Frame, an error page without that frame shows the notice too, unless the app
+handles `turbo:frame-missing` itself. A submission cancelled by a newer one does not count. It works in any form that
+contains it, not only `hw:form`.
 
 The default text says "Could not send. Check your connection and try again." Change the title with `title` and the
 message with the slot:

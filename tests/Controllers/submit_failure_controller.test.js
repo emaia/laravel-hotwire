@@ -91,6 +91,33 @@ test.serial("ignores a submission that a newer one replaced", async () => {
     expect(notice.hidden).toBe(false);
 });
 
+test.serial("ignores a cancelled submission that ends before the newer one starts", async () => {
+    const notice = await mount();
+    const failures = [];
+    notice.addEventListener("submit-failure:failed", () => failures.push(true));
+    const first = start(form());
+
+    end(form(), { formSubmission: first });
+    await wait(0);
+    start(form());
+
+    expect(failures).toEqual([]);
+    expect(notice.hidden).toBe(true);
+});
+
+test.serial("appears when reading the response body fails", async () => {
+    const notice = await mount();
+
+    end(form(), {
+        formSubmission: start(form()),
+        success: false,
+        fetchResponse: { isHTML: true, statusCode: 500, responseHTML: Promise.reject(new TypeError("network error")) },
+    });
+    await wait(0);
+
+    expect(notice.hidden).toBe(false);
+});
+
 test.serial("hides again when the form is sent again", async () => {
     const notice = await mount();
     end(form(), { formSubmission: start(form()), success: false });
@@ -121,4 +148,53 @@ test.serial("tells the app about the failure", async () => {
     await wait(0);
 
     expect(failures).toEqual([503]);
+});
+
+// --- forms in a Turbo Frame ---
+
+async function mountInFrame() {
+    mounted = await mountController(
+        "submit-failure",
+        SubmitFailureController,
+        `<turbo-frame id="editor"><form id="contact">
+            <div data-controller="submit-failure" role="alert" hidden><p>Could not send</p></div>
+        </form></turbo-frame>`,
+    );
+
+    return mounted.root;
+}
+
+function frameMissing(prevent = false) {
+    const event = new CustomEvent("turbo:frame-missing", { bubbles: true, cancelable: true });
+    if (prevent) document.addEventListener("turbo:frame-missing", (missing) => missing.preventDefault(), { once: true });
+    document.getElementById("editor").dispatchEvent(event);
+}
+
+test.serial("appears when an error page has no frame for the form and the app does not handle it", async () => {
+    const notice = await mountInFrame();
+
+    end(form(), { formSubmission: start(form()), success: false, fetchResponse: html("<h1>Server Error</h1>") });
+    await wait(0);
+    expect(notice.hidden).toBe(true);
+
+    frameMissing();
+    await wait(0);
+    expect(notice.hidden).toBe(false);
+});
+
+test.serial("leaves a missing frame to the app that handles it and a rendered frame to Turbo", async () => {
+    const notice = await mountInFrame();
+
+    end(form(), { formSubmission: start(form()), success: false, fetchResponse: html("<h1>Server Error</h1>") });
+    await wait(0);
+    frameMissing(true);
+    await wait(0);
+    expect(notice.hidden).toBe(true);
+
+    end(form(), { formSubmission: start(form()), success: false, fetchResponse: html("<turbo-frame id=\"editor\">errors</turbo-frame>", 422) });
+    await wait(0);
+    document.getElementById("editor").dispatchEvent(new CustomEvent("turbo:frame-render", { bubbles: true }));
+    frameMissing();
+    await wait(0);
+    expect(notice.hidden).toBe(true);
 });
