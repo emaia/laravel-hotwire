@@ -69,6 +69,7 @@ use Emaia\LaravelHotwire\Components\Progress;
 use Emaia\LaravelHotwire\Components\RadioGroup;
 use Emaia\LaravelHotwire\Components\RadioGroup\Item as RadioGroupItem;
 use Emaia\LaravelHotwire\Components\ReadMore;
+use Emaia\LaravelHotwire\Components\Repeater;
 use Emaia\LaravelHotwire\Components\Reveal;
 use Emaia\LaravelHotwire\Components\Reveal\Item as RevealItem;
 use Emaia\LaravelHotwire\Components\RichText;
@@ -1017,6 +1018,19 @@ return [
                 ],
             ],
         ],
+        'repeater' => [
+            'class' => Repeater::class,
+            'view' => 'hotwire::component-views.repeater',
+            'docs' => 'docs/components/repeater.md',
+            'category' => 'forms',
+            'description' => 'List of repeated field groups the user can add, remove and reorder, keeping validation errors matched to their fields',
+            'controllers' => ['repeater'],
+            'styling' => [
+                'slots' => [
+                    ['class' => Repeater::class],
+                ],
+            ],
+        ],
         'reveal' => [
             'class' => Reveal::class,
             'view' => 'hotwire::component-views.reveal',
@@ -1650,6 +1664,12 @@ return [
             'docs' => 'docs/controllers/remote-form.md',
             'category' => 'forms',
             'description' => 'Submits a form from a decoupled trigger while preserving submitter metadata',
+        ],
+        'repeater' => [
+            'source' => 'resources/js/controllers/repeater_controller.js',
+            'docs' => 'docs/controllers/repeater.md',
+            'category' => 'forms',
+            'description' => 'Adds, removes and reorders repeated field groups from a template with focus and screen reader feedback',
         ],
         'reset-files' => [
             'source' => 'resources/js/controllers/reset_files_controller.js',

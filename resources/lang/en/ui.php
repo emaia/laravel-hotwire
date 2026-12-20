@@ -110,6 +110,15 @@ return [
         'more' => 'Read more',
         'less' => 'Read less',
     ],
+    'repeater' => [
+        'add' => 'Add item',
+        'remove' => 'Remove item',
+        'move_up' => 'Move up',
+        'move_down' => 'Move down',
+        'added' => 'Item added.',
+        'removed' => 'Item removed.',
+        'moved' => 'Item moved to position :position of :total.',
+    ],
     'rich_text' => [
         'toolbar' => 'Formatting',
         'bold' => 'Bold',

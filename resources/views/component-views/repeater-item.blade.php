@@ -1,0 +1,1 @@
+<div {{ $attributes->except(['data-slot', 'data-repeater-target', 'data-index'])->merge(['role' => 'listitem', 'data-slot' => $slotName, 'data-repeater-target' => 'item', 'data-index' => $index]) }}>{{ $slot }}</div>

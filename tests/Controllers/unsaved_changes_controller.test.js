@@ -125,6 +125,24 @@ test.serial("does not guard navigation for a form that left the document", async
     expect(warnings).toBe(0);
 });
 
+test.serial("blocks navigation while an element in the form is marked as changed", async () => {
+    await mount(`
+        <form data-controller="unsaved-changes">
+            <div data-repeater></div>
+        </form>
+    `);
+    window.confirm = () => false;
+    const marked = mounted.root.querySelector("[data-repeater]");
+
+    expect(navigationIsBlocked()).toBe(false);
+
+    marked.setAttribute("data-unsaved-change", "");
+    expect(navigationIsBlocked()).toBe(true);
+
+    marked.setAttribute("data-ignore-unsaved-change", "");
+    expect(navigationIsBlocked()).toBe(false);
+});
+
 async function mount(html) {
     mounted = await mountController("unsaved-changes", UnsavedChangesController, html);
 }

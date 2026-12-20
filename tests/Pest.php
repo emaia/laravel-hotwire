@@ -99,6 +99,7 @@ function renderAxisComponent(string $key): string
         'drawer' => '<x-hw::drawer aria-label="Example"><x-hw::drawer.content /></x-hw::drawer>',
         'hover-card.trigger' => '<x-hw::hover-card><x-hw::hover-card.trigger /></x-hw::hover-card>',
         'modal' => '<x-hw::modal aria-label="Example"><x-hw::modal.content /></x-hw::modal>',
+        'repeater.move' => '<x-hw::repeater.move direction="up" />',
         'sheet' => '<x-hw::sheet aria-label="Example"><x-hw::sheet.content /></x-hw::sheet>',
         'toggle-group' => '<x-hw::toggle-group><x-hw::toggle-group.item value="one">One</x-hw::toggle-group.item></x-hw::toggle-group>',
         default => "<x-hw::{$key} />",
