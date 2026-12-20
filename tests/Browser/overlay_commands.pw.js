@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
     await page.setContent(`<!doctype html><meta charset="utf-8"><style>${css}</style><main>${html}</main>`);
     await page.evaluate(() => {
         window.events = [];
-        for (const type of ["modal:opened", "modal:closed", "sheet:opened", "sheet:closed", "popover:opened", "dropdown:opened", "dropdown:closed"]) {
+        for (const type of ["modal:opened", "modal:closed", "sheet:opened", "sheet:closed", "popover:opened", "dropdown:opened", "dropdown:closed", "alert-dialog:closed"]) {
             document.addEventListener(type, (event) => {
                 window.events.push({ type, trigger: event.detail?.trigger?.id ?? null, source: event.detail?.source ?? null });
             });
@@ -119,4 +119,81 @@ test("a button outside a dropdown opens its menu, which announces opening and cl
 
     await expect(page.locator("#sort-menu")).toBeHidden();
     expect(await page.evaluate(() => window.events.some((event) => event.type === "dropdown:closed"))).toBe(true);
+});
+
+const horizontalGap = async (panel, anchor) => {
+    const [panelBox, anchorBox] = [await panel.boundingBox(), await anchor.boundingBox()];
+
+    return Math.abs(panelBox.x - anchorBox.x);
+};
+
+test("a popover opened from an outside button anchors to it, reports it and returns the focus to it", async ({ page }) => {
+    const toggle = page.locator("#toggle-popover");
+    const panel = page.locator("#price-panel");
+
+    await toggle.click();
+    await expect(panel).toBeVisible();
+
+    expect(await horizontalGap(panel, toggle)).toBeLessThan(await horizontalGap(panel, page.getByRole("button", { name: "Price filter" })));
+    await expect.poll(() => page.evaluate(() => window.events.find((event) => event.type === "popover:opened")?.trigger)).toBe("toggle-popover");
+
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(toggle).toBeFocused();
+
+    await page.getByRole("button", { name: "Price filter" }).click();
+    await expect(panel).toBeVisible();
+    expect(await horizontalGap(panel, page.getByRole("button", { name: "Price filter" }))).toBeLessThan(await horizontalGap(panel, toggle));
+});
+
+test("a dropdown opened from an outside button anchors to it, reports it and returns the focus to it", async ({ page }) => {
+    const opener = page.locator("#open-dropdown");
+    const menu = page.locator("#sort-menu");
+
+    await opener.click();
+    await expect(menu).toBeVisible();
+
+    expect(await horizontalGap(menu, opener)).toBeLessThan(await horizontalGap(menu, page.getByRole("button", { name: "Sort by" })));
+    await expect.poll(() => page.evaluate(() => window.events.find((event) => event.type === "dropdown:opened")?.trigger)).toBe("open-dropdown");
+
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(opener).toBeFocused();
+});
+
+test("a popover without a trigger of its own opens next to the outside button", async ({ page }) => {
+    const opener = page.locator("#open-bare");
+    const panel = page.locator("#bare-panel");
+
+    await opener.click();
+    await expect(panel).toBeVisible();
+    const [panelBox, openerBox] = [await panel.boundingBox(), await opener.boundingBox()];
+    const openerCenter = openerBox.x + openerBox.width / 2;
+    expect(openerCenter).toBeGreaterThan(panelBox.x);
+    expect(openerCenter).toBeLessThan(panelBox.x + panelBox.width);
+    expect(Math.abs(panelBox.y - (openerBox.y + openerBox.height))).toBeLessThan(24);
+
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(opener).toBeFocused();
+});
+
+test("an alert dialog only accepts the close command, which cancels it", async ({ page }) => {
+    const send = (command) => page.evaluate((name) => {
+        document.getElementById("confirm-delete").dispatchEvent(
+            new CommandEvent("command", { command: name, source: document.getElementById("open-sheet") }),
+        );
+    }, command);
+
+    await page.locator("#delete-item").click();
+    const dialog = page.getByRole("alertdialog", { name: "Delete item?" });
+    await expect(dialog).toBeVisible();
+
+    await send("--toggle");
+    await send("--open");
+    await expect(dialog).toBeVisible();
+
+    await send("--close");
+    await expect(dialog).toBeHidden();
+    await expect.poll(() => page.evaluate(() => window.events.find((event) => event.type === "alert-dialog:closed")?.source)).toBe("command");
 });

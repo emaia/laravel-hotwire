@@ -49,6 +49,7 @@ export default class extends Controller {
         this.closeForCache = this.closeForCache.bind(this);
         this.onMediaChange = this.onMediaChange.bind(this);
         this.activeTrigger = null;
+        this.commandSource = null;
         this.focusedTrigger = null;
         this.pendingTriggerReplacement = null;
         this.toggleEvent = null;
@@ -158,11 +159,25 @@ export default class extends Controller {
     }
 
     open(event) {
+        if (event) this.commandSource = null;
         this.rememberTrigger(event);
         if (this.openValue || !this.presence) return;
         this.openValue = true;
         this.syncState();
         this.present();
+    }
+
+    // A button outside the component that opens it through a command anchors it and gets the focus back, like a trigger.
+    openFromCommand(source) {
+        if (this.openValue) return;
+
+        if (source && this.triggerTargets.includes(source)) {
+            this.commandSource = null;
+            this.rememberTrigger({ currentTarget: source });
+        } else {
+            this.commandSource = source?.isConnected ? source : null;
+        }
+        this.open();
     }
 
     close({ focusTrigger = false } = {}) {
@@ -173,6 +188,7 @@ export default class extends Controller {
         this.syncState();
         this.dismiss();
         if (focusTrigger) this.currentTrigger?.focus();
+        this.commandSource = null;
         this.dispatch("closed");
     }
 
@@ -228,6 +244,7 @@ export default class extends Controller {
     }
 
     closeForCache() {
+        this.commandSource = null;
         this.invalidatePositioning();
         this.pendingTriggerReplacement = null;
         this.openValue = false;
@@ -263,7 +280,7 @@ export default class extends Controller {
     }
 
     startFloating() {
-        if (!this.openValue || !this.hasMenuTarget || !this.hasTriggerTarget || !this.topLayer) {
+        if (!this.openValue || !this.hasMenuTarget || !this.topLayer) {
             return Promise.resolve(false);
         }
 
@@ -422,6 +439,8 @@ export default class extends Controller {
     }
 
     get currentTrigger() {
+        if (this.commandSource?.isConnected) return this.commandSource;
+
         if (this.activeTrigger?.isConnected && this.triggerTargets.includes(this.activeTrigger)) {
             return this.activeTrigger;
         }
@@ -436,7 +455,7 @@ export default class extends Controller {
         this.presenceElement = menu;
         // The menu carries the dropdown's id, so commands sent through it arrive there.
         this.stopCommands = listenForCommands(menu, {
-            open: () => this.open(),
+            open: (source) => this.openFromCommand(source),
             close: () => this.close(),
             isOpen: () => this.openValue,
         });

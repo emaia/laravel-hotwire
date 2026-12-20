@@ -45,9 +45,8 @@ export default class AlertDialogController extends Controller {
         // It opens by intercepting the action it confirms, so a command can only dismiss it, which cancels.
         this.stopCommands?.();
         this.stopCommands = listenForCommands(this.element, {
-            open: () => {},
-            close: () => this.cancel(),
-            isOpen: () => true,
+            close: () => this.cancel({ source: "command" }),
+            commands: ["--close"],
         });
         if (this.sharedValue && this.sharedDefaults === null) this.#captureSharedDefaults();
         if (this.sharedValue) {
@@ -278,9 +277,9 @@ export default class AlertDialogController extends Controller {
         }
     }
 
-    cancel() {
+    cancel({ source } = {}) {
         this.#refreshTriggerElement();
-        const closing = this.overlay?.close();
+        const closing = this.overlay?.close(source ? { source } : undefined);
         this.pendingAction = null;
 
         if (!this.sharedValue) return closing;

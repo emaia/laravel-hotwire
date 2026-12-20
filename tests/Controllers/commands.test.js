@@ -84,6 +84,26 @@ test("an exclusive source asks the other overlays to close before opening", () =
     expect(target.open).toHaveBeenCalledTimes(2);
 });
 
+test("runs only the commands an overlay accepts", () => {
+    const element = document.getElementById("panel");
+    const source = document.getElementById("open");
+    source.setAttribute("data-command-exclusive", "");
+    const close = mock(() => {});
+    const open = mock(() => {});
+    const requests = [];
+    document.addEventListener("hotwire:overlay-exclusive-open", () => requests.push(true));
+    cleanups.push(listenForCommands(element, { open, close, isOpen: () => true, commands: ["--close"] }));
+
+    command(element, "--toggle", source);
+    command(element, "--open", source);
+    expect(close).not.toHaveBeenCalled();
+    expect(open).not.toHaveBeenCalled();
+    expect(requests).toHaveLength(0);
+
+    command(element, "--close", source);
+    expect(close).toHaveBeenCalledWith(source);
+});
+
 test("stops listening after cleanup", () => {
     const element = document.getElementById("panel");
     const open = mock(() => {});

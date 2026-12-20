@@ -25,6 +25,7 @@ $testCase = new class('runTest') extends TestCase
                     <hw:button id="open-sheet" opens="site-menu">Menu</hw:button>
                     <hw:button id="toggle-popover" toggles="price-panel">Price</hw:button>
                     <hw:button id="open-dropdown" opens="sort-menu">Sort</hw:button>
+                    <hw:button id="open-bare" toggles="bare-panel">Help</hw:button>
                 </header>
 
                 <hw:modal id="saved-searches" motion="none">
@@ -53,6 +54,14 @@ $testCase = new class('runTest') extends TestCase
                         <hw:popover.trigger>Price filter</hw:popover.trigger>
                         <hw:popover.content><button id="price-option" type="button">Up to 500k</button></hw:popover.content>
                     </hw:popover>
+
+                    <hw:popover id="bare-panel" motion="none">
+                        <hw:popover.content><p>Opened from the header only.</p></hw:popover.content>
+                    </hw:popover>
+
+                    <hw:alert-dialog id="confirm-delete" title="Delete item?" description="This cannot be undone." motion="none">
+                        <button id="delete-item" type="button">Delete</button>
+                    </hw:alert-dialog>
 
                     <hw:dropdown id="sort-menu" motion="none">
                         <hw:dropdown.trigger>Sort by</hw:dropdown.trigger>

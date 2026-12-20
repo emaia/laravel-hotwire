@@ -12,12 +12,14 @@ const installedDocuments = new WeakSet();
  *
  * The browser delivers `command` events from `<button commandfor="id" command="--open">`, and application code can
  * dispatch a `CommandEvent` itself. `event.source` is the element that asked, which the overlay returns focus to. A
- * source marked `data-command-exclusive` closes the other open dialogs first. Returns the listener's cleanup.
+ * source marked `data-command-exclusive` closes the other open dialogs first. `commands` narrows the accepted commands
+ * for an overlay that cannot run all three. Returns the listener's cleanup.
  */
-export function listenForCommands(element, { open, close, isOpen }) {
+export function listenForCommands(element, { open, close, isOpen, commands = COMMANDS }) {
+    const accepted = new Set(commands);
     const run = (event) => {
         const command = event.command;
-        if (!COMMANDS.has(command)) return;
+        if (!COMMANDS.has(command) || !accepted.has(command)) return;
 
         const source = event.source ?? null;
         const opening = command === "--open" || (command === "--toggle" && !isOpen());

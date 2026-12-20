@@ -52,6 +52,7 @@ export default class extends Controller {
         this.closeForCache = this.closeForCache.bind(this);
         this.preserveStateDuringMorph = this.preserveStateDuringMorph.bind(this);
         this.activeTrigger = null;
+        this.commandSource = null;
         this.focusedTrigger = null;
         this.contentHasFocus = false;
         this.pendingTriggerReplacement = null;
@@ -166,12 +167,26 @@ export default class extends Controller {
     }
 
     open(event) {
+        if (event) this.commandSource = null;
         this.rememberTrigger(event);
         if (this.openValue || !this.hasContentTarget) return;
 
         this.openValue = true;
         this.syncState();
         this.present({ focus: true, notify: true });
+    }
+
+    // A button outside the component that opens it through a command anchors it and gets the focus back, like a trigger.
+    openFromCommand(source) {
+        if (this.openValue) return;
+
+        if (source && this.triggerTargets.includes(source)) {
+            this.commandSource = null;
+            this.rememberTrigger({ currentTarget: source });
+        } else {
+            this.commandSource = source?.isConnected ? source : null;
+        }
+        this.open();
     }
 
     close({ focusTrigger = false } = {}) {
@@ -185,6 +200,7 @@ export default class extends Controller {
         this.syncState();
         this.dismiss();
         if (focusTrigger) this.currentTrigger?.focus();
+        this.commandSource = null;
         this.dispatch("closed");
     }
 
@@ -218,6 +234,7 @@ export default class extends Controller {
     }
 
     closeForCache() {
+        this.commandSource = null;
         this.invalidatePositioning();
         this.pendingTriggerReplacement = null;
         this.pendingContentReplacement = null;
@@ -265,7 +282,7 @@ export default class extends Controller {
     }
 
     startFloating() {
-        if (!this.openValue || !this.hasContentTarget || !this.hasTriggerTarget || !this.topLayer) {
+        if (!this.openValue || !this.hasContentTarget || !this.topLayer) {
             return Promise.resolve(false);
         }
 
@@ -321,7 +338,7 @@ export default class extends Controller {
         this.presenceElement = content;
         // The panel carries the popover's id, so commands sent through it arrive there.
         this.stopCommands = listenForCommands(content, {
-            open: () => this.open(),
+            open: (source) => this.openFromCommand(source),
             close: () => this.close(),
             isOpen: () => this.openValue,
         });
@@ -408,6 +425,8 @@ export default class extends Controller {
     }
 
     get currentTrigger() {
+        if (this.commandSource?.isConnected) return this.commandSource;
+
         if (this.activeTrigger?.isConnected && this.triggerTargets.includes(this.activeTrigger)) {
             return this.activeTrigger;
         }
