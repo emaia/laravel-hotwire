@@ -27,6 +27,8 @@ Plain HTML works the same way:
 The package's commands are `--open`, `--close` and `--toggle`. The platform's built-in commands (`show-modal`,
 `toggle-popover`) would bypass the overlay's controller, so the package does not handle them. A `command` that starts
 with `--` is sent as it is, for elements of the application that listen to their own commands.
+For a built-in command on a native `<dialog>` or `[popover]`, write `commandfor` and `command` on the button as in plain
+HTML; `hw:button` passes them through unchanged.
 
 ### Closing the others first
 

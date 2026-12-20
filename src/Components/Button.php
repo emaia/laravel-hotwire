@@ -7,6 +7,7 @@ use Emaia\LaravelHotwire\Support\FrameTarget;
 use Emaia\LaravelHotwire\Support\OverlayReturnRegion;
 use Emaia\LaravelHotwire\Support\PolymorphicTag;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\View\ComponentAttributeBag;
 use InvalidArgumentException;
 
 class Button extends Component
@@ -70,7 +71,7 @@ class Button extends Component
         $data['busyLayout'] = $this->busyLayout();
         $data['busyDelayValue'] = $this->busyDelayValue();
         $data['contentSlotName'] = self::SLOTS['content']['name'];
-        $data['buttonCommand'] = $this->resolvedCommand();
+        $data['resolveCommand'] = $this->resolvedCommand(...);
 
         return $data;
     }
@@ -81,12 +82,21 @@ class Button extends Component
      * `open`, `close` and `toggle` become the package's `--open`, `--close` and `--toggle`; a value that already
      * starts with `--` is an application command and is sent unchanged.
      *
-     * @return array{for: string, command: string, expanded: bool}|null
+     * @return array{for?: string, command: string, expanded?: bool}|null
      */
-    private function resolvedCommand(): ?array
+    private function resolvedCommand(ComponentAttributeBag $attributes): ?array
     {
         if ($this->command === null) {
             return null;
+        }
+
+        // Raw commandfor/command attributes, as on a plain <button>, pass through untouched for native commands.
+        if ($this->commandFor === null) {
+            if ($this->commandExclusive || ! $attributes->has('commandfor')) {
+                throw new InvalidArgumentException('Button [command] and [command-for] go together: the command and the id of the element it is sent to.');
+            }
+
+            return ['command' => $this->command];
         }
 
         $command = trim($this->command);
@@ -101,6 +111,11 @@ class Button extends Component
 
     private function validateCommand(): void
     {
+        // A command without command-for may be a raw attribute next to commandfor, checked once attributes are known.
+        if ($this->command !== null && $this->commandFor === null) {
+            return;
+        }
+
         if ($this->command === null && $this->commandFor === null) {
             if ($this->commandExclusive) {
                 throw new InvalidArgumentException('Button [command-exclusive] requires [command] and [command-for].');

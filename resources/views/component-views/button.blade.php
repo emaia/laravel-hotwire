@@ -3,6 +3,7 @@
     use Emaia\LaravelHotwire\Support\OverlayPresentation;
     use Emaia\LaravelHotwire\Support\StimulusAttributes;
 
+    $buttonCommand = $resolveCommand($attributes);
     $isButton = $as === 'button';
     $isAnchor = $as === 'a';
     $disabled = $attributes->has('disabled') && ! in_array($attributes->get('disabled'), [false, null], true);

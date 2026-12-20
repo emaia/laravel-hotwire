@@ -28,6 +28,15 @@ it('marks an exclusive opener', function (string $command) {
     expect(commandButton("<x-hw::button command=\"{$command}\" command-for=\"contact\" command-exclusive>WhatsApp</x-hw::button>")->hasAttribute('data-command-exclusive'))->toBeTrue();
 })->with(['open', 'toggle']);
 
+it('passes raw commandfor and command attributes through as on a plain button', function (string $command) {
+    $button = commandButton("<x-hw::button commandfor=\"dialog\" command=\"{$command}\" aria-expanded=\"true\">Panel</x-hw::button>");
+
+    expect($button->getAttribute('commandfor'))->toBe('dialog')
+        ->and($button->getAttribute('command'))->toBe($command)
+        ->and($button->getAttribute('aria-expanded'))->toBe('true')
+        ->and($button->hasAttribute('aria-controls'))->toBeFalse();
+})->with(['show-modal', 'close', '--toggle']);
+
 it('lets the props win over raw command attributes', function () {
     $button = commandButton('<x-hw::button command="open" command-for="filters" commandfor="other" aria-controls="other" data-command-exclusive>Filters</x-hw::button>');
 
@@ -46,6 +55,7 @@ it('rejects command props that cannot run', function (string $blade, string $mes
     'an unknown command' => ['<x-hw::button command="show" command-for="a">Go</x-hw::button>', 'must be open, close, toggle'],
     'a link' => ['<x-hw::button as="a" href="/" command="open" command-for="a">Go</x-hw::button>', 'requires a <button type="button">'],
     'a submit button' => ['<x-hw::button type="submit" command="open" command-for="a">Go</x-hw::button>', 'requires a <button type="button">'],
+    'exclusive with a raw target' => ['<x-hw::button command="open" commandfor="a" command-exclusive>Go</x-hw::button>', '[command] and [command-for] go together'],
     'exclusive alone' => ['<x-hw::button command-exclusive>Go</x-hw::button>', '[command-exclusive] requires [command] and [command-for]'],
     'exclusive closing' => ['<x-hw::button command="close" command-for="a" command-exclusive>Go</x-hw::button>', '[command-exclusive] requires [command] open or toggle'],
 ]);
