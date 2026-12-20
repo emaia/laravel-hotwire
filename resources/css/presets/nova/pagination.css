@@ -17,6 +17,15 @@
     [data-slot="pagination-next-icon"] { @apply shrink-0; }
     [data-slot="pagination-next-spinner"] { @apply size-4 animate-spin; }
     [data-slot="pagination-ellipsis"] { @apply flex size-8 items-center justify-center text-muted-foreground [&_svg:not([class*='size-'])]:size-4; }
+    [data-slot="pagination"]:has(> [data-slot="pagination-summary"]) { @apply flex-wrap items-center justify-between gap-x-4 gap-y-3; }
+    [data-slot="pagination-summary"] { @apply text-sm text-muted-foreground tabular-nums; }
+    [data-slot="pagination-content"][data-layout="compact"] { @apply flex-1 justify-between; }
+    [data-slot="pagination-page"] { @apply px-2 text-sm font-medium tabular-nums; }
+
+    /* In narrow space the compact list takes the row and the summary moves under it. */
+    @container (width < 30rem) {
+        [data-slot="pagination"][data-display="responsive"] > [data-slot="pagination-summary"] { @apply order-last w-full text-center; }
+    }
 
     @scope ([data-theme="dark"]) to ([data-theme="light"]) {
         :where(:scope, :scope *)[data-slot="pagination-link"][data-active="true"] { @apply border-input bg-input/30 hover:bg-input/50; }

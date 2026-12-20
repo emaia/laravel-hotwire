@@ -802,6 +802,23 @@ html[data-reveal="off"] [data-reveal-armed] {
     border: 0;
 }
 
+/* display="responsive" renders a compact and a numbered list; the space the navigation gets picks one. */
+[data-slot="pagination"][data-display="responsive"] {
+    container-type: inline-size;
+}
+
+@container (width < 30rem) {
+    [data-slot="pagination"][data-display="responsive"] > [data-slot="pagination-content"][data-layout="full"] {
+        display: none;
+    }
+}
+
+@container (width >= 30rem) {
+    [data-slot="pagination"][data-display="responsive"] > [data-slot="pagination-content"][data-layout="compact"] {
+        display: none;
+    }
+}
+
 [data-slot="pagination-next-loading-content"]:not([data-state="loading"]) {
     display: none;
 }
