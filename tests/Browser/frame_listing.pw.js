@@ -118,3 +118,19 @@ function page(url) {
 </body>
 </html>`;
 }
+
+test("a frame request answered with an empty error stops marking the frame as loading", async ({ page: browserPage }) => {
+    const frame = browserPage.locator("turbo-frame#results");
+    await browserPage.goto(`${origin}/search`);
+    await expect(frame).toHaveAttribute("data-controller", /turbo--loading-state/);
+
+    await browserPage.evaluate(() => {
+        window.loadingMarks = [];
+        new MutationObserver(() => window.loadingMarks.push(document.getElementById("results").hasAttribute("data-loading")))
+            .observe(document.getElementById("results"), { attributes: true, attributeFilter: ["data-loading"] });
+        document.getElementById("results").src = "/missing";
+    });
+
+    await expect.poll(() => browserPage.evaluate(() => window.loadingMarks)).toEqual([true, false]);
+    await expect(frame).not.toHaveAttribute("data-loading");
+});

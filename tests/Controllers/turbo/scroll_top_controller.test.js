@@ -66,6 +66,17 @@ test.serial("scrolls to the element the selector names", async () => {
     expect(document.activeElement).toBe(heading);
 });
 
+test.serial("falls back to the frame when the selector is invalid", async () => {
+    await mount({ selector: "h1[" });
+    click(document.getElementById("next"));
+    fetchFrom(mounted.root);
+
+    const { frame, heading } = await render();
+
+    expect(frame.scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(heading.scrollIntoView).not.toHaveBeenCalled();
+});
+
 test.serial("counts links outside the frame that target it", async () => {
     await mount();
     click(document.getElementById("outside-link"));

@@ -10,7 +10,14 @@ const ATTRIBUTE = "data-loading";
 export default class extends Controller {
     connect() {
         this.onFetch = (event) => {
-            if (fetchedFrameId(event) === this.element.id) this.element.setAttribute(ATTRIBUTE, "");
+            if (fetchedFrameId(event) !== this.element.id) return;
+
+            this.request = (this.request ?? 0) + 1;
+            this.element.setAttribute(ATTRIBUTE, "");
+        };
+        // Turbo renders nothing, and fires nothing, for a frame response without HTML, such as an empty 404 or 500.
+        this.onFetchResponse = (event) => {
+            if (event.target === this.element) this.#doneUnlessRendering(event.detail?.fetchResponse);
         };
         this.onRendered = (event) => {
             if (event.target === this.element) this.#done();
@@ -18,16 +25,17 @@ export default class extends Controller {
         this.onFetchError = (event) => {
             if (fetchedFrameId(event) === this.element.id) this.#done();
         };
-        // A submission answered with a Turbo Stream, an empty body or no response at all never renders the frame.
+        // A submission answered with a Turbo Stream or an empty body never renders the frame.
         this.onSubmitEnd = (event) => {
             const request = event.detail?.formSubmission?.fetchRequest;
             if (fetchedFrameId({ detail: { request } }) !== this.element.id) return;
-            if (!event.detail.fetchResponse?.isHTML) this.#done();
+            this.#doneUnlessRendering(event.detail.fetchResponse);
         };
         // Leaving while the frame loads must not cache it dimmed: back in history no request is left to clear it.
         this.onBeforeCache = () => this.#done();
 
         document.addEventListener("turbo:before-fetch-request", this.onFetch);
+        document.addEventListener("turbo:before-fetch-response", this.onFetchResponse);
         document.addEventListener("turbo:frame-render", this.onRendered);
         document.addEventListener("turbo:frame-missing", this.onRendered);
         document.addEventListener("turbo:fetch-request-error", this.onFetchError);
@@ -37,11 +45,21 @@ export default class extends Controller {
 
     disconnect() {
         document.removeEventListener("turbo:before-fetch-request", this.onFetch);
+        document.removeEventListener("turbo:before-fetch-response", this.onFetchResponse);
         document.removeEventListener("turbo:frame-render", this.onRendered);
         document.removeEventListener("turbo:frame-missing", this.onRendered);
         document.removeEventListener("turbo:fetch-request-error", this.onFetchError);
         document.removeEventListener("turbo:submit-end", this.onSubmitEnd);
         document.removeEventListener("turbo:before-cache", this.onBeforeCache);
+        this.#done();
+    }
+
+    async #doneUnlessRendering(fetchResponse) {
+        const request = this.request;
+        const html = fetchResponse?.isHTML ? await fetchResponse.responseHTML : null;
+
+        // A newer request may have marked the frame again while the body was read.
+        if (!html && request === this.request) this.#done();
     }
 
     #done() {

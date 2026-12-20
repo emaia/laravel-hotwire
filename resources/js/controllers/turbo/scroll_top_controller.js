@@ -64,7 +64,12 @@ export default class extends Controller {
     }
 
     #scrollTarget() {
-        let target = this.selectorValue ? this.element.querySelector(this.selectorValue) : this.element;
+        let target = this.element;
+        try {
+            target = this.selectorValue ? this.element.querySelector(this.selectorValue) : this.element;
+        } catch {
+            // An invalid selector falls back to the frame instead of breaking the navigation.
+        }
 
         // A frame laid out with display: contents has no box to scroll to; use its first child that has one.
         while (target && getComputedStyle(target).display === "contents") target = target.firstElementChild;

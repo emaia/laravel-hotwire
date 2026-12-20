@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
 
-import { mountController } from "../../../resources/js/helpers/test_stimulus.js";
+import { mountController, wait } from "../../../resources/js/helpers/test_stimulus.js";
 import LoadingStateController from "../../../resources/js/controllers/turbo/loading_state_controller.js";
 
 let mounted;
@@ -83,15 +83,59 @@ test.serial("clears the mark when a submission ends without HTML for the frame",
     }));
 
     fetchFor(form, { "Turbo-Frame": "results" });
-    submitEnd({ isHTML: true });
+    submitEnd({ isHTML: true, responseHTML: Promise.resolve("<turbo-frame id=\"results\"></turbo-frame>") });
+    await wait(0);
     expect(frame.hasAttribute("data-loading")).toBe(true);
 
     submitEnd({ isHTML: false });
+    await wait(0);
+    expect(frame.hasAttribute("data-loading")).toBe(false);
+
+    fetchFor(form, { "Turbo-Frame": "results" });
+    submitEnd({ isHTML: true, responseHTML: Promise.resolve("") });
+    await wait(0);
     expect(frame.hasAttribute("data-loading")).toBe(false);
 
     fetchFor(form, { "Turbo-Frame": "results" });
     submitEnd(undefined);
+    await wait(0);
     expect(frame.hasAttribute("data-loading")).toBe(false);
+});
+
+test.serial("clears the mark when the frame's response has no HTML to render", async () => {
+    await mount();
+    const frame = mounted.root;
+    const respond = (target, fetchResponse) => target.dispatchEvent(new CustomEvent("turbo:before-fetch-response", {
+        bubbles: true,
+        detail: { fetchResponse },
+    }));
+
+    fetchFor(frame, { "Turbo-Frame": "results" });
+    respond(frame, { isHTML: true, responseHTML: Promise.resolve("<turbo-frame id=\"results\"></turbo-frame>") });
+    respond(document.getElementById("sidebar"), { isHTML: false });
+    await wait(0);
+    expect(frame.hasAttribute("data-loading")).toBe(true);
+
+    respond(frame, { isHTML: false });
+    await wait(0);
+    expect(frame.hasAttribute("data-loading")).toBe(false);
+});
+
+test.serial("keeps the mark of a newer request while an older response is read", async () => {
+    await mount();
+    const frame = mounted.root;
+    let finish;
+
+    fetchFor(frame, { "Turbo-Frame": "results" });
+    frame.dispatchEvent(new CustomEvent("turbo:before-fetch-response", {
+        bubbles: true,
+        detail: { fetchResponse: { isHTML: true, responseHTML: new Promise((resolve) => (finish = resolve)) } },
+    }));
+    fetchFor(frame, { "Turbo-Frame": "results" });
+    finish("");
+    await wait(0);
+
+    expect(frame.hasAttribute("data-loading")).toBe(true);
 });
 
 test.serial("never leaves the mark in a cached snapshot", async () => {
@@ -103,9 +147,11 @@ test.serial("never leaves the mark in a cached snapshot", async () => {
     expect(mounted.root.hasAttribute("data-loading")).toBe(false);
 });
 
-test.serial("disconnect detaches the listeners", async () => {
+test.serial("disconnect clears the mark and detaches the listeners", async () => {
     await mount();
+    fetchFor(mounted.root, { "Turbo-Frame": "results" });
     mounted.controller.disconnect();
+    expect(mounted.root.hasAttribute("data-loading")).toBe(false);
 
     fetchFor(mounted.root, { "Turbo-Frame": "results" });
 
