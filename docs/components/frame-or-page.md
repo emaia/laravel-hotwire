@@ -370,6 +370,8 @@ Read `event.detail.source` to distinguish:
 | `user` | Escape, the backdrop, or an overlay close control. |
 | `stream` | A targeted close command or an empty update to the overlay's Frame. |
 | `programmatic` | A direct call to `close()`. |
+| `command` | A `--close` or `--toggle` [command](../overlay-commands.md), or another overlay opening with `exclusive`. |
+| `media` | The overlay's `close-when` media query started to match. |
 | `cleanup` | Lifecycle cleanup, such as preparing the page for Turbo's cache. |
 
 A Stream close does not imply a successful mutation. The event reports the source, not the outcome, and does not

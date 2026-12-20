@@ -58,6 +58,20 @@ Scheme Toggle and Sidebar Menu Button, or mount `tooltip` on the actual trigger 
 target an application-owned `<template data-tooltip-target="template">` with one custom-styled root and an optional
 `data-tooltip-arrow`; it does not require package slots or select Tooltip preset CSS.
 
+## Opening overlays from elsewhere
+
+Open, close or toggle a Modal, Sheet, Drawer, Popover or Dropdown by its `id` from any button with `opens`, `closes`
+or `toggles`; add `exclusive` to close the other open dialogs first. Application JavaScript dispatches a
+`CommandEvent` with `--open`, `--close` or `--toggle` on the element with the id, and reads `data-state` there. Do not
+call `getControllerForElementAndIdentifier`, scan `application.controllers` or click an internal trigger to open or
+close an overlay. Use `close-when="(min-width: …)"` on a Sheet, Drawer or Modal that must not stay open past a
+breakpoint.
+
+```blade
+{!! $open('button', 'opens="saved-searches"') !!}Saved searches{!! $close('button') !!}
+{!! $open('sheet', 'id="site-menu" close-when="(min-width: 64rem)"') !!}…{!! $close('sheet') !!}
+```
+
 ## Nested overlays
 
 Render independent overlay roots as siblings in the layout, with unique ids and Frame ids. Opening a child suspends the

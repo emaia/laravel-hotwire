@@ -44,6 +44,8 @@ class Modal extends Component
         public ?string $ariaDescription = null,
         public ?string $ariaDescribedby = null,
         public string $initialFocus = 'auto',
+        // Appended after the existing props: an earlier slot shifts every positional argument.
+        public ?string $closeWhen = null,
     ) {
         $this->frame = FrameTarget::normalize($this->frame);
         $this->id = app(ComponentId::class)->resolve($this->id, 'hw-modal', 'modal', $this->frame);
@@ -86,6 +88,7 @@ class Modal extends Component
         $data['modalMotion'] = $this->motion;
         $data['modalViewTransition'] = $this->viewTransition;
         $data['modalInitialFocus'] = $this->initialFocus;
+        $data['modalCloseWhen'] = $this->closeWhen();
         $data = array_replace($data, OverlayLabelContext::boundaryData());
         $data['modalOverlayLabelContext'] = $this->overlayLabelContext;
         $data['modalAriaLabel'] = $this->ariaLabel;
@@ -109,8 +112,16 @@ class Modal extends Component
             $data['ariaDescription'],
             $data['ariaDescribedby'],
             $data['initialFocus'],
+            $data['closeWhen'],
         );
 
         return $data;
+    }
+
+    private function closeWhen(): ?string
+    {
+        $query = trim((string) $this->closeWhen);
+
+        return $query === '' ? null : $query;
     }
 }

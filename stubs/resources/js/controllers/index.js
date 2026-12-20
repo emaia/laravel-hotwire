@@ -5,9 +5,11 @@ import { Stimulus } from "../hotwire/stimulus";
 import { registerControllers } from "@emaia/stimulus-lazy-loader";
 import { installSnapshotNormalization } from "../../../vendor/emaia/laravel-hotwire/resources/js/controllers/_snapshot.js";
 import { installSubmitBusy } from "../../../vendor/emaia/laravel-hotwire/resources/js/controllers/_submit_busy.js";
+import { installCommands } from "../../../vendor/emaia/laravel-hotwire/resources/js/controllers/_commands.js";
 
 installSnapshotNormalization(document);
 installSubmitBusy(document);
+installCommands(document);
 
 const packageControllers = import.meta.glob(
     "../../../vendor/emaia/laravel-hotwire/resources/js/controllers/**/*_controller.js",

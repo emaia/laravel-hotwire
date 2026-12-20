@@ -142,7 +142,12 @@ the dialog opens, while `autofocus` runs on connect and affected `turbo:frame-lo
 
 | Event                    | Detail                | Description                                                   |
 |--------------------------|-----------------------|---------------------------------------------------------------|
+| `alert-dialog:opened`    | `{ trigger }`         | After the opening animation; `trigger` is the guarded action's element |
+| `alert-dialog:closed`    | `{ source }`          | After the closing animation                                   |
 | `alert-dialog:dropped`   | `{ kind, triggerId }` | Confirmation closed, but the guarded action was not replayed |
+
+The root, which carries the dialog's `id`, accepts the `--close` [command](../overlay-commands.md), which cancels the
+pending action. It ignores `--open`: the dialog opens by intercepting the action it confirms.
 
 ## Copyable Minimal Markup
 

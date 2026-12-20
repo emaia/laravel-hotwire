@@ -27,6 +27,7 @@ it('keeps eager application and package controllers out of Vite dynamic entries'
     $files->put($vendorControllers.'/package_eager_controller.js', 'export default class PackageEager {}');
     $files->copy(__DIR__.'/../../resources/js/controllers/_snapshot.js', $vendorControllers.'/_snapshot.js');
     $files->copy(__DIR__.'/../../resources/js/controllers/_submit_busy.js', $vendorControllers.'/_submit_busy.js');
+    $files->copy(__DIR__.'/../../resources/js/controllers/_commands.js', $vendorControllers.'/_commands.js');
     $files->put($directory.'/resources/js/hotwire/stimulus.js', 'export const Stimulus = { register() {} };');
     $files->put(
         $directory.'/node_modules/@emaia/stimulus-lazy-loader/package.json',

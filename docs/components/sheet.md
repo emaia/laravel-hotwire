@@ -133,6 +133,12 @@ request's concrete primary Frame is also supported and waits for exit motion; a 
   `_overlay_presentation.js`, `_presence.js`, and `_top_layer.js` through `drawer`; publishing the `sheet` controller
   publishes these helpers too.
 
+## Opening from elsewhere
+
+A button anywhere on the page can open, close or toggle the sheet by its `id` with `<hw:button opens="…">`,
+`closes` or `toggles`, or plain `commandfor`/`command` attributes. The element with the id carries
+`data-state="open|closed"`. See [overlay commands](../overlay-commands.md).
+
 ## Props
 
 | Prop                  | Default                                           | Description                                                    |
@@ -144,6 +150,7 @@ request's concrete primary Frame is also supported and waits for exit motion; a 
 | `backdrop`            | `true`                                            | Render the backdrop and click-outside target.                  |
 | `motion`              | `default`                                         | `default` follows CSS motion; `none` disables it.              |
 | `initial-focus`       | `auto`                                            | `auto`, `dialog`, `first-focusable`, or `none`; invalid values use `auto`. |
+| `close-when`          | `null`                                            | Media query that closes the sheet and keeps it closed while it matches; see [closing at a breakpoint](../overlay-commands.md#closing-at-a-breakpoint). |
 | `lockScroll`          | `true`                                            | Lock body scroll while open.                                   |
 | `closeOnEscape`       | `true`                                            | Close when Escape is pressed.                                  |
 | `closeOnClickOutside` | `true`                                            | Close when the backdrop is clicked.                            |

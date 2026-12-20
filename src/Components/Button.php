@@ -41,6 +41,10 @@ class Button extends Component
         // Appended after the existing props: an earlier slot shifts every positional argument.
         public bool|string $busy = false,
         public ?int $busyDelay = null,
+        public ?string $opens = null,
+        public ?string $closes = null,
+        public ?string $toggles = null,
+        public bool $exclusive = false,
     ) {
         $this->frame = FrameTarget::normalize($this->frame);
         $this->as = PolymorphicTag::normalize($this->as, ['button', 'a'], 'button');
@@ -49,6 +53,7 @@ class Button extends Component
             OverlayReturnRegion::name($overlayReturn);
         }
         $this->validateBusy();
+        $this->validateCommand();
     }
 
     public function render()
@@ -66,8 +71,58 @@ class Button extends Component
         $data['busyLayout'] = $this->busyLayout();
         $data['busyDelayValue'] = $this->busyDelayValue();
         $data['contentSlotName'] = self::SLOTS['content']['name'];
+        $data['buttonCommand'] = $this->command();
 
         return $data;
+    }
+
+    /**
+     * Resolve the overlay command this button sends through its id, if any.
+     *
+     * @return array{for: string, command: string, expanded: bool}|null
+     */
+    private function command(): ?array
+    {
+        foreach (['opens' => '--open', 'toggles' => '--toggle', 'closes' => '--close'] as $prop => $command) {
+            $target = trim((string) $this->{$prop});
+            if ($target !== '') {
+                return ['for' => $target, 'command' => $command, 'expanded' => $prop !== 'closes'];
+            }
+        }
+
+        return null;
+    }
+
+    private function validateCommand(): void
+    {
+        $given = array_filter(
+            ['opens' => $this->opens, 'closes' => $this->closes, 'toggles' => $this->toggles],
+            static fn (?string $target): bool => $target !== null,
+        );
+
+        if ($given === []) {
+            if ($this->exclusive) {
+                throw new InvalidArgumentException('Button [exclusive] requires [opens].');
+            }
+
+            return;
+        }
+
+        if (count($given) > 1) {
+            throw new InvalidArgumentException('Button accepts only one of [opens], [closes] or [toggles].');
+        }
+
+        if (trim((string) reset($given)) === '') {
+            throw new InvalidArgumentException('Button ['.array_key_first($given).'] needs the id of the element it commands.');
+        }
+
+        if ($this->as !== 'button' || $this->type !== 'button') {
+            throw new InvalidArgumentException('Button ['.array_key_first($given).'] requires a <button type="button">; commands do not run from links or submit buttons.');
+        }
+
+        if ($this->exclusive && $this->opens === null) {
+            throw new InvalidArgumentException('Button [exclusive] requires [opens].');
+        }
     }
 
     private function busyLayout(): ?string

@@ -271,6 +271,18 @@ Limitations:
 - Re-run `php artisan hotwire:install` (or `hotwire:check --fix`) after upgrading so the loader installs the tracker;
   `hotwire:check` reports a loader generated before it.
 
+## Opening overlays
+
+`opens`, `closes` and `toggles` take the `id` of a Modal, Sheet, Drawer, Popover or Dropdown and command it from
+anywhere on the page, with `aria-controls` and a live `aria-expanded`:
+
+```blade
+<hw:button opens="filters" variant="outline">Filters</hw:button>
+<hw:button opens="contact" exclusive>Talk to us</hw:button>
+```
+
+Use only one of them per button; they need a `<button type="button">`. See [overlay commands](../overlay-commands.md).
+
 ## Rendering as a different tag
 
 By default the component renders `<button>`. Pass `as="a"` to render an anchor with the same look — useful when the action navigates to a different page:
@@ -310,6 +322,10 @@ button `type` is likewise restricted to `button`, `submit`, or `reset`.
 | `tooltip-auto-close-after` | `int\|null`                   | `null`      | Close a manual tooltip after this many milliseconds.                                                                                                                          |
 | `busy`                     | `bool\|string`                | `false`     | Show a spinner while this submit button's form submits: `true` picks the layout from a leading icon, `"overlay"` always hides the content. See [Busy state](#busy-state-while-submitting). |
 | `busy-delay`               | `int\|null`                   | config      | Milliseconds before the busy swap; defaults to `hotwire.button.busy_delay` (0).                                                                                               |
+| `opens`                    | `string\|null`                | `null`      | Id of an overlay this button opens from anywhere on the page. See [Opening overlays](#opening-overlays).                                                                       |
+| `closes`                   | `string\|null`                | `null`      | Id of an overlay this button closes.                                                                                                                                          |
+| `toggles`                  | `string\|null`                | `null`      | Id of an overlay this button opens or closes.                                                                                                                                 |
+| `exclusive`                | `bool`                        | `false`     | With `opens`, close the other open dialogs first.                                                                                                                             |
 | `stimulus`                 | `Htmlable\|null`              | `null`      | Optional Stimulus binding from `stimulus()`, `stimulus_controller()`, `stimulus_action()` or `stimulus_target()`. Pass via `:stimulus="..."`; merged with regular attributes. |
 
 All other HTML attributes (`id`, `name`, `disabled`, `aria-*`, `data-*`, `href`, `target`, `class`) pass through to the rendered element. Package styling is not emitted as inline classes; presets target the data attributes below.

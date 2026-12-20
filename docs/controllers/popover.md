@@ -87,6 +87,16 @@ Motion is configured on the content target with `data-motion="default|none"`, no
 | `popover#open`   | Open the panel.   |
 | `popover#close`  | Close the panel.  |
 
+## Events
+
+| Event             | Detail        | Description                                                                 |
+|-------------------|---------------|-----------------------------------------------------------------------------|
+| `popover:opened`  | `{ trigger }` | After the first placement, once the content is interactive                  |
+| `popover:closed`  | —             | When the popover starts closing                                             |
+
+The content target, which carries the popover's `id`, also runs `--open`, `--close` and `--toggle`
+[commands](../overlay-commands.md).
+
 ## Copyable Minimal Markup
 
 ```html

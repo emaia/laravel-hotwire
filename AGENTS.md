@@ -458,6 +458,12 @@ Every PR that introduces a new component or controller must include:
   identities.
 - `_overlay_presentation.js` — apply size/side per opening, preserve only managed presentation during morph and restore
   host defaults without overwriting unrelated styles.
+- `_commands.js` — public overlay commands: `listenForCommands(element, handlers)` runs `--open`/`--close`/`--toggle`
+  from the platform's `command` event on the element that carries the overlay id, `syncInvokers` keeps `aria-expanded`
+  on `commandfor` buttons, and `installCommands` (from the generated loader) delivers `--` commands where the browser
+  lacks Invoker Commands; an exclusive open reaches the other overlays through the internal
+  `hotwire:overlay-exclusive-open` event. It stays dependency-free so plain-script browser fixtures can inline it. New
+  component commands extend this channel; never add public `hotwire:*` events.
 - `_submit_busy.js` — installed by the generated loader; marks the submitter Turbo reports with `data-busy` for Buttons
   rendered with `busy`, honouring `data-busy-delay`, and releases it on submit end, before cache and for removed
   submitters. Never infer the submitter from the form's `aria-busy` or the button's `disabled`.

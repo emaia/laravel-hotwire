@@ -5,6 +5,7 @@
         'data-controller' => 'modal',
         'data-hotwire-overlay-host' => $modalFrame,
         'data-modal-initial-focus-value' => $modalInitialFocus,
+        'data-modal-close-when-value' => $modalCloseWhen,
         'data-modal-lock-scroll-class' => 'overflow-hidden',
         'data-action' => 'turbo:before-cache@window->modal#closeForCache',
     ], $attributes, $modalStimulus, protectedPrefixes: ['data-modal-', 'data-hotwire-overlay-host']);

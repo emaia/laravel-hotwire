@@ -1,6 +1,7 @@
 // @hotwire-package
 import { Controller } from "@hotwired/stimulus";
 
+import { isInvokerOf, listenForCommands, syncInvokers } from "./_commands.js";
 import { isComposing } from "./_composition.js";
 import { createFloating } from "./_floating.js";
 import { createPresence } from "./_presence.js";
@@ -172,11 +173,13 @@ export default class extends Controller {
         this.syncState();
         this.dismiss();
         if (focusTrigger) this.currentTrigger?.focus();
+        this.dispatch("closed");
     }
 
     onOutsideClick(event) {
         if (event === this.toggleEvent) return;
         if (event.hotwireDropdownInside?.has?.(this.element)) return;
+        if (isInvokerOf(event.target, this.presenceElement)) return;
         const path = event.composedPath?.() ?? [];
         if (this.openValue && !path.includes(this.element) && !this.element.contains(event.target)) this.close();
     }
@@ -247,6 +250,7 @@ export default class extends Controller {
     syncState() {
         this.element.toggleAttribute("data-hotwire-escape-scope", this.openValue);
         this.triggerTargets.forEach((trigger) => this.syncTrigger(trigger));
+        syncInvokers(this.presenceElement, this.openValue);
         if (!this.hasMenuTarget) return;
 
         this.menuTarget.dataset.dropdownEffectiveSide = this.effectiveSide;
@@ -430,6 +434,12 @@ export default class extends Controller {
 
         this.teardownMenu();
         this.presenceElement = menu;
+        // The menu carries the dropdown's id, so commands sent through it arrive there.
+        this.stopCommands = listenForCommands(menu, {
+            open: () => this.open(),
+            close: () => this.close(),
+            isOpen: () => this.openValue,
+        });
         this.topLayer = createTopLayer(menu);
         this.presence = createPresence(menu);
 
@@ -442,6 +452,8 @@ export default class extends Controller {
     }
 
     teardownMenu() {
+        this.stopCommands?.();
+        this.stopCommands = null;
         this.invalidatePositioning();
         this.presence?.cleanup();
         this.cleanupFloating();
@@ -530,6 +542,10 @@ export default class extends Controller {
     }
 
     finishPresent(presence, opened, error, generation) {
+        if (opened && presence === this.presence && this.openValue) {
+            this.dispatch("opened", { detail: { trigger: this.currentTrigger } });
+            return;
+        }
         if (opened || presence !== this.presence || !this.openValue) return;
         if (presence.phase !== "closed" || presence.isPresent) return;
 

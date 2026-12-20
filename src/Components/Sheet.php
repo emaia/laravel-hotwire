@@ -48,6 +48,8 @@ class Sheet extends Component
         public ?string $ariaDescription = null,
         public ?string $ariaDescribedby = null,
         public string $initialFocus = 'auto',
+        // Appended after the existing props: an earlier slot shifts every positional argument.
+        public ?string $closeWhen = null,
     ) {
         $this->frame = FrameTarget::normalize($this->frame);
         $this->id = app(ComponentId::class)->resolve($this->id, 'hw-sheet', 'sheet', $this->frame);
@@ -114,6 +116,7 @@ class Sheet extends Component
             $data['ariaDescription'],
             $data['ariaDescribedby'],
             $data['initialFocus'],
+            $data['closeWhen'],
         );
 
         return $data;
@@ -132,6 +135,7 @@ class Sheet extends Component
                 'data-sheet-close-on-escape-value' => $this->closeOnEscape ? 'true' : 'false',
                 'data-sheet-close-on-click-outside-value' => $this->closeOnClickOutside ? 'true' : 'false',
                 'data-sheet-initial-focus-value' => $this->initialFocus,
+                'data-sheet-close-when-value' => $this->closeWhen(),
                 'data-sheet-lock-scroll-class' => 'overflow-hidden',
                 'data-action' => 'turbo:before-cache@window->sheet#closeForCache',
                 'style' => $this->style(),
@@ -145,5 +149,12 @@ class Sheet extends Component
         $variable = ($this->side === 'left' || $this->side === 'right') ? '--sheet-width' : '--sheet-height';
 
         return "{$variable}: {$size}";
+    }
+
+    private function closeWhen(): ?string
+    {
+        $query = trim((string) $this->closeWhen);
+
+        return $query === '' ? null : $query;
     }
 }

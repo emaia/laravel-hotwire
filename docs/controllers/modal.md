@@ -89,7 +89,7 @@ the modal opens, while `autofocus` runs on connect and affected `turbo:frame-loa
 
 | Event          | Description                                                     |
 |----------------|-----------------------------------------------------------------|
-| `modal:opened` | Fired on the root element after the opening animation completes |
+| `modal:opened` | Fired on the root element after the opening animation completes; `detail.trigger` is the element that opened it |
 | `modal:closed` | Fired on the root element after the closing animation completes |
 
 ## Copyable Styled Example
