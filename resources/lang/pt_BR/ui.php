@@ -108,6 +108,15 @@ return [
         'more' => 'Ler mais',
         'less' => 'Ler menos',
     ],
+    'repeater' => [
+        'add' => 'Adicionar item',
+        'remove' => 'Remover item',
+        'move_up' => 'Mover para cima',
+        'move_down' => 'Mover para baixo',
+        'added' => 'Item adicionado.',
+        'removed' => 'Item removido.',
+        'moved' => 'Item movido para a posição :position de :total.',
+    ],
     'rich_text' => [
         'toolbar' => 'Formatação',
         'bold' => 'Negrito',

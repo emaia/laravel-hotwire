@@ -899,6 +899,46 @@
                     "className": "\\Emaia\\LaravelHotwire\\Components\\ReadMore"
                 },
                 {
+                    "name": "repeater",
+                    "namespace": "hw",
+                    "className": "\\Emaia\\LaravelHotwire\\Components\\Repeater"
+                },
+                {
+                    "name": "repeater.add",
+                    "namespace": "hw",
+                    "className": "\\Emaia\\LaravelHotwire\\Components\\Repeater\\Add"
+                },
+                {
+                    "name": "repeater.empty",
+                    "namespace": "hw",
+                    "className": "\\Emaia\\LaravelHotwire\\Components\\Repeater\\EmptyState"
+                },
+                {
+                    "name": "repeater.item",
+                    "namespace": "hw",
+                    "className": "\\Emaia\\LaravelHotwire\\Components\\Repeater\\Item"
+                },
+                {
+                    "name": "repeater.list",
+                    "namespace": "hw",
+                    "className": "\\Emaia\\LaravelHotwire\\Components\\Repeater\\ItemList"
+                },
+                {
+                    "name": "repeater.move",
+                    "namespace": "hw",
+                    "className": "\\Emaia\\LaravelHotwire\\Components\\Repeater\\Move"
+                },
+                {
+                    "name": "repeater.remove",
+                    "namespace": "hw",
+                    "className": "\\Emaia\\LaravelHotwire\\Components\\Repeater\\Remove"
+                },
+                {
+                    "name": "repeater.template",
+                    "namespace": "hw",
+                    "className": "\\Emaia\\LaravelHotwire\\Components\\Repeater\\Template"
+                },
+                {
                     "name": "reveal",
                     "namespace": "hw",
                     "className": "\\Emaia\\LaravelHotwire\\Components\\Reveal"

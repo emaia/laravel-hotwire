@@ -79,6 +79,11 @@ export default class extends Controller {
             }
         }
 
+        // Elements that track a change of their own, such as a Repeater whose items were added or reordered.
+        for (const element of form.querySelectorAll("[data-unsaved-change]:not([data-ignore-unsaved-change])")) {
+            changedElements.push(element);
+        }
+
         return changedElements;
     }
 

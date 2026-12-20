@@ -42,6 +42,7 @@ use Emaia\LaravelHotwire\Components\Popover;
 use Emaia\LaravelHotwire\Components\Progress;
 use Emaia\LaravelHotwire\Components\RadioGroup;
 use Emaia\LaravelHotwire\Components\ReadMore;
+use Emaia\LaravelHotwire\Components\Repeater;
 use Emaia\LaravelHotwire\Components\Reveal;
 use Emaia\LaravelHotwire\Components\RichText;
 use Emaia\LaravelHotwire\Components\ScrollProgress;
@@ -471,6 +472,13 @@ it('projects interactive surface slot contracts from their component classes', f
             'trigger-icon' => ['name' => 'read-more-trigger-icon', 'kind' => 'visual'],
             'viewport' => ['name' => 'read-more-viewport', 'kind' => 'structural'],
         ],
+        Repeater::class => [
+            'root' => ['name' => 'repeater', 'kind' => 'structural'],
+            'list' => ['name' => 'repeater-list', 'kind' => 'structural'],
+            'item' => ['name' => 'repeater-item', 'kind' => 'structural'],
+            'empty' => ['name' => 'repeater-empty', 'kind' => 'structural'],
+            'status' => ['name' => 'repeater-status', 'kind' => 'structural'],
+        ],
         Reveal::class => [
             'root' => ['name' => 'reveal', 'kind' => 'visual'],
             'item' => ['name' => 'reveal-item', 'kind' => 'structural'],
@@ -501,6 +509,7 @@ it('projects interactive surface slot contracts from their component classes', f
     'hover card' => ['hover-card', HoverCard::class],
     'popover' => ['popover', Popover::class],
     'read more' => ['read-more', ReadMore::class],
+    'repeater' => ['repeater', Repeater::class],
     'reveal' => ['reveal', Reveal::class],
     'side panel' => ['side-panel', SidePanel::class],
 ]);
