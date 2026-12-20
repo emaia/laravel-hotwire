@@ -285,3 +285,60 @@ test.serial("leaves a nested repeater's items and buttons alone", async () => {
     expect(document.querySelectorAll("#inner [data-repeater-target='item']")).toHaveLength(0);
     expect(document.querySelectorAll("#outer > [data-repeater-target='list'] > [data-repeater-target='item']")).toHaveLength(1);
 });
+
+// --- server renders ---
+
+test.serial("rebases only on frame renders that reach it", async () => {
+    mounted = await mountController(
+        "repeater",
+        RepeaterController,
+        `<turbo-frame id="faq"><div data-controller="repeater">
+            <div data-repeater-target="list">${item(0)}${item(1)}</div>
+        </div></turbo-frame>
+        <turbo-frame id="sidebar"></turbo-frame>`,
+    );
+    const root = document.querySelector("[data-controller='repeater']");
+
+    button(0, "moveDown").click();
+    document.getElementById("sidebar").dispatchEvent(new CustomEvent("turbo:frame-render", { bubbles: true }));
+    expect(root.hasAttribute("data-unsaved-change")).toBe(true);
+
+    document.getElementById("faq").dispatchEvent(new CustomEvent("turbo:frame-render", { bubbles: true }));
+    expect(root.hasAttribute("data-unsaved-change")).toBe(false);
+});
+
+test.serial("rebases after a stream that targets it has rendered", async () => {
+    await mount([item(0), item(1)]);
+    const root = document.querySelector("[data-controller='repeater']");
+    const list = document.querySelector("[data-repeater-target='list']");
+
+    button(0, "moveDown").click();
+
+    const stream = document.createElement("turbo-stream");
+    Object.defineProperty(stream, "targetElements", { value: [list] });
+    document.body.append(stream);
+    const event = new CustomEvent("turbo:before-stream-render", { bubbles: true, detail: { render: async () => {} } });
+    stream.dispatchEvent(event);
+    expect(root.hasAttribute("data-unsaved-change")).toBe(true);
+
+    await event.detail.render(stream);
+    expect(root.hasAttribute("data-unsaved-change")).toBe(false);
+});
+
+test.serial("ignores streams and morphs elsewhere", async () => {
+    await mount([item(0), item(1)]);
+    const root = document.querySelector("[data-controller='repeater']");
+    const elsewhere = document.createElement("div");
+    document.body.append(elsewhere);
+
+    button(0, "moveDown").click();
+    document.dispatchEvent(new CustomEvent("turbo:morph", { detail: { currentElement: elsewhere } }));
+    const stream = document.createElement("turbo-stream");
+    Object.defineProperty(stream, "targetElements", { value: [elsewhere] });
+    document.body.append(stream);
+    const event = new CustomEvent("turbo:before-stream-render", { bubbles: true, detail: { render: async () => {} } });
+    stream.dispatchEvent(event);
+    await event.detail.render(stream);
+
+    expect(root.hasAttribute("data-unsaved-change")).toBe(true);
+});

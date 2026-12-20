@@ -1,5 +1,6 @@
 // @hotwire-package
 import { Controller } from "@hotwired/stimulus";
+import { frameEventAffects } from "./_frame_events.js";
 
 const FIELD_SELECTOR = [
     "[autofocus]",
@@ -22,21 +23,58 @@ export default class extends Controller {
     };
 
     connect() {
-        this.lastIndex = this.itemTargets.reduce(
-            (highest, item) => Math.max(highest, indexOf(item)),
-            this.itemTargets.length - 1,
-        );
-        this.initialOrder = this.order;
+        this.lastIndex = Math.max(this.lastIndex ?? -1, this.itemTargets.length - 1);
+        for (const item of this.itemTargets) this.track(item);
+        this.renderedOrder = this.order;
         this.ready = true;
+
+        // The items the server rendered last are the saved ones, as a field's default value is: rebase on every render
+        // that reaches this repeater, like the defaults of the fields around it.
+        this.onMorph = (event) => {
+            if (event.detail?.currentElement?.contains?.(this.element)) this.rebase();
+        };
+        this.onFrameRender = (event) => {
+            if (frameEventAffects(this.element, event)) this.rebase();
+        };
+        this.onStream = (event) => {
+            const targets = event.target?.targetElements ?? [];
+            if (!targets.some((target) => target.contains(this.element) || this.element.contains(target))) return;
+
+            const render = event.detail.render;
+            event.detail.render = async (stream) => {
+                await render(stream);
+                this.rebase();
+            };
+        };
+        document.addEventListener("turbo:morph", this.onMorph);
+        document.addEventListener("turbo:frame-render", this.onFrameRender);
+        document.addEventListener("turbo:before-stream-render", this.onStream);
+
         this.sync();
     }
 
     disconnect() {
         this.ready = false;
+        document.removeEventListener("turbo:morph", this.onMorph);
+        document.removeEventListener("turbo:frame-render", this.onFrameRender);
+        document.removeEventListener("turbo:before-stream-render", this.onStream);
     }
 
-    itemTargetConnected() {
+    itemTargetConnected(item) {
+        this.track(item);
         if (this.ready) this.sync();
+    }
+
+    // Items can arrive from a morph, a stream or the app's own code, so every one moves the next index past its own.
+    track(item) {
+        this.lastIndex = Math.max(this.lastIndex ?? -1, indexOf(item));
+    }
+
+    rebase() {
+        if (!this.ready || !this.element.isConnected) return;
+
+        this.renderedOrder = this.order;
+        this.sync();
     }
 
     itemTargetDisconnected() {
@@ -130,7 +168,7 @@ export default class extends Controller {
             for (const button of this.controls(item, "moveDown")) button.disabled = position === count - 1;
         });
 
-        this.element.toggleAttribute("data-unsaved-change", this.order !== this.initialOrder);
+        this.element.toggleAttribute("data-unsaved-change", this.order !== this.renderedOrder);
     }
 
     get full() {

@@ -122,7 +122,7 @@ item replaces only the outer index:
 
 Adding, removing or moving an item counts as a change of the form. [Auto Save](../controllers/auto-save.md) saves it,
 and [Unsaved Changes](../controllers/unsaved-changes.md) warns before leaving the page while the items differ from the
-ones the page was rendered with.
+ones the server rendered last, including after a save answered with a morph, a Frame or a Stream.
 
 ## Props
 

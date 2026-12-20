@@ -158,13 +158,17 @@ it('labels icon controls with a custom name', function () {
     expect($remove->getAttribute('aria-label'))->toBe('Remove question');
 });
 
-it('keeps the controller wiring of its buttons from user attributes', function () {
-    $button = repeaterXpath('<hw:repeater><hw:repeater.remove data-action="click->other#run" data-repeater-target="add" /></hw:repeater>')
+it('keeps the repeater wiring of its buttons and adds the app actions', function (string $component, string $target, string $action) {
+    $button = repeaterXpath("<hw:repeater><hw:repeater.{$component} data-action=\"click->analytics#track\" data-repeater-target=\"item\" /></hw:repeater>")
         ->query('//button')->item(0);
 
-    expect($button->getAttribute('data-repeater-target'))->toBe('remove')
-        ->and($button->getAttribute('data-action'))->toBe('repeater#remove');
-});
+    expect($button->getAttribute('data-repeater-target'))->toBe($target)
+        ->and(explode(' ', $button->getAttribute('data-action')))->toBe([$action, 'click->analytics#track']);
+})->with([
+    'add' => ['add', 'add', 'repeater#add'],
+    'remove' => ['remove', 'remove', 'repeater#remove'],
+    'move' => ['move direction="up"', 'moveUp', 'repeater#moveUp'],
+]);
 
 it('rejects an unknown move direction', function () {
     $this->blade('<hw:repeater><hw:repeater.move direction="left" /></hw:repeater>');
