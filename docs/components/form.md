@@ -52,6 +52,44 @@ Turbo morph persistence degrades.
 Stable ids preserve DOM identity; they do not prevent Turbo from applying server-rendered field values. Preserving an
 unsaved draft across a refresh requires a separate application policy.
 
+## When a submission fails
+
+Without a network, or when the server answers with an error and no page, Turbo shows nothing: the button comes back and
+the user cannot tell whether the form was sent. Add `hw:form.failure` where the message should appear:
+
+```blade
+<hw:form :action="route('contact.store')" method="post">
+    {{-- fields --}}
+
+    <hw:form.failure />
+    <hw:button type="submit" busy>Send</hw:button>
+</hw:form>
+```
+
+The notice is hidden until a submission ends that way, is read out by screen readers, and hides again when the form is
+sent again. It stays hidden on success, on validation errors and when the server sends an error page, which Turbo shows
+instead. It works in any form that contains it, not only `hw:form`.
+
+The default text says "Could not send. Check your connection and try again." Change the title with `title` and the
+message with the slot:
+
+```blade
+<hw:form.failure title="Your message was not sent">Try again in a moment, or call us at (11) 4000-0000.</hw:form.failure>
+```
+
+| Prop | Default | Description |
+| --- | --- | --- |
+| `title` | `"Could not send"` | Title of the notice. An empty string leaves it out. |
+| `variant` | `destructive` | Any [Alert](alert.md) variant. |
+| `stimulus` | `null` | Additional Stimulus attributes on the notice. |
+
+The notice is an [Alert](alert.md), so its styles apply. To record failures, listen to `submit-failure:failed`, whose
+`detail.fetchResponse` is the response, if there was one:
+
+```blade
+<hw:form.failure data-action="submit-failure:failed->analytics#formFailed" />
+```
+
 ## Controllers
 
 Controller props activate Stimulus controllers on `data-controller`. Multiple props compose automatically:
@@ -292,3 +330,10 @@ only when you want to customize its source.
 The component exposes stable `data-slot` hooks for preset and application CSS:
 
 - `data-slot="form"`
+
+`hw:form.failure` is an [Alert](alert.md) and uses its hooks:
+
+- `data-slot="alert"`
+- `data-slot="alert-icon"`
+- `data-slot="alert-title"`
+- `data-slot="alert-description"`

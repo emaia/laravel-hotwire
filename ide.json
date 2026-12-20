@@ -499,6 +499,11 @@
                     "className": "\\Emaia\\LaravelHotwire\\Components\\Form"
                 },
                 {
+                    "name": "form.failure",
+                    "namespace": "hw",
+                    "className": "\\Emaia\\LaravelHotwire\\Components\\Form\\Failure"
+                },
+                {
                     "name": "frame",
                     "namespace": "hw",
                     "className": "\\Emaia\\LaravelHotwire\\Components\\Frame"

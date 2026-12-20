@@ -47,6 +47,10 @@ return [
         'invalid_file_type' => 'File type is not allowed',
         'max_files_exceeded' => 'Maximum number of files reached',
     ],
+    'form' => [
+        'failure_title' => 'Could not send',
+        'failure' => 'Check your connection and try again.',
+    ],
     'image_viewer' => [
         'label' => 'Image viewer',
         'previous' => 'Previous image',

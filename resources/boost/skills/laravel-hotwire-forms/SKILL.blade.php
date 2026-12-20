@@ -148,6 +148,10 @@ auto-submitting field, marks no button: place a spinner with `busy-when="form"` 
 {!! $self('spinner', 'busy-when="form"') !!}
 ```
 
+Turbo shows nothing when a submission gets no answer it can render (no network, an error response without a page).
+Place `{!! $self('form.failure') !!}` inside the form instead of handling `turbo:submit-end` by hand; it appears only in
+that case and hides on the next send.
+
 ## Multistep forms
 
 Give each step its own GET page and POST action inside one stable Frame. Add `advance` when step navigation should push

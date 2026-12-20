@@ -25,6 +25,7 @@ final class ComponentAliases
             'accordion.item' => Components\Accordion\Item::class,
             'accordion.trigger' => Components\Accordion\Trigger::class,
             'accordion.content' => Components\Accordion\Content::class,
+            'form.failure' => Components\Form\Failure::class,
             'meta.prefetch' => Components\Meta\Prefetch::class,
             'meta.refresh' => Components\Meta\Refresh::class,
             'meta.cache' => Components\Meta\Cache::class,
