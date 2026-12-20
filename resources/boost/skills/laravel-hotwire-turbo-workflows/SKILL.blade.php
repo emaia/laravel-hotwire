@@ -96,6 +96,19 @@ navigation, while a direct visit still receives the complete page.
 
 A frame-backed overlay root already owns its frame. Do not render another frame with the same id.
 
+## Listings in a Frame
+
+For a filtered or paginated list inside a frame, use the Frame options instead of a custom controller: `keep-focus`
+keeps the visitor on the field they were using, `scroll-top` (optionally a selector) brings them to the top after a
+link such as pagination, and `loading-state` sets `data-loading` until the new content appears. Style loading from
+`data-loading`, not from Turbo's `busy` or `aria-busy`.
+
+```blade
+{!! $open('frame', 'id="results" advance keep-focus scroll-top="h1" loading-state') !!}
+    ...
+{!! $close('frame') !!}
+```
+
 ## Frame-aware validation
 
 When the form GET URL and mutation URL differ, combine `{!! $component('form') !!}` `track-frame-src` with

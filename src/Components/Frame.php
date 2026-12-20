@@ -11,6 +11,8 @@ class Frame extends Component
 {
     public string $frameId;
 
+    private ?string $scrollTopSelector = null;
+
     public function __construct(
         public string|object $id,
         public ?string $src = null,
@@ -25,6 +27,9 @@ class Frame extends Component
         public ?int $pollInterval = null,
         public bool|string $viewTransition = false,
         public bool|string $preserveScroll = false,
+        public bool|string $keepFocus = false,
+        public bool|string $scrollTop = false,
+        public bool|string $loadingState = false,
     ) {
         $this->frameId = trim(is_object($id) ? dom_id($id) : $id);
 
@@ -43,6 +48,10 @@ class Frame extends Component
         $this->poll = $this->normalizeBooleanAlias($this->poll);
         $this->viewTransition = $this->normalizeBooleanAlias($this->viewTransition);
         $this->preserveScroll = $this->normalizeBooleanAlias($this->preserveScroll);
+        $this->keepFocus = $this->normalizeBooleanAlias($this->keepFocus);
+        $this->loadingState = $this->normalizeBooleanAlias($this->loadingState);
+        $this->scrollTopSelector = $this->selectorFrom($this->scrollTop);
+        $this->scrollTop = $this->normalizeBooleanAlias($this->scrollTop);
     }
 
     public function render()
@@ -63,7 +72,10 @@ class Frame extends Component
     private function computeResolved(ComponentAttributeBag $attributes): array
     {
         $hasRawAction = $attributes->has('data-turbo-action') && $attributes->get('data-turbo-action') !== false;
-        $protectedPrefixes = $this->poll ? ['data-turbo--polling-'] : [];
+        $protectedPrefixes = array_values(array_filter([
+            $this->poll ? 'data-turbo--polling-' : null,
+            $this->scrollTop ? 'data-turbo--scroll-top-' : null,
+        ]));
 
         if ($this->advance && $this->replace && $this->action === null && ! $hasRawAction) {
             throw new InvalidArgumentException('The advance and replace props cannot be used together unless action or data-turbo-action is set.');
@@ -79,6 +91,7 @@ class Frame extends Component
                 'data-turbo-action' => $this->resolvedAction(),
                 'data-controller' => $this->resolvedController() ?: null,
                 'data-turbo--polling-timeout-value' => $this->poll ? $this->pollInterval : null,
+                'data-turbo--scroll-top-selector-value' => $this->scrollTop ? $this->scrollTopSelector : null,
             ], $attributes, except: [
                 'id',
                 'src',
@@ -93,6 +106,9 @@ class Frame extends Component
                 'poll-interval',
                 'view-transition',
                 'preserve-scroll',
+                'keep-focus',
+                'scroll-top',
+                'loading-state',
             ], protectedPrefixes: $protectedPrefixes),
         ];
     }
@@ -117,6 +133,9 @@ class Frame extends Component
             $this->poll ? 'turbo--polling' : null,
             $this->viewTransition ? 'turbo--view-transition' : null,
             $this->preserveScroll ? 'turbo--preserve-scroll' : null,
+            $this->keepFocus ? 'turbo--keep-focus' : null,
+            $this->scrollTop ? 'turbo--scroll-top' : null,
+            $this->loadingState ? 'turbo--loading-state' : null,
         ])));
     }
 
@@ -145,6 +164,20 @@ class Frame extends Component
         }
 
         return ! in_array(strtolower(trim($value)), ['false', '0', 'off', 'no'], true);
+    }
+
+    /** Read a selector from scroll-top="h1"; boolean-like strings mean the frame itself. */
+    private function selectorFrom(bool|string $value): ?string
+    {
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $value = trim($value);
+
+        return $value === '' || in_array(strtolower($value), ['true', '1', 'on', 'yes', 'false', '0', 'off', 'no'], true)
+            ? null
+            : $value;
     }
 
     private function normalizeOptionalAction(bool|string|null $value): ?string

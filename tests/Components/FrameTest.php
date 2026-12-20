@@ -168,6 +168,45 @@ it('can preserve scroll around frame renders', function () {
         ->assertDontSee(' preserve-scroll', false);
 });
 
+it('can keep the focus and mark loading around frame renders', function () {
+    $view = $this->blade('<x-hw::frame id="results" keep-focus loading-state>Content</x-hw::frame>');
+
+    $view->assertSee('data-controller="turbo--keep-focus turbo--loading-state"', false)
+        ->assertDontSee(' keep-focus', false)
+        ->assertDontSee(' loading-state', false);
+});
+
+it('scrolls to the frame top after link visits', function () {
+    $view = $this->blade('<x-hw::frame id="results" scroll-top>Content</x-hw::frame>');
+
+    $view->assertSee('data-controller="turbo--scroll-top"', false)
+        ->assertDontSee('data-turbo--scroll-top-selector-value', false)
+        ->assertDontSee(' scroll-top', false);
+});
+
+it('scrolls to a selector inside the frame', function () {
+    $view = $this->blade('<x-hw::frame id="results" scroll-top="h1">Content</x-hw::frame>');
+
+    $view->assertSee('data-controller="turbo--scroll-top"', false)
+        ->assertSee('data-turbo--scroll-top-selector-value="h1"', false);
+});
+
+it('treats boolean-like scroll-top strings as switches', function (string $value, bool $enabled) {
+    $view = $this->blade('<x-hw::frame id="results" scroll-top="'.$value.'">Content</x-hw::frame>');
+
+    $enabled
+        ? $view->assertSee('data-controller="turbo--scroll-top"', false)
+        : $view->assertDontSee('turbo--scroll-top', false);
+    $view->assertDontSee('data-turbo--scroll-top-selector-value', false);
+})->with([['true', true], ['1', true], ['false', false], ['off', false]]);
+
+it('keeps the scroll-top selector from raw attributes', function () {
+    $view = $this->blade('<x-hw::frame id="results" scroll-top="h1" data-turbo--scroll-top-selector-value="h2">Content</x-hw::frame>');
+
+    $view->assertSee('data-turbo--scroll-top-selector-value="h1"', false)
+        ->assertDontSee('data-turbo--scroll-top-selector-value="h2"', false);
+});
+
 it('can enable polling with the default interval', function () {
     $view = $this->blade('<x-hw::frame id="stats" poll src="/stats">Loading</x-hw::frame>');
 
@@ -211,5 +250,12 @@ it('registers frame in the component catalog', function () {
     expect($frame->class)->toBe(Frame::class)
         ->and($frame->view)->toBe('hotwire::component-views.frame')
         ->and($frame->docs)->toBe('docs/components/frame.md')
-        ->and($frame->controllers)->toBe(['turbo--polling', 'turbo--view-transition', 'turbo--preserve-scroll']);
+        ->and($frame->controllers)->toBe([
+            'turbo--polling',
+            'turbo--view-transition',
+            'turbo--preserve-scroll',
+            'turbo--keep-focus',
+            'turbo--scroll-top',
+            'turbo--loading-state',
+        ]);
 });
