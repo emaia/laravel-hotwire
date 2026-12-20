@@ -24,7 +24,7 @@ test.beforeAll(async () => {
                 saved = [...new URLSearchParams(body).entries()]
                     .map(([name, value]) => [name.match(/^items\[(\d+)\]\[question\]$/)?.[1], value])
                     .filter(([index]) => index !== undefined);
-                response.writeHead(303, { location: "/" });
+                response.writeHead(303, { location: url.searchParams.get("back") ?? "/" });
                 response.end();
             });
 
@@ -32,7 +32,7 @@ test.beforeAll(async () => {
         }
 
         response.writeHead(200, { "cache-control": "no-store", "content-type": "text/html; charset=utf-8" });
-        response.end(page({ permanent: url.pathname === "/permanent" }));
+        response.end(page({ permanent: url.pathname === "/permanent", frame: url.pathname === "/frame" }));
     });
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
     origin = `http://127.0.0.1:${server.address().port}`;
@@ -52,12 +52,13 @@ const item = (index, value = "") => `
         <button type="button" data-repeater-target="remove" data-action="repeater#remove">Remove ${index}</button>
     </div>`;
 
-function page({ permanent = false } = {}) {
+function page({ permanent = false, frame = false } = {}) {
     return `<!doctype html>
 <html>
 <head><meta charset="utf-8"><meta name="turbo-refresh-method" content="morph"><script src="/bundle.js" defer></script></head>
 <body>
-    <form id="faq" action="/" method="post" data-controller="unsaved-changes">
+    ${frame ? '<turbo-frame id="faq-frame">' : ""}
+    <form id="faq" action="${frame ? "/?back=/frame" : "/"}" method="post" data-controller="unsaved-changes">
         <div id="keep" ${permanent ? "data-turbo-permanent" : ""}>
         <div id="questions" data-controller="repeater">
             <input type="hidden" name="items" value="">
@@ -68,6 +69,7 @@ function page({ permanent = false } = {}) {
         </div>
         <button type="submit">Save</button>
     </form>
+    ${frame ? "</turbo-frame>" : ""}
 </body>
 </html>`;
 }
@@ -133,5 +135,22 @@ test("keeps local changes through a page refresh that does not morph the repeate
     await page.evaluate(() => window.morphed);
 
     await expect(page.getByRole("textbox", { name: "Question 2" })).toBeVisible();
+    await expect(repeater).toHaveAttribute("data-unsaved-change", "");
+});
+
+test("starts from the saved items when the frame around it renders after a save", async ({ page }) => {
+    await page.goto(`${origin}/frame`);
+    await expect(page.getByRole("button", { name: "Add" })).toBeEnabled();
+
+    await page.getByRole("button", { name: "Add" }).click();
+    await page.getByRole("textbox", { name: "Question 2" }).fill("Why?");
+    await page.getByRole("button", { name: "Save" }).click();
+
+    await expect(page.getByRole("button", { name: "Remove 2" })).toBeVisible();
+    await expect.poll(() => saved.map(([index]) => index)).toEqual(["0", "1", "2"]);
+    const repeater = page.locator("#questions");
+    await expect(repeater).not.toHaveAttribute("data-unsaved-change");
+
+    await page.getByRole("button", { name: "Remove 2" }).click();
     await expect(repeater).toHaveAttribute("data-unsaved-change", "");
 });

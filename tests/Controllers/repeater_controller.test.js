@@ -303,38 +303,26 @@ function stream(targets, change = () => {}) {
     return event.detail.render(element);
 }
 
-test.serial("rebases when the frame around it renders, not a frame elsewhere or inside an item", async () => {
+test.serial("rebases when a morph reaches it, not when only an item's content or a frame inside it renders", async () => {
     mounted = await mountController(
         "repeater",
         RepeaterController,
-        `<turbo-frame id="faq"><div data-controller="repeater">
+        `<form><div data-controller="repeater">
             <div data-repeater-target="list">
                 <div data-repeater-target="item" data-index="0">
                     <turbo-frame id="details"></turbo-frame>
+                    <input name="items[0][question]">
                     <button type="button" data-repeater-target="moveDown" data-action="repeater#moveDown">Down</button>
                 </div>
                 ${item(1)}
             </div>
-        </div></turbo-frame>
-        <turbo-frame id="sidebar"></turbo-frame>`,
+        </div></form>`,
     );
-
-    button(0, "moveDown").click();
-    for (const id of ["sidebar", "details"]) {
-        document.getElementById(id).dispatchEvent(new CustomEvent("turbo:frame-render", { bubbles: true }));
-        expect(isChanged()).toBe(true);
-    }
-
-    document.getElementById("faq").dispatchEvent(new CustomEvent("turbo:frame-render", { bubbles: true }));
-    expect(isChanged()).toBe(false);
-});
-
-test.serial("rebases when the morph reaches it, not when only its content morphs", async () => {
-    await mount([item(0), item(1)]);
     const root = document.querySelector("[data-controller='repeater']");
 
     button(0, "moveDown").click();
-    items()[0].querySelector("input").dispatchEvent(new CustomEvent("turbo:morph-element", { bubbles: true }));
+    document.getElementById("details").dispatchEvent(new CustomEvent("turbo:frame-render", { bubbles: true }));
+    items()[1].querySelector("input").dispatchEvent(new CustomEvent("turbo:morph-element", { bubbles: true }));
     document.dispatchEvent(new CustomEvent("turbo:morph", { detail: { currentElement: document.body } }));
     expect(isChanged()).toBe(true);
 
@@ -342,28 +330,21 @@ test.serial("rebases when the morph reaches it, not when only its content morphs
     expect(isChanged()).toBe(false);
 });
 
-test.serial("rebases after a stream that renders the whole repeater", async () => {
-    await mount([item(0), item(1)]);
-
-    button(0, "moveDown").click();
-    await stream([document.querySelector("form")]);
-
-    expect(isChanged()).toBe(false);
-});
-
-test.serial("keeps local changes through a stream inside an item or elsewhere", async () => {
+test.serial("keeps local changes through a stream around it, inside an item or elsewhere", async () => {
     await mount([item(0), item(1)]);
     const elsewhere = document.createElement("div");
     document.body.append(elsewhere);
+    const form = document.querySelector("form");
 
     button(0, "moveDown").click();
+    await stream([form], () => form.insertAdjacentHTML("beforeend", "<p>Saved a draft</p>"));
     await stream([items()[0].querySelector("input")]);
     await stream([elsewhere]);
 
     expect(isChanged()).toBe(true);
 });
 
-test.serial("saves only what a stream into the list added or removed", async () => {
+test.serial("applies a stream's additions and removals to the saved items", async () => {
     await mount([item(0), item(1), item(2)]);
     const list = document.querySelector("[data-repeater-target='list']");
 
@@ -379,5 +360,30 @@ test.serial("saves only what a stream into the list added or removed", async () 
     expect(isChanged()).toBe(true);
 
     button(items().length - 1, "remove").click();
+    expect(isChanged()).toBe(false);
+});
+
+test.serial("keeps a local removal through a stream that adds or removes other items", async () => {
+    await mount([item(0), item(1), item(2)]);
+    const list = document.querySelector("[data-repeater-target='list']");
+
+    button(2, "remove").click();
+    expect(isChanged()).toBe(true);
+
+    await stream([list], () => list.insertAdjacentHTML("beforeend", item(7)));
+    expect(isChanged()).toBe(true);
+
+    await stream([list], () => items().find((element) => element.dataset.index === "0").remove());
+    expect(isChanged()).toBe(true);
+});
+
+test.serial("treats items a stream adds to an unchanged list as saved, in place", async () => {
+    await mount([item(0), item(1)]);
+    const list = document.querySelector("[data-repeater-target='list']");
+
+    await stream([list], () => list.insertAdjacentHTML("afterbegin", item(5)));
+    await stream([items()[1]], () => items()[1].insertAdjacentHTML("afterend", item(6)));
+
+    expect(items().map((element) => element.dataset.index)).toEqual(["5", "0", "6", "1"]);
     expect(isChanged()).toBe(false);
 });
