@@ -21,24 +21,24 @@ $testCase = new class('runTest') extends TestCase
         try {
             return Blade::render(<<<'BLADE'
                 <header style="display: flex; gap: 8px; padding: 16px">
-                    <hw:button id="open-modal" opens="saved-searches">Saved searches</hw:button>
-                    <hw:button id="open-sheet" opens="site-menu">Menu</hw:button>
-                    <hw:button id="toggle-popover" toggles="price-panel">Price</hw:button>
-                    <hw:button id="open-dropdown" opens="sort-menu">Sort</hw:button>
-                    <hw:button id="open-bare" toggles="bare-panel">Help</hw:button>
+                    <hw:button id="open-modal" command="open" command-for="saved-searches">Saved searches</hw:button>
+                    <hw:button id="open-sheet" command="open" command-for="site-menu">Menu</hw:button>
+                    <hw:button id="toggle-popover" command="toggle" command-for="price-panel">Price</hw:button>
+                    <hw:button id="open-dropdown" command="open" command-for="sort-menu">Sort</hw:button>
+                    <hw:button id="open-bare" command="toggle" command-for="bare-panel">Help</hw:button>
                 </header>
 
                 <hw:modal id="saved-searches" motion="none">
                     <hw:modal.content>
                         <hw:modal.title>Saved searches</hw:modal.title>
-                        <hw:button id="close-modal" closes="saved-searches">Done</hw:button>
+                        <hw:button id="close-modal" command="close" command-for="saved-searches">Done</hw:button>
                     </hw:modal.content>
                 </hw:modal>
 
                 <hw:sheet id="site-menu" side="left" motion="none" close-when="(min-width: 900px)">
                     <hw:sheet.content>
                         <hw:sheet.title>Menu</hw:sheet.title>
-                        <hw:button id="whatsapp" opens="contact" exclusive>WhatsApp</hw:button>
+                        <hw:button id="whatsapp" command="open" command-for="contact" command-exclusive>WhatsApp</hw:button>
                     </hw:sheet.content>
                 </hw:sheet>
 

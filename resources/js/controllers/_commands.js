@@ -59,7 +59,7 @@ export function syncInvokers(element, open) {
  * Deliver custom `--` commands in browsers without Invoker Commands, so `commandfor` buttons behave the same.
  *
  * Only the package's custom commands are covered, not the API's built-in ones, and only for `type="button"` buttons,
- * which is what `hw:button` renders for `opens`, `closes` and `toggles`.
+ * which is what `hw:button` renders for `command`.
  */
 export function installCommands(document) {
     if (installedDocuments.has(document)) return;

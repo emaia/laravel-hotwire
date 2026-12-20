@@ -7,15 +7,15 @@ a button names the overlay with `commandfor` and the command with `command`, and
 ## From a button
 
 ```blade
-<hw:button opens="saved-searches">Saved searches</hw:button>
-<hw:button toggles="price-filter">Price</hw:button>
-<hw:button closes="site-menu">Close menu</hw:button>
+<hw:button command="open" command-for="saved-searches">Saved searches</hw:button>
+<hw:button command="toggle" command-for="price-filter">Price</hw:button>
+<hw:button command="close" command-for="site-menu">Close menu</hw:button>
 
 <hw:modal id="saved-searches">…</hw:modal>
 ```
 
-`opens`, `toggles` and `closes` render `commandfor`, the command and `aria-controls`; `opens` and `toggles` also render
-`aria-expanded`, which follows the overlay as it opens and closes. The button needs no Stimulus attributes, may sit
+`command` is `open`, `close` or `toggle`, and `command-for` the `id` of the overlay. The button gets `aria-controls`, and
+with `open` or `toggle` an `aria-expanded` that follows the overlay as it opens and closes. The button needs no Stimulus attributes, may sit
 anywhere on the page, and gets the focus back when the overlay closes.
 
 Plain HTML works the same way:
@@ -25,16 +25,17 @@ Plain HTML works the same way:
 ```
 
 The package's commands are `--open`, `--close` and `--toggle`. The platform's built-in commands (`show-modal`,
-`toggle-popover`) would bypass the overlay's controller, so the package does not handle them.
+`toggle-popover`) would bypass the overlay's controller, so the package does not handle them. A `command` that starts
+with `--` is sent as it is, for elements of the application that listen to their own commands.
 
 ### Closing the others first
 
-`exclusive` closes the other open dialogs before opening, except the ones the target sits inside:
+`command-exclusive` closes the other open dialogs before opening, except the ones the target sits inside:
 
 ```blade
 <hw:sheet id="site-menu">
     <hw:sheet.content>
-        <hw:button opens="contact" exclusive>Talk to us</hw:button>
+        <hw:button command="open" command-for="contact" command-exclusive>Talk to us</hw:button>
     </hw:sheet.content>
 </hw:sheet>
 ```

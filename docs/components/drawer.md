@@ -126,8 +126,8 @@ other open drafts. See [frame-backed overlay instances](./frame-or-page.md#frame
 
 ## Opening from elsewhere
 
-A button anywhere on the page can open, close or toggle the drawer by its `id` with `<hw:button opens="…">`,
-`closes` or `toggles`, or plain `commandfor`/`command` attributes. The element with the id carries
+A button anywhere on the page can open, close or toggle the drawer by its `id` with
+`<hw:button command="open" command-for="…">`, or plain `commandfor`/`command` attributes. The element with the id carries
 `data-state="open|closed"`. See [overlay commands](../overlay-commands.md).
 
 ## Props

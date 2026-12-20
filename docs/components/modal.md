@@ -96,7 +96,7 @@ When the modal is backed by a Turbo Frame, anchor triggers inherit the modal's f
 The `as` prop is trimmed, lowercased, and restricted to `button` or `a`; unsupported values are rejected. Disabled
 anchors omit `href` and receive `aria-disabled="true"` and `tabindex="-1"`.
 
-A button anywhere on the page can open the modal by its `id` with `<hw:button opens="…">`; see
+A button anywhere on the page can open the modal by its `id` with `<hw:button command="open" command-for="…">`; see
 [overlay commands](../overlay-commands.md).
 
 ## Closing a Modal

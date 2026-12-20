@@ -60,15 +60,15 @@ target an application-owned `<template data-tooltip-target="template">` with one
 
 ## Opening overlays from elsewhere
 
-Open, close or toggle a Modal, Sheet, Drawer, Popover or Dropdown by its `id` from any button with `opens`, `closes`
-or `toggles`; add `exclusive` to close the other open dialogs first. Application JavaScript dispatches a
+Open, close or toggle a Modal, Sheet, Drawer, Popover or Dropdown by its `id` from any button with `command` (`open`,
+`close` or `toggle`) and `command-for`; add `command-exclusive` to close the other open dialogs first. Application JavaScript dispatches a
 `CommandEvent` with `--open`, `--close` or `--toggle` on the element with the id, and reads `data-state` there. Do not
 call `getControllerForElementAndIdentifier`, scan `application.controllers` or click an internal trigger to open or
 close an overlay. Use `close-when="(min-width: …)"` on a Sheet, Drawer or Modal that must not stay open past a
 breakpoint.
 
 ```blade
-{!! $open('button', 'opens="saved-searches"') !!}Saved searches{!! $close('button') !!}
+{!! $open('button', 'command="open" command-for="saved-searches"') !!}Saved searches{!! $close('button') !!}
 {!! $open('sheet', 'id="site-menu" close-when="(min-width: 64rem)"') !!}…{!! $close('sheet') !!}
 ```
 

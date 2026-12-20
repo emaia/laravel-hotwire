@@ -46,11 +46,11 @@
         'data-busy-layout' => $busyLayout,
         'data-busy-delay' => $busyDelayValue,
         'commandfor' => $buttonCommand['for'] ?? $attributes->get('commandfor'),
-        'command' => $buttonCommand['command'] ?? $attributes->get('command'),
+        'command' => $buttonCommand['command'] ?? null,
         'aria-controls' => $buttonCommand['for'] ?? $attributes->get('aria-controls'),
         'aria-expanded' => ($buttonCommand['expanded'] ?? false) ? 'false' : $attributes->get('aria-expanded'),
-        'data-command-exclusive' => $exclusive ? true : null,
-    ], $attributes, $stimulus, except: ['opens', 'closes', 'toggles', 'exclusive', 'commandfor', 'command', 'aria-controls', 'aria-expanded', 'data-command-exclusive', 'busy', 'busy-delay', 'type', 'href', 'disabled', 'aria-disabled', 'tabindex', 'frame', 'data-turbo-frame', 'hotkey', 'tooltip', 'tooltip-side', 'tooltip-align', 'tooltip-motion', 'tooltip-enabled-when', 'tooltip-manual', 'tooltip-auto-close-after', 'data-tooltip-content-value', 'overlay', 'overlay-side', 'overlay-size', 'overlay-return', 'data-overlay-return-to'], protectedPrefixes: $buttonProtectedPrefixes);
+        'data-command-exclusive' => $commandExclusive ? true : null,
+    ], $attributes, $stimulus, except: ['command', 'command-for', 'command-exclusive', 'commandfor', 'aria-controls', 'aria-expanded', 'data-command-exclusive', 'busy', 'busy-delay', 'type', 'href', 'disabled', 'aria-disabled', 'tabindex', 'frame', 'data-turbo-frame', 'hotkey', 'tooltip', 'tooltip-side', 'tooltip-align', 'tooltip-motion', 'tooltip-enabled-when', 'tooltip-manual', 'tooltip-auto-close-after', 'data-tooltip-content-value', 'overlay', 'overlay-side', 'overlay-size', 'overlay-return', 'data-overlay-return-to'], protectedPrefixes: $buttonProtectedPrefixes);
 @endphp
 
 <{{ $as }} {{ $buttonAttributes }}>

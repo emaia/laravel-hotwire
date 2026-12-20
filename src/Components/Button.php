@@ -41,10 +41,9 @@ class Button extends Component
         // Appended after the existing props: an earlier slot shifts every positional argument.
         public bool|string $busy = false,
         public ?int $busyDelay = null,
-        public ?string $opens = null,
-        public ?string $closes = null,
-        public ?string $toggles = null,
-        public bool $exclusive = false,
+        public ?string $command = null,
+        public ?string $commandFor = null,
+        public bool $commandExclusive = false,
     ) {
         $this->frame = FrameTarget::normalize($this->frame);
         $this->as = PolymorphicTag::normalize($this->as, ['button', 'a'], 'button');
@@ -71,57 +70,61 @@ class Button extends Component
         $data['busyLayout'] = $this->busyLayout();
         $data['busyDelayValue'] = $this->busyDelayValue();
         $data['contentSlotName'] = self::SLOTS['content']['name'];
-        $data['buttonCommand'] = $this->command();
+        $data['buttonCommand'] = $this->resolvedCommand();
 
         return $data;
     }
 
     /**
-     * Resolve the overlay command this button sends through its id, if any.
+     * Resolve the command this button sends to the element `command-for` names, if any.
+     *
+     * `open`, `close` and `toggle` become the package's `--open`, `--close` and `--toggle`; a value that already
+     * starts with `--` is an application command and is sent unchanged.
      *
      * @return array{for: string, command: string, expanded: bool}|null
      */
-    private function command(): ?array
+    private function resolvedCommand(): ?array
     {
-        foreach (['opens' => '--open', 'toggles' => '--toggle', 'closes' => '--close'] as $prop => $command) {
-            $target = trim((string) $this->{$prop});
-            if ($target !== '') {
-                return ['for' => $target, 'command' => $command, 'expanded' => $prop !== 'closes'];
-            }
+        if ($this->command === null) {
+            return null;
         }
 
-        return null;
+        $command = trim($this->command);
+        $command = str_starts_with($command, '--') ? $command : '--'.$command;
+
+        return [
+            'for' => trim((string) $this->commandFor),
+            'command' => $command,
+            'expanded' => in_array($command, ['--open', '--toggle'], true),
+        ];
     }
 
     private function validateCommand(): void
     {
-        $given = array_filter(
-            ['opens' => $this->opens, 'closes' => $this->closes, 'toggles' => $this->toggles],
-            static fn (?string $target): bool => $target !== null,
-        );
-
-        if ($given === []) {
-            if ($this->exclusive) {
-                throw new InvalidArgumentException('Button [exclusive] requires [opens].');
+        if ($this->command === null && $this->commandFor === null) {
+            if ($this->commandExclusive) {
+                throw new InvalidArgumentException('Button [command-exclusive] requires [command] and [command-for].');
             }
 
             return;
         }
 
-        if (count($given) > 1) {
-            throw new InvalidArgumentException('Button accepts only one of [opens], [closes] or [toggles].');
+        $command = trim((string) $this->command);
+
+        if ($command === '' || trim((string) $this->commandFor) === '') {
+            throw new InvalidArgumentException('Button [command] and [command-for] go together: the command and the id of the element it is sent to.');
         }
 
-        if (trim((string) reset($given)) === '') {
-            throw new InvalidArgumentException('Button ['.array_key_first($given).'] needs the id of the element it commands.');
+        if (! in_array($command, ['open', 'close', 'toggle'], true) && ! preg_match('/^--[a-z0-9-]+$/i', $command)) {
+            throw new InvalidArgumentException("Button [command] must be open, close, toggle or a custom command starting with --; [{$command}] given.");
         }
 
         if ($this->as !== 'button' || $this->type !== 'button') {
-            throw new InvalidArgumentException('Button ['.array_key_first($given).'] requires a <button type="button">; commands do not run from links or submit buttons.');
+            throw new InvalidArgumentException('Button [command] requires a <button type="button">; commands do not run from links or submit buttons.');
         }
 
-        if ($this->exclusive && $this->opens === null) {
-            throw new InvalidArgumentException('Button [exclusive] requires [opens].');
+        if ($this->commandExclusive && ! in_array($command, ['open', 'toggle'], true)) {
+            throw new InvalidArgumentException('Button [command-exclusive] requires [command] open or toggle.');
         }
     }
 
