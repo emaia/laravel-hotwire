@@ -129,6 +129,10 @@ return [
         'undo' => 'Undo',
         'redo' => 'Redo',
     ],
+    'share_button' => [
+        'share' => 'Share',
+        'copied' => 'Link copied',
+    ],
     'sheet' => [
         'close' => 'Close sheet',
     ],

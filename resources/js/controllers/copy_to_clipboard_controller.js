@@ -10,6 +10,8 @@ export default class extends Controller {
         from: String,
         successContent: String,
         successMessage: String,
+        shareTitle: String,
+        shareText: String,
         successDuration: {
             type: Number,
             default: 2000,
@@ -63,6 +65,39 @@ export default class extends Controller {
         const current = this.currentSource();
         if (generation !== this.generation || !trigger.isConnected || !this.element.contains(trigger) ||
             current?.element !== source.element || current.text !== source.text) return;
+
+        this.copied(trigger);
+        this.announce();
+        this.dispatch("copied", { target: trigger, cancelable: false });
+    }
+
+    // Open the device's share sheet for the link, or copy the link where there is none.
+    async share(event) {
+        event.preventDefault();
+        const trigger = event.currentTarget instanceof Element ? event.currentTarget : this.element;
+        const url = this.textValue || this.element.ownerDocument.location.href;
+        const data = { url };
+        if (this.shareTitleValue) data.title = this.shareTitleValue;
+        if (this.shareTextValue) data.text = this.shareTextValue;
+
+        if (typeof navigator.share === "function" && (navigator.canShare?.(data) ?? true)) {
+            try {
+                await navigator.share(data);
+                this.dispatch("shared", { target: trigger, cancelable: false });
+            } catch {
+                // Closing the share sheet without choosing a target is not an error.
+            }
+
+            return;
+        }
+
+        const generation = this.generation;
+        try {
+            await navigator.clipboard.writeText(url);
+        } catch {
+            return;
+        }
+        if (generation !== this.generation || !trigger.isConnected || !this.element.contains(trigger)) return;
 
         this.copied(trigger);
         this.announce();
