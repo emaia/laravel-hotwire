@@ -2030,11 +2030,19 @@ return [
             'decision' => 'hotwire-only',
             'note' => 'The package\'s Pagination swaps to a Turbo loading state, which has no upstream counterpart.',
         ],
+        'pagination-page' => [
+            'decision' => 'hotwire-only',
+            'note' => 'The responsive display\'s "Page 3 of 12" status has no upstream counterpart.',
+        ],
         'pagination-previous' => ['decision' => 'equivalent', 'class' => 'cn-pagination-previous'],
         'pagination-previous-label' => [
             'decision' => 'divergent',
             'note' => 'Upstream styles the previous and next buttons as a whole; the package names their inner label so a'
                 .' preset can hide or reflow it.',
+        ],
+        'pagination-summary' => [
+            'decision' => 'hotwire-only',
+            'note' => 'Upstream pagination shows no range summary; the package\'s "21–40 of 340" line has no counterpart.',
         ],
         'popover' => [
             'decision' => 'hotwire-only',

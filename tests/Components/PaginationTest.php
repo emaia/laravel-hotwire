@@ -602,6 +602,114 @@ it('keeps enabled previous and next controls free of a redundant link role', fun
         ->and($next[0] ?? '')->not->toContain('role=');
 });
 
+// --- Responsive display and summary ---
+
+it('renders a compact and a numbered list for the responsive display', function () {
+    $paginator = new LengthAwarePaginator(range(1, 20), 2120, 20, 3, ['path' => '/search']);
+
+    $html = (string) $this->blade('<x-hw::pagination :paginator="$paginator" display="responsive" frame="results" />', [
+        'paginator' => $paginator,
+    ]);
+    [$compact, $full] = array_slice(explode('data-slot="pagination-content"', $html), 1);
+
+    expect($html)->toContain('data-display="responsive"')
+        ->and($compact)->toContain('data-layout="compact"')
+        ->toContain('<span data-slot="pagination-page" aria-current="page">Page 3 of 106</span>')
+        ->toContain('href="/search?page=2"')
+        ->toContain('href="/search?page=4"')
+        ->toContain('data-turbo-frame="results"')
+        ->toContain('aria-label="Go to previous page"')
+        ->not->toContain('data-slot="pagination-previous-label"')
+        ->not->toContain('data-slot="pagination-link"')
+        ->and($full)->toContain('data-layout="full"')
+        ->toContain('data-slot="pagination-link"')
+        ->toContain('data-slot="pagination-ellipsis"')
+        ->toContain('data-slot="pagination-previous-label"');
+});
+
+it('falls back to controls for responsive paginators without a total', function () {
+    $paginator = new Paginator(range(1, 11), 10, 2, ['path' => '/users']);
+
+    $html = (string) $this->blade('<x-hw::pagination :paginator="$paginator" display="responsive" summary />', [
+        'paginator' => $paginator,
+    ]);
+
+    expect($html)->not->toContain('data-display')
+        ->not->toContain('data-layout')
+        ->not->toContain('data-slot="pagination-page"')
+        ->not->toContain('data-slot="pagination-summary"')
+        ->toContain('data-slot="pagination-previous-label"');
+});
+
+it('ignores the responsive display for incremental loading', function () {
+    $paginator = new LengthAwarePaginator(range(1, 10), 40, 10, 1, ['path' => '/posts']);
+
+    $html = (string) $this->blade('<x-hw::pagination :paginator="$paginator" display="responsive" incremental append-to="posts" />', [
+        'paginator' => $paginator,
+    ]);
+
+    expect($html)->not->toContain('data-display')
+        ->not->toContain('data-slot="pagination-page"')
+        ->toContain('pagination#load');
+});
+
+it('renders the range summary', function (int $count, int $total, int $page, string $summary) {
+    $paginator = new LengthAwarePaginator(range(1, $count), $total, 20, $page, ['path' => '/search']);
+
+    $html = (string) $this->blade('<x-hw::pagination :paginator="$paginator" summary />', ['paginator' => $paginator]);
+
+    expect($html)->toContain('<p data-slot="pagination-summary">'.$summary.'</p>');
+})->with([
+    [20, 340, 2, '21–40 of 340 results'],
+    [1, 21, 2, '21–21 of 21 results'],
+]);
+
+it('uses a custom summary with Laravel plural choices', function () {
+    $one = new LengthAwarePaginator([1], 1, 20, 1, ['path' => '/search']);
+    $many = new LengthAwarePaginator(range(1, 5), 45, 20, 3, ['path' => '/search']);
+    $template = ':first–:last de :total imóvel|:first–:last de :total imóveis';
+
+    $render = fn ($paginator) => (string) $this->blade(
+        '<x-hw::pagination :paginator="$paginator" :summary="$template" />',
+        ['paginator' => $paginator, 'template' => $template],
+    );
+
+    expect($render($many))->toContain('41–45 de 45 imóveis');
+
+    // A paginator with a single page renders nothing, summary included.
+    expect($render($one))->not->toContain('pagination-summary');
+});
+
+it('omits the summary when it is off', function (string $value) {
+    $paginator = new LengthAwarePaginator(range(1, 20), 340, 20, 1, ['path' => '/search']);
+
+    $html = (string) $this->blade('<x-hw::pagination :paginator="$paginator" summary="'.$value.'" />', ['paginator' => $paginator]);
+
+    expect($html)->not->toContain('pagination-summary');
+})->with(['false', '0', 'off', '']);
+
+it('translates the page status and the summary', function () {
+    app()->setLocale('pt_BR');
+    $paginator = new LengthAwarePaginator(range(1, 20), 340, 20, 2, ['path' => '/search']);
+
+    $html = (string) $this->blade('<x-hw::pagination :paginator="$paginator" display="responsive" summary />', [
+        'paginator' => $paginator,
+    ]);
+
+    expect($html)->toContain('Página 2 de 17')
+        ->toContain('21–40 de 340 resultados');
+});
+
+it('lets the app replace the page status text', function () {
+    $paginator = new LengthAwarePaginator(range(1, 20), 340, 20, 2, ['path' => '/search']);
+
+    $html = (string) $this->blade('<x-hw::pagination :paginator="$paginator" display="responsive" page-label=":current / :last" />', [
+        'paginator' => $paginator,
+    ]);
+
+    expect($html)->toContain('aria-current="page">2 / 17</span>');
+});
+
 it('registers pagination in the component catalog and subcomponent aliases', function () {
     $pagination = HotwireRegistry::make()->component('pagination');
 
