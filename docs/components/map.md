@@ -33,6 +33,7 @@ Renders a sized `<div>` with the `map` Stimulus controller mounted and the cente
 | `width`             | `string\|null`  | `null`    | CSS width applied inline; defaults to `100%` when omitted                                                |
 | `class`             | `string`        | `''`      | Merged on the wrapper element                                                                            |
 | `controller`        | `string`        | `'map'`   | Stimulus identifier — swap for a subclass (e.g. `controller="store-locator"`)                            |
+| `start`             | `string\|null`  | `null`    | `visible` loads the map when it nears the screen. See [Loading near the screen](#loading-near-the-screen) |
 
 **At least one** of `center`, `markers`, or `url` is required. The component throws `InvalidArgumentException` otherwise.
 
@@ -94,6 +95,18 @@ When you pass `:center`, the component respects it and skips the auto-fit — yo
 ```
 
 To opt out of the auto-fit even when no `:center` is given (rare; usually means you want the default `[0, 0]` center), pass `:fit="false"`.
+
+## Loading near the screen
+
+A map further down the page, such as the location at the end of a listing, does not need Leaflet when the page opens.
+With `start="visible"`, the map and its library load when the map is about to scroll into view:
+
+```blade
+<hw:map :center="[$property->lat, $property->lng]" :markers="$markers" start="visible" />
+```
+
+The map keeps its `height` while it waits, so the page does not move when it appears. See
+[Start Visible](../controllers/start-visible.md) to change how early it starts.
 
 ## Disabling scroll-wheel zoom
 

@@ -5,6 +5,7 @@ namespace Emaia\LaravelHotwire\Components;
 use Emaia\LaravelHotwire\Components\BaseComponent as Component;
 use Emaia\LaravelHotwire\Support\ComponentId;
 use Emaia\LaravelHotwire\Support\DefaultText;
+use Emaia\LaravelHotwire\Support\StartWhen;
 use Emaia\LaravelHotwire\Support\StimulusIdentifier;
 use Illuminate\Contracts\Support\Htmlable;
 
@@ -60,9 +61,11 @@ class Carousel extends Component
         public bool $counter = false,
         public string $counterClass = '',
         public ?Htmlable $stimulus = null,
+        public ?string $start = null,
     ) {
         $this->dotListLabel = DefaultText::translate($this->dotListLabel, 'carousel.choose_slide');
         StimulusIdentifier::guard($controller, 'carousel');
+        $this->start = StartWhen::normalize($start, 'hw:carousel');
 
         $this->id = is_object($this->id)
             ? app(ComponentId::class)->resolve($this->id, 'hw-carousel', 'carousel')
@@ -93,6 +96,7 @@ class Carousel extends Component
             "data-{$this->controller}-options-",
             "data-{$this->controller}-active-dot-class",
             "data-{$this->controller}-disabled-nav-class",
+            'data-start-visible-',
         ];
 
         return $data;

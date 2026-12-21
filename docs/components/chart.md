@@ -27,6 +27,7 @@ the controller then initializes Apache ECharts on it.
 | `width`      | `string\|null`   | `null`      | CSS width applied inline; defaults to `100%` when omitted                                                |
 | `class`      | `string`         | `''`        | Merged on the wrapper element                                                                            |
 | `controller` | `string`         | `'chart'`   | Stimulus identifier — swap for a subclass (e.g. `controller="sales-chart"` for drill-down behavior)      |
+| `start`      | `string\|null`   | `null`      | `visible` loads the chart when it nears the screen. See [Loading near the screen](#loading-near-the-screen) |
 
 `option` and `url` are **mutually optional but at least one is required.** The component throws
 `InvalidArgumentException` when neither is provided. When both are present, the inline `option`
@@ -91,6 +92,18 @@ Theme names are passed to `echarts.init(element, theme)`. Register custom themes
 
 ECharts 6 ships a refreshed default theme — for the v5 look, import `echarts/theme/v5` in your
 entry and use `theme="v5"`.
+
+## Loading near the screen
+
+Charts below the fold do not need ECharts when the page opens. With `start="visible"`, the chart and its library load
+when the chart is about to scroll into view:
+
+```blade
+<hw:chart :option="$revenue" start="visible" />
+```
+
+The chart keeps its `height` while it waits, so the page does not move when it appears. A chart polling with `poll`
+starts polling once it has loaded. See [Start Visible](../controllers/start-visible.md) to change how early it starts.
 
 ## Sizing
 
