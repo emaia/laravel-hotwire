@@ -75,23 +75,26 @@ export default class extends Controller {
     async share(event) {
         event.preventDefault();
         const trigger = event.currentTarget instanceof Element ? event.currentTarget : this.element;
-        const url = this.textValue || this.element.ownerDocument.location.href;
+        const generation = this.generation;
+        const url = this.shareUrl();
         const data = { url };
         if (this.shareTitleValue) data.title = this.shareTitleValue;
         if (this.shareTextValue) data.text = this.shareTextValue;
 
-        if (typeof navigator.share === "function" && (navigator.canShare?.(data) ?? true)) {
+        if (typeof navigator.share === "function") {
             try {
-                await navigator.share(data);
-                this.dispatch("shared", { target: trigger, cancelable: false });
-            } catch {
-                // Closing the share sheet without choosing a target is not an error.
-            }
+                if (navigator.canShare?.(data) ?? true) {
+                    await navigator.share(data);
+                    this.dispatch("shared", { target: trigger, cancelable: false });
 
-            return;
+                    return;
+                }
+            } catch (error) {
+                // Closing the share sheet without choosing a target is not an error; any other failure copies instead.
+                if (error?.name === "AbortError") return;
+            }
         }
 
-        const generation = this.generation;
         try {
             await navigator.clipboard.writeText(url);
         } catch {
@@ -102,6 +105,17 @@ export default class extends Controller {
         this.copied(trigger);
         this.announce();
         this.dispatch("copied", { target: trigger, cancelable: false });
+    }
+
+    // A relative link is resolved against the page, so the copied text works wherever it is pasted.
+    shareUrl() {
+        const page = this.element.ownerDocument.location.href;
+
+        try {
+            return new URL(this.textValue || page, page).href;
+        } catch {
+            return this.textValue || page;
+        }
     }
 
     currentSource() {

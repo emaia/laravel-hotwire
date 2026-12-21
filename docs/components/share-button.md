@@ -9,7 +9,9 @@ JavaScript is needed.
 <hw:share-button :url="route('properties.show', $property)" :title="$property->title" />
 ```
 
-Closing the share sheet without choosing an app does nothing.
+Closing the share sheet without choosing an app does nothing. If the share sheet cannot open, for instance because the
+browser blocks it, the button copies the link instead. A relative `url`, such as `/houses/42`, is shared and copied as
+a full address.
 
 ## Button with text
 

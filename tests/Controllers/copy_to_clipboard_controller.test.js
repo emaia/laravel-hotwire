@@ -504,6 +504,51 @@ test.serial("share treats a closed share sheet as nothing happening", async () =
     expect(writeTextMock).not.toHaveBeenCalled();
 });
 
+test.serial("share copies the link when the share sheet fails for a reason other than closing it", async () => {
+    for (const failure of [new DOMException("Not allowed", "NotAllowedError"), new TypeError("Invalid data")]) {
+        globalThis.navigator.share = mock(async () => {
+            throw failure;
+        });
+        await mountShare({ "data-copy-to-clipboard-text-value": "https://example.com/houses/42" });
+
+        document.querySelector("button").click();
+        await wait(0);
+        resolveClipboard();
+        await wait(0);
+
+        expect(writeTextMock).toHaveBeenLastCalledWith("https://example.com/houses/42");
+        expect(document.querySelector("[data-copy-to-clipboard-target='feedback']").textContent).toBe("Checked");
+        await mounted.cleanup();
+        mounted = null;
+    }
+});
+
+test.serial("share copies the link when the browser cannot check it", async () => {
+    globalThis.navigator.share = mock(async () => {});
+    globalThis.navigator.canShare = () => {
+        throw new TypeError("Invalid URL");
+    };
+    await mountShare({ "data-copy-to-clipboard-text-value": "https://example.com" });
+
+    document.querySelector("button").click();
+    await wait(0);
+    resolveClipboard();
+    await wait(0);
+
+    expect(navigator.share).not.toHaveBeenCalled();
+    expect(writeTextMock).toHaveBeenCalledWith("https://example.com/");
+});
+
+test.serial("share resolves a relative link against the page", async () => {
+    await mountShare({ "data-copy-to-clipboard-text-value": "/houses/42" });
+
+    document.querySelector("button").click();
+    resolveClipboard();
+    await wait(0);
+
+    expect(writeTextMock).toHaveBeenCalledWith("http://localhost/houses/42");
+});
+
 test.serial("share copies the link and confirms it where there is no share sheet", async () => {
     await mountShare({ "data-copy-to-clipboard-text-value": "https://example.com/houses/42" });
 
@@ -525,7 +570,7 @@ test.serial("share copies instead when the browser cannot share this link", asyn
     await wait(0);
 
     expect(navigator.share).not.toHaveBeenCalled();
-    expect(writeTextMock).toHaveBeenCalledWith("https://example.com");
+    expect(writeTextMock).toHaveBeenCalledWith("https://example.com/");
 });
 
 test.serial("share uses the page address at the time of the click without a link", async () => {
