@@ -45,6 +45,7 @@ class Toaster extends Component
         public ?Htmlable $stimulus = null,
         // Appended, not grouped with turbo-permanent: an earlier slot shifts every positional argument.
         public bool $flash = true,
+        public bool $submitFailures = false,
     ) {
         $this->containerAriaLabel ??= DefaultText::localized('toast.label');
 

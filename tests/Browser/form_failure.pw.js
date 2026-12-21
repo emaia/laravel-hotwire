@@ -6,13 +6,14 @@ import { compileCssFixture, packageSourceEntrypoint } from "../../scripts/css_bu
 let bundle;
 let css;
 let notice;
+let toaster;
 let server;
 let origin;
 
 test.beforeAll(async () => {
     bundle = execFileSync("bun", ["build", "tests/Browser/fixtures/form_failure.js", "--target=browser", "--format=iife"]).toString();
     css = await compileCssFixture(packageSourceEntrypoint("../../vendor/emaia/laravel-hotwire/resources/css/presets/nova.css"));
-    notice = execFileSync(process.env.PHP_BINARY ?? "php", ["tests/Browser/fixtures/render_form_failure.php"]).toString();
+    [notice, toaster] = execFileSync(process.env.PHP_BINARY ?? "php", ["tests/Browser/fixtures/render_form_failure.php"]).toString().split("<!--split-->");
     server = createServer((request, response) => {
         const url = new URL(request.url, "http://localhost");
         const send = (status, type, body, headers = {}) => {
@@ -22,7 +23,7 @@ test.beforeAll(async () => {
 
         if (url.pathname === "/bundle.js") return send(200, "text/javascript", bundle);
         if (url.pathname === "/styles.css") return send(200, "text/css", css);
-        if (request.method !== "POST") return send(200, "text/html; charset=utf-8", page());
+        if (request.method !== "POST") return send(200, "text/html; charset=utf-8", page({ toaster: url.pathname === "/toaster" }));
 
         request.resume();
         request.on("end", () => {
@@ -43,7 +44,7 @@ test.afterAll(async () => {
     await new Promise((resolve) => server.close(resolve));
 });
 
-function page() {
+function page({ toaster: withToaster = false } = {}) {
     return `<!doctype html>
 <html>
 <head><meta charset="utf-8"><link rel="stylesheet" href="/styles.css"><script src="/bundle.js" defer></script></head>
@@ -53,6 +54,8 @@ function page() {
         ${notice}
         <button type="submit">Send</button>
     </form>
+    <form id="plain" method="post" action="/?outcome=network"><button type="submit">Send plain</button></form>
+    ${withToaster ? toaster : ""}
     <turbo-frame id="editor"><p>Editor</p></turbo-frame>
     <form id="frame-form" method="post" action="/?outcome=error-page" data-turbo-frame="editor">
         ${notice}
@@ -64,7 +67,7 @@ function page() {
 
 const sendWith = async (page, outcome) => {
     await page.locator("#contact").evaluate((form, value) => (form.action = `/?outcome=${value}`), outcome);
-    await page.getByRole("button", { name: "Send" }).click();
+    await page.getByRole("button", { name: "Send", exact: true }).click();
 };
 
 test("shows the notice when the request never gets an answer, and hides it on the next send", async ({ page }) => {
@@ -75,7 +78,7 @@ test("shows the notice when the request never gets an answer, and hides it on th
     await sendWith(page, "network");
     await expect(alert).toBeVisible();
     await expect(alert).toContainText("Could not send");
-    await expect(page.getByRole("button", { name: "Send" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Send", exact: true })).toBeEnabled();
 
     await page.route(`${origin}/?outcome=gateway`, async (route) => {
         await new Promise((resolve) => setTimeout(resolve, 300));
@@ -125,4 +128,18 @@ test("shows the notice when an error page for a form that targets a frame has no
 
     await expect(page.locator("#frame-form").getByRole("alert")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Server Error" })).toHaveCount(0);
+});
+
+test("the layout's toaster reports a failure for a form without a notice of its own, once", async ({ page }) => {
+    await page.goto(`${origin}/toaster`);
+
+    await page.getByRole("button", { name: "Send plain" }).click();
+
+    await expect(page.locator('[data-slot="toast"]')).toHaveCount(1);
+    await expect(page.locator('[data-slot="toast"]')).toContainText("Could not send");
+    await expect(page.locator('[data-slot="toast"]')).toContainText("Check your connection and try again.");
+
+    await sendWith(page, "network");
+    await expect(page.locator("#contact").getByRole("alert")).toBeVisible();
+    await expect(page.locator('[data-slot="toast"]')).toHaveCount(1);
 });

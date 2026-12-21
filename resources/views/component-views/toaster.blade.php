@@ -17,6 +17,9 @@
         'data-toaster-auto-disconnect-value' => $bool($autoDisconnect),
         'data-toaster-class-name-value' => $className,
         'data-toaster-container-aria-label-value' => $containerAriaLabel,
+        'data-toaster-submit-failures-value' => $submitFailures ? 'true' : null,
+        'data-toaster-submit-failure-title-value' => $submitFailures ? \Emaia\LaravelHotwire\Support\DefaultText::get('form.failure_title') : null,
+        'data-toaster-submit-failure-message-value' => $submitFailures ? \Emaia\LaravelHotwire\Support\DefaultText::get('form.failure') : null,
     ], $attributes, $stimulus, protectedPrefixes: ['data-toaster-']);
 @endphp
 

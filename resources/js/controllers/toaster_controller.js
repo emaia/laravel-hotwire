@@ -3,6 +3,7 @@ import { Controller } from "@hotwired/stimulus";
 
 import { createToaster, flushPending, isDetached } from "./_toaster.js";
 import { createTopLayer } from "./_top_layer.js";
+import { watchSubmitFailures } from "./_submit_failure.js";
 
 export default class extends Controller {
     static targets = ["template"];
@@ -16,6 +17,9 @@ export default class extends Controller {
         expand: { type: Boolean, default: false },
         position: { type: String, default: "bottom-center" },
         visibleToasts: { type: Number, default: 3 },
+        submitFailures: { type: Boolean, default: false },
+        submitFailureTitle: { type: String, default: "Could not send" },
+        submitFailureMessage: { type: String, default: "Check your connection and try again." },
     };
 
     #topLayer;
@@ -34,6 +38,7 @@ export default class extends Controller {
             this.#topLayer = createTopLayer(this.element);
             this.#topLayer.show();
             document.addEventListener("hotwire:top-layer:show", this.#handleTopLayerShow);
+            if (this.submitFailuresValue) this.#watchSubmitFailures();
         }
 
         flushPending();
@@ -44,6 +49,8 @@ export default class extends Controller {
     }
 
     disconnect() {
+        this.stopSubmitFailures?.();
+        this.stopSubmitFailures = null;
         document.removeEventListener("hotwire:top-layer:show", this.#handleTopLayerShow);
         this.#topLayer?.cleanup();
         this.#topLayer = null;
@@ -52,6 +59,18 @@ export default class extends Controller {
             window.toaster.destroy();
             window.toaster = null;
         }
+    }
+
+    // Every form on the page reports a submission that got no answer, except the ones with a notice of their own.
+    #watchSubmitFailures() {
+        this.stopSubmitFailures = watchSubmitFailures(document, {
+            accepts: (form) => !form.querySelector('[data-controller~="submit-failure"]'),
+            onFailure: () => {
+                if (window.toaster?.element !== this.element) return;
+
+                window.toaster.error(this.submitFailureTitleValue, { description: this.submitFailureMessageValue });
+            },
+        });
     }
 
     #handleTopLayerShow = (event) => {
