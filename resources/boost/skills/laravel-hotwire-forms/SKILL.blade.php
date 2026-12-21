@@ -3,7 +3,7 @@ name: laravel-hotwire-forms
 description: >-
   Build forms with Laravel Hotwire using {!! '<'.config('hotwire.prefix', 'hw').':form>' !!},
   {!! '<'.config('hotwire.prefix', 'hw').':field>' !!} and form controls, validation error wiring, auto-submit filters,
-  conditional fields, file uploads, and forms inside Turbo Frames and modals.
+  conditional fields, repeated field groups, file uploads, and forms inside Turbo Frames and modals.
 ---
 @php
     $prefix = config('hotwire.prefix', 'hw');
@@ -248,6 +248,33 @@ submitted.
     {!! $close('conditional-field') !!}
 {!! $close('form') !!}
 ```
+
+## Repeated field groups
+
+Use `{!! $component('repeater') !!}` for a list of field groups the user adds, removes and reorders. Render the existing
+items with their keys and one template item with `__INDEX__` in place of the key. Items keep their keys when moved, so
+errors and `old()` stay matched; read the list on the server with `array_values()`.
+
+```blade
+{!! $open('repeater', 'name="links" :max="10"') !!}
+    {!! $open('repeater.list') !!}
+        @@foreach (old('links', $links) as $index => $link)
+            {!! $open('repeater.item', ':index="$index"') !!}
+                @@include('links._fields')
+            {!! $close('repeater.item') !!}
+        @@endforeach
+    {!! $close('repeater.list') !!}
+    {!! $open('repeater.template') !!}
+        {!! $open('repeater.item') !!}
+            @@include('links._fields', ['index' => '__INDEX__', 'link' => []])
+        {!! $close('repeater.item') !!}
+    {!! $close('repeater.template') !!}
+    {!! $open('repeater.add') !!}Add link{!! $close('repeater.add') !!}
+{!! $close('repeater') !!}
+```
+
+Put `{!! $self('repeater.move', 'direction="up"') !!}`, `{!! $self('repeater.move', 'direction="down"') !!}` and
+`{!! $self('repeater.remove') !!}` inside the item partial.
 
 ## File uploads
 

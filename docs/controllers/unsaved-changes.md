@@ -58,6 +58,11 @@ Fields that should not trigger the alert (e.g., hidden fields updated dynamicall
 </form>
 ```
 
+## Changes outside fields
+
+An element marked with `data-unsaved-change` counts as a change while it carries the attribute. Use it for changes no
+field records, such as items removed from a list. [Repeater](../components/repeater.md) sets it on its own.
+
 ## Monitored fields
 
 The controller detects changes in:

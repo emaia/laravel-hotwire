@@ -126,6 +126,14 @@
         @apply sr-only;
     }
 
+    [data-slot="repeater-status"] {
+        @apply sr-only;
+    }
+
+    [data-slot="repeater-empty"][hidden] {
+        display: none;
+    }
+
     [data-slot="lazy-image"] {
         display: block;
         min-inline-size: 0;
