@@ -2,6 +2,77 @@
 
 All notable changes to `laravel-hotwire` will be documented in this file.
 
+## 0.97.0 - 2026-12-21
+
+### Overlay commands, form building blocks and translated text
+
+Open overlays from any button, build forms with repeated fields and failure notices, share pages, and keep Turbo Frame listings usable, with the package's interface text in the app's language.
+
+#### Overlay commands
+
+Any button on the page can open, close or toggle a Modal, Sheet, Drawer, Popover or Dropdown by its `id`, through the platform's Invoker Commands: `<hw:button command="open" command-for="contact">`. The button gets `aria-controls` and an `aria-expanded` that follows the overlay, and the focus comes back to it when the overlay closes. A Popover or Dropdown opened from a button outside it anchors to that button. `command-exclusive` closes the other open dialogs first, and `close-when` keeps a Modal, Sheet or Drawer closed while a media query matches, such as a mobile menu at desktop widths. The element with the id exposes `data-state`, and Dropdown and Alert Dialog now announce `opened` and `closed`.
+
+See [Overlay commands](https://github.com/emaia/laravel-hotwire/blob/0.97.0/docs/overlay-commands.md).
+
+#### Repeater
+
+`<hw:repeater>` lists groups of fields that the user adds, removes and reorders, such as FAQ questions or menu links. Items keep their keys when they move, so validation errors and `old()` stay with their fields, and removing every item still sends the list. `min` and `max` limit the list, focus follows each action and screen readers hear it. Unsaved Changes warns while the items differ from the ones the server rendered last.
+
+See the [Repeater guide](https://github.com/emaia/laravel-hotwire/blob/0.97.0/docs/components/repeater.md).
+
+#### Form failure notice
+
+`<hw:form.failure />` tells the user a submission got no answer, which Turbo leaves unsaid: no network, a timeout, or a server error without a page. It stays hidden on success, on validation errors and when Turbo shows the server's error page.
+
+See [When a submission fails](https://github.com/emaia/laravel-hotwire/blob/0.97.0/docs/components/form.md#when-a-submission-fails).
+
+#### Share Button
+
+`<hw:share-button>` opens the device's share sheet for a link, or copies it with the Copy Button's confirmation where there is none. Without a `url`, it shares the page address at the time of the click.
+
+See the [Share Button guide](https://github.com/emaia/laravel-hotwire/blob/0.97.0/docs/components/share-button.md).
+
+#### Busy submit buttons
+
+`<hw:button type="submit" busy>` shows a spinner while its form submits, keeping the button's width and name, including for a button outside its form. A Spinner with `busy-when="form"`, `frame` or `visit` shows only while that area is busy.
+
+See [Busy state while submitting](https://github.com/emaia/laravel-hotwire/blob/0.97.0/docs/components/button.md#busy-state-while-submitting).
+
+#### Turbo Frame listings
+
+`<hw:frame>` gains `keep-focus`, `scroll-top` and `loading-state` for filtered and paginated lists: the field being typed in keeps the focus, a page link brings the list's heading into view, and the frame carries `data-loading` until the new results are on screen.
+
+See [Listings](https://github.com/emaia/laravel-hotwire/blob/0.97.0/docs/components/frame.md#listings).
+
+#### Pagination
+
+`display="responsive"` switches to previous, "Page 3 of 106" and next on narrow containers, and `summary` adds "21–40 of 2,120 results".
+
+See [Compact on narrow screens](https://github.com/emaia/laravel-hotwire/blob/0.97.0/docs/components/pagination.md#compact-on-narrow-screens) and [Results summary](https://github.com/emaia/laravel-hotwire/blob/0.97.0/docs/components/pagination.md#results-summary).
+
+#### Translations
+
+Built-in interface text, such as pagination controls, close buttons, loading labels and upload messages, now follows the app's locale, with English and Brazilian Portuguese bundled. Text passed as a prop still wins.
+
+See [Translations](https://github.com/emaia/laravel-hotwire/blob/0.97.0/docs/translations.md).
+
+#### Alert
+
+`role="status"` now replaces the built-in `role="alert"`, so confirmations are announced politely. New `success`, `warning` and `info` variants are coloured by Bloom; the icon lines up with its row, and Bloom's destructive text reaches AA contrast.
+
+See the [Alert guide](https://github.com/emaia/laravel-hotwire/blob/0.97.0/docs/components/alert.md).
+
+#### Turbo morphs
+
+An open Popover stays open, positioned and on top through a morph, and closed Modal, Sheet, Drawer, Alert Dialog, Sidebar and Image Viewer parts keep their state, so a closed backdrop no longer blocks clicks after a refresh.
+
+#### Upgrade notes
+
+- Re-run `php artisan hotwire:install`, or `php artisan hotwire:check --fix`, so the generated controller loader includes the busy submitter tracker and the Invoker Commands fallback for older browsers. `hotwire:check` reports a loader without them.
+- Copy Button and Lazy Image no longer read JSON translation keys (`Copy`, `Copied`, `Loading image…`, `Image unavailable`). Move those translations to `lang/vendor/hotwire/{locale}/ui.php`. See the [translation upgrade notes](https://github.com/emaia/laravel-hotwire/blob/0.97.0/docs/upgrade.md#built-in-interface-text-follows-the-application-locale).
+
+**Full Changelog**: https://github.com/emaia/laravel-hotwire/compare/0.96.0...0.97.0
+
 ## 0.96.0 - 2026-12-18
 
 ### Faster overlays around long forms
