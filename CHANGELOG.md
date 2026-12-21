@@ -2,6 +2,26 @@
 
 All notable changes to `laravel-hotwire` will be documented in this file.
 
+## 0.98.0 - 2026-12-21
+
+### Load near the screen and submission failures from the Toaster
+
+Map, Chart and Carousel can wait to load their library until they near the screen, and the Toaster can report a failed submission for every form in the app.
+
+#### Load near the screen
+
+With `start="visible"`, `<hw:map>`, `<hw:chart>` and `<hw:carousel>` start, and download Leaflet, ECharts or Embla, only when they come within 300px of the screen. A map at the end of a listing or charts below the fold no longer weigh on the page load. Map and Chart keep their height and Carousel shows its first slide while waiting, so the page does not move when they start, and Turbo morphs keep them running. The `start-visible` controller does the same for the app's own heavy controllers.
+
+See [Loading near the screen](https://github.com/emaia/laravel-hotwire/blob/0.98.0/docs/components/map.md#loading-near-the-screen) and [Start Visible](https://github.com/emaia/laravel-hotwire/blob/0.98.0/docs/controllers/start-visible.md).
+
+#### Submission failures from the Toaster
+
+`<hw:toaster submit-failures />` in the layout shows an error toast whenever a Turbo form gets no answer it can render, such as with no network or a server error without a page. It covers every form in the app, not only `hw:form`, so a `<hw:form.failure />` is no longer needed on each one. A form with its own notice keeps showing it, without a second toast. It is off by default.
+
+See [Submission failures](https://github.com/emaia/laravel-hotwire/blob/0.98.0/docs/components/toaster.md#submission-failures).
+
+**Full Changelog**: https://github.com/emaia/laravel-hotwire/compare/0.97.0...0.98.0
+
 ## 0.97.0 - 2026-12-21
 
 ### Overlay commands, form building blocks and translated text
