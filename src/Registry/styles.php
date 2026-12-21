@@ -162,7 +162,7 @@ return [
     ],
     'modules' => [
         'accordion' => $module(['accordion']),
-        'alert' => $module(['alert']),
+        'alert' => $module(['alert', 'form.failure']),
         'alert-dialog' => $module(['alert-dialog']),
         'text-shimmer' => $module(['attachment', 'skeleton']),
         'attachment' => $module(['attachment'], dependencies: ['button-surfaces']),
@@ -203,7 +203,7 @@ return [
             dependencies: ['attachment', 'empty-state', 'icon', 'progress', 'text-shimmer'],
         ),
         'hover-card' => $module(['hover-card']),
-        'icon' => $module(['icon', 'copy-button']),
+        'icon' => $module(['icon', 'copy-button', 'form.failure']),
         'image-viewer' => $module(['image-viewer']),
         'control-wrappers' => $module(['textarea', 'file']),
         'clearable-input-layout' => $module(['input', 'multi-select']),

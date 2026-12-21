@@ -32,6 +32,7 @@ use Emaia\LaravelHotwire\Components\Field\Label as FieldLabel;
 use Emaia\LaravelHotwire\Components\File;
 use Emaia\LaravelHotwire\Components\FileUpload;
 use Emaia\LaravelHotwire\Components\Form;
+use Emaia\LaravelHotwire\Components\Form\Failure as FormFailure;
 use Emaia\LaravelHotwire\Components\Frame;
 use Emaia\LaravelHotwire\Components\FrameOrPage;
 use Emaia\LaravelHotwire\Components\FrameOrPage\Frame as FrameOrPageFrame;
@@ -520,6 +521,19 @@ return [
             'styling' => [
                 'slots' => [
                     ['class' => Form::class],
+                ],
+            ],
+        ],
+        'form.failure' => [
+            'class' => FormFailure::class,
+            'view' => 'hotwire::component-views.form-failure',
+            'docs' => 'docs/components/form.md',
+            'category' => 'forms',
+            'description' => 'Notice shown when a form submission gets no answer the page can show, such as no network or a server error without a page',
+            'controllers' => ['submit-failure'],
+            'styling' => [
+                'slots' => [
+                    ['class' => Alert::class, 'only' => ['root', 'icon', 'title', 'description']],
                 ],
             ],
         ],
@@ -1738,6 +1752,12 @@ return [
             'docs' => 'docs/controllers/slug.md',
             'category' => 'forms',
             'description' => 'Autofills and sanitizes a slug from a source field until manual editing, with optional length limits',
+        ],
+        'submit-failure' => [
+            'source' => 'resources/js/controllers/submit_failure_controller.js',
+            'docs' => 'docs/controllers/submit-failure.md',
+            'category' => 'forms',
+            'description' => 'Reveals a notice when a form submission ends without an answer the page can render',
         ],
         'tabs' => [
             'source' => 'resources/js/controllers/tabs_controller.js',
