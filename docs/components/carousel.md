@@ -28,6 +28,7 @@ custom properties) — see [sizing](../controllers/carousel.md#markup-contract).
 |------------------------------------------------|---------------|----------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `id`                                           | `string\|object\|null` | generated | Root id; accepts a model for [cross-request identity](../recipes/stable-component-ids.md)                                                                          |
 | `controller`                                   | `string`      | `carousel`     | Stimulus identifier to mount — set to a [subclass](../controllers/carousel.md#extending-plugins--custom-behavior) (e.g. `gallery`) to use Embla plugins/custom behavior |
+| `start`                                        | `string\|null` | `null`         | `visible` starts the carousel when it nears the screen. See [Loading near the screen](#loading-near-the-screen)                                                         |
 | `loop`                                         | `bool`        | `false`        | Infinite looping                                                                                                                                                        |
 | `align`                                        | `string`      | `center`       | `start` / `center` / `end`                                                                                                                                              |
 | `axis`                                         | `string`      | `x`            | `x` / `y` (vertical needs a height on the viewport)                                                                                                                     |
@@ -212,6 +213,18 @@ for the dot's position, as in `aria-label="Photo :index"`.
 
 </hw:carousel>
 ```
+
+## Loading near the screen
+
+A page with many carousels, such as a list of cards with photos, does not need to start all of them when it opens.
+With `start="visible"`, each carousel starts, and Embla loads, when it is about to scroll into view:
+
+```blade
+<hw:carousel start="visible">…</hw:carousel>
+```
+
+Until then the first slide shows as rendered by the server. It starts once it is within 300px of the screen, through
+[Start Visible](../controllers/start-visible.md).
 
 ## Turbo
 

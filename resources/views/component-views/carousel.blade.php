@@ -14,7 +14,7 @@
 
     $carouselAttributes = \Emaia\LaravelHotwire\Support\StimulusAttributes::merge([
         'data-slot' => $slotName,
-        'data-controller' => $controller,
+        ...\Emaia\LaravelHotwire\Support\StartWhen::attributes($start, $controller),
         "data-{$controller}-options-value" => e($optionsJson()),
         'data-carousel-axis' => $axis,
         "data-{$controller}-active-dot-class" => $activeDotClass !== '' ? $activeDotClass : null,

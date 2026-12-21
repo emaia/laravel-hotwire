@@ -3,7 +3,7 @@
 
     $mapAttributes = \Emaia\LaravelHotwire\Support\StimulusAttributes::merge([
         'data-slot' => $slotName,
-        'data-controller' => $controller,
+        ...\Emaia\LaravelHotwire\Support\StartWhen::attributes($start, $controller),
         "data-{$controller}-center-value" => $center !== null ? e(json_encode($center)) : null,
         "data-{$controller}-zoom-value" => $zoom,
         "data-{$controller}-markers-value" => $encodedMarkers !== null ? e($encodedMarkers) : null,
@@ -13,6 +13,7 @@
         'style' => $style(),
         'class' => $class,
     ], $attributes, $stimulus, protectedPrefixes: [
+        'data-start-visible-',
         "data-{$controller}-center-",
         "data-{$controller}-zoom-",
         "data-{$controller}-markers-",

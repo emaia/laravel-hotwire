@@ -272,7 +272,7 @@ return [
             'docs' => 'docs/components/carousel.md',
             'category' => 'display',
             'description' => 'Embla carousel with responsive options, navigation, dots, progress and slide counter',
-            'controllers' => ['carousel'],
+            'controllers' => ['carousel', 'start-visible'],
             'styling' => [
                 'slots' => [
                     ['class' => Carousel::class],
@@ -285,7 +285,7 @@ return [
             'docs' => 'docs/components/chart.md',
             'category' => 'display',
             'description' => 'Apache ECharts visualization from inline options or a JSON endpoint with optional polling',
-            'controllers' => ['chart'],
+            'controllers' => ['chart', 'start-visible'],
             'styling' => [
                 'slots' => [
                     ['class' => Chart::class],
@@ -700,7 +700,7 @@ return [
             'docs' => 'docs/components/map.md',
             'category' => 'display',
             'description' => 'Leaflet map with OpenStreetMap tiles, inline markers or GeoJSON and automatic fitting',
-            'controllers' => ['map'],
+            'controllers' => ['map', 'start-visible'],
             'styling' => [
                 'slots' => [
                     ['class' => Map::class],
@@ -1766,6 +1766,12 @@ return [
             'docs' => 'docs/controllers/slug.md',
             'category' => 'forms',
             'description' => 'Autofills and sanitizes a slug from a source field until manual editing, with optional length limits',
+        ],
+        'start-visible' => [
+            'source' => 'resources/js/controllers/start_visible_controller.js',
+            'docs' => 'docs/controllers/start-visible.md',
+            'category' => 'utility',
+            'description' => 'Starts other controllers, and loads their libraries, only when the element nears the screen',
         ],
         'submit-failure' => [
             'source' => 'resources/js/controllers/submit_failure_controller.js',

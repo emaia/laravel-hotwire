@@ -3,6 +3,7 @@
 namespace Emaia\LaravelHotwire\Components;
 
 use Emaia\LaravelHotwire\Components\BaseComponent as Component;
+use Emaia\LaravelHotwire\Support\StartWhen;
 use Emaia\LaravelHotwire\Support\StimulusIdentifier;
 use Illuminate\Contracts\Support\Htmlable;
 use InvalidArgumentException;
@@ -34,8 +35,10 @@ class Map extends Component
         public string $class = '',
         public string $controller = 'map',
         public ?Htmlable $stimulus = null,
+        public ?string $start = null,
     ) {
         StimulusIdentifier::guard($controller, 'map');
+        $this->start = StartWhen::normalize($start, 'hw:map');
 
         if ($center === null && $markers === null && ($url === null || $url === '')) {
             throw new InvalidArgumentException(
