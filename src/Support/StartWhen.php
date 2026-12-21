@@ -12,7 +12,7 @@ final class StartWhen
     /**
      * Normalize a component's `start` prop.
      *
-     * @throws InvalidArgumentException If the value is not `visible`.
+     * @throws InvalidArgumentException If the value is not `visible` or null.
      */
     public static function normalize(?string $start, string $component): ?string
     {
@@ -22,7 +22,7 @@ final class StartWhen
 
         $start = strtolower(trim($start));
         if ($start !== 'visible') {
-            throw new InvalidArgumentException("{$component} `start` must be `visible`; [{$start}] given.");
+            throw new InvalidArgumentException("{$component} `start` must be `visible` or null; [{$start}] given.");
         }
 
         return $start;

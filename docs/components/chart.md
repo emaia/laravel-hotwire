@@ -103,7 +103,8 @@ when the chart is about to scroll into view:
 ```
 
 The chart keeps its `height` while it waits, so the page does not move when it appears. A chart polling with `poll`
-starts polling once it has loaded. See [Start Visible](../controllers/start-visible.md) to change how early it starts.
+starts polling once it has loaded. It starts once it is within 300px of the screen, through
+[Start Visible](../controllers/start-visible.md).
 
 ## Sizing
 

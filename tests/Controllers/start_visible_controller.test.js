@@ -81,6 +81,17 @@ test.serial("keeps the app's controllers and accepts several identifiers and a m
     expect(element.dataset.controller).toBe("start-visible analytics gallery lightbox");
 });
 
+test.serial("reports only the controllers it added", async () => {
+    const element = await mount('data-start-visible-controller-value="gallery lightbox"', "start-visible gallery");
+    const started = [];
+    element.addEventListener("start-visible:started", (event) => started.push(event.detail.controllers));
+
+    observers.at(-1).enter();
+
+    expect(element.dataset.controller).toBe("start-visible gallery lightbox");
+    expect(started).toEqual([["lightbox"]]);
+});
+
 test.serial("keeps the started controllers through a morph, and lets a morph through before", async () => {
     const element = await mount();
 

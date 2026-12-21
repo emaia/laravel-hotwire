@@ -24,10 +24,10 @@ shown and nears the screen. In browsers without `IntersectionObserver`, the cont
 | Value | Default | Description |
 | --- | --- | --- |
 | `controller` | — | Identifiers to start, separated by spaces. |
-| `margin` | `300px` | How far from the screen the element starts, as a CSS margin: `0px` waits for it to be on screen. |
+| `margin` | `300px` | How far from the screen the element starts, as a CSS margin: `0px` waits for it to be on screen. Map, Chart and Carousel use the default. |
 
 ## Events
 
 | Event | Detail | When |
 | --- | --- | --- |
-| `start-visible:started` | `controllers` | The identifiers were added to `data-controller`. |
+| `start-visible:started` | `controllers` | The identifiers it added to `data-controller`, without those already there. |

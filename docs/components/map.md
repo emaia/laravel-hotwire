@@ -105,8 +105,8 @@ With `start="visible"`, the map and its library load when the map is about to sc
 <hw:map :center="[$property->lat, $property->lng]" :markers="$markers" start="visible" />
 ```
 
-The map keeps its `height` while it waits, so the page does not move when it appears. See
-[Start Visible](../controllers/start-visible.md) to change how early it starts.
+The map keeps its `height` while it waits, so the page does not move when it appears. It starts once it is within
+300px of the screen, through [Start Visible](../controllers/start-visible.md).
 
 ## Disabling scroll-wheel zoom
 

@@ -223,8 +223,8 @@ With `start="visible"`, each carousel starts, and Embla loads, when it is about 
 <hw:carousel start="visible">…</hw:carousel>
 ```
 
-Until then the first slide shows as rendered by the server. See [Start Visible](../controllers/start-visible.md) to
-change how early it starts.
+Until then the first slide shows as rendered by the server. It starts once it is within 300px of the screen, through
+[Start Visible](../controllers/start-visible.md).
 
 ## Turbo
 

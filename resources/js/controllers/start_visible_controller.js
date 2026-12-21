@@ -50,7 +50,7 @@ export default class extends Controller {
         const current = this.tokens;
         const missing = this.identifiers.filter((identifier) => !current.includes(identifier));
         this.element.setAttribute("data-controller", [...current, ...missing].join(" "));
-        this.dispatch("started", { detail: { controllers: this.identifiers } });
+        this.dispatch("started", { detail: { controllers: missing } });
     }
 
     get started() {

@@ -35,9 +35,9 @@ it('defers a subclass and keeps the app controllers', function (string $blade, s
         ->and($root->getAttribute('data-start-visible-controller-value'))->toBe('custom-widget');
 })->with('deferrable components');
 
-it('rejects an unknown start', function (string $blade) {
-    expect(fn () => (string) $this->blade(sprintf($blade, 'start="idle"')))->toThrow(ViewException::class, '`start` must be `visible`');
-})->with('deferrable components');
+it('rejects an unknown or empty start and names null as the way to start now', function (string $blade, string $controller, string $start) {
+    expect(fn () => (string) $this->blade(sprintf($blade, "start=\"{$start}\"")))->toThrow(ViewException::class, '`start` must be `visible` or null');
+})->with('deferrable components')->with(['idle', '']);
 
 it('lists the start-visible controller with the components that use it', function (string $blade, string $controller) {
     $registry = HotwireRegistry::make();
