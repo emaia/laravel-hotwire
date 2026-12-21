@@ -34,8 +34,13 @@ export function watchSubmitFailures(root, { accepts = () => true, onStart = () =
         const detail = event.detail ?? {};
         const submission = detail.formSubmission ?? null;
         if (state.submission && submission && submission !== state.submission) return;
-        // Turbo ends a submission it cancelled, for a newer one or a visit, without a result.
-        if (!("success" in detail) && !detail.fetchResponse && !detail.error) return;
+        // Turbo ends a submission it cancelled, for a newer one or a visit, without a result. After a visit the form
+        // has left the page, and the permanent toaster would otherwise hold it for the rest of the session.
+        if (!("success" in detail) && !detail.fetchResponse && !detail.error) {
+            submissions.delete(form);
+
+            return;
+        }
 
         state.submission = null;
         submissions.set(form, state);
