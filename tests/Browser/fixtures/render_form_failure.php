@@ -19,7 +19,7 @@ $testCase = new class('runTest') extends TestCase
         $this->setUp();
 
         try {
-            return Blade::render('<hw:form.failure />');
+            return Blade::render('<hw:form.failure />').'<!--split-->'.Blade::render('<hw:toaster submit-failures />');
         } finally {
             File::deleteDirectory(config('view.compiled'));
         }

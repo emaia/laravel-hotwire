@@ -149,8 +149,9 @@ auto-submitting field, marks no button: place a spinner with `busy-when="form"` 
 ```
 
 Turbo shows nothing when a submission gets no answer it can render (no network, an error response without a page).
-Place `{!! $self('form.failure') !!}` inside the form instead of handling `turbo:submit-end` by hand; it appears only in
-that case and hides on the next send.
+Turn on `submit-failures` on the layout's `{!! $component('toaster') !!}` to report that for every form, instead of
+handling `turbo:submit-end` by hand. Place `{!! $self('form.failure') !!}` inside a form whose notice should sit next to
+its button; that form then shows it instead of the toast.
 
 ## Multistep forms
 

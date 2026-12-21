@@ -55,7 +55,15 @@ unsaved draft across a refresh requires a separate application policy.
 ## When a submission fails
 
 Without a network, or when the server answers with an error and no page, Turbo shows nothing: the button comes back and
-the user cannot tell whether the form was sent. Add `hw:form.failure` where the message should appear:
+the user cannot tell whether the form was sent. Turn on `submit-failures` on the layout's
+[Toaster](toaster.md#submission-failures) to tell the user for every form, once:
+
+```blade
+<hw:toaster submit-failures />
+```
+
+For a form whose message should sit next to its button, or say something of its own, add `hw:form.failure` where it
+should appear. That form then shows its notice instead of the toast:
 
 ```blade
 <hw:form :action="route('contact.store')" method="post">

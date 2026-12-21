@@ -288,3 +288,18 @@ it('documents the public and reserved toaster styling contracts', function () {
         ->toContain('`--toast-height`')
         ->toContain('reserved for the stack mechanics');
 });
+
+it('reports submit failures with the translated notice text when asked', function () {
+    app()->setLocale('pt_BR');
+    $root = (new DOMXPath(dom((string) $this->blade('<x-hw::toaster submit-failures />'))))->query('//*[@data-controller="toaster"]')->item(0);
+
+    expect($root->getAttribute('data-toaster-submit-failures-value'))->toBe('true')
+        ->and($root->getAttribute('data-toaster-submit-failure-title-value'))->toBe('Não foi possível enviar')
+        ->and($root->getAttribute('data-toaster-submit-failure-message-value'))->toBe('Verifique sua conexão e tente de novo.');
+});
+
+it('leaves submit failures alone by default', function () {
+    $html = (string) $this->blade('<x-hw::toaster />');
+
+    expect($html)->not->toContain('submit-failure');
+});

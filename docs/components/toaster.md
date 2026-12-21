@@ -98,6 +98,7 @@ upgrading does not double up. Set `:flash="false"` to hand the session back to `
 | `auto-disconnect`      | `bool`    | `false`           | Destroys the manager when the controller disconnects                            |
 | `turbo-permanent`      | `bool`    | `true`            | Renders `data-turbo-permanent` on the viewport                                  |
 | `flash`                | `bool`    | `true`            | Renders the session flash message as a toast; disable to place `<hw:toast />` yourself |
+| `submit-failures`      | `bool`    | `false`           | Shows a toast when a form submission gets no answer. See [Submission failures](#submission-failures) |
 | `class`                | `string`  | `''`              | CSS class applied to the viewport `<div>` itself                                |
 | `class-name`           | `?string` | `null`            | Extra classes applied to every rendered toast                                   |
 | `container-aria-label` | `?string` | `Notifications`   | `aria-label` on the viewport landmark                                           |
@@ -107,6 +108,19 @@ upgrading does not double up. Set `:flash="false"` to hand the session back to `
 The first segment is a physical side, the second a *logical* alignment — the same split as `side` and `align` on
 Popover, Dropdown and Hover Card. `start` and `end` follow the document's writing direction, so `bottom-end` sits on
 the right in a left-to-right document and on the left in a right-to-left one.
+
+## Submission failures
+
+Without a network, or when the server answers with an error and no page, Turbo shows nothing after a form is sent.
+With `submit-failures`, the toaster in the layout tells the user, for every form on every page:
+
+```blade
+<hw:toaster submit-failures />
+```
+
+The toast reads "Could not send. Check your connection and try again.", in the app's language. It does not appear on
+success, on validation errors or when Turbo shows the server's error page. A form with its own
+[`hw:form.failure`](form.md#when-a-submission-fails) shows that notice instead.
 
 ## Customization examples
 

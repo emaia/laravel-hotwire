@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 
 const createCalls = [];
 const destroyMock = mock(() => {});
+const errorMock = mock(() => {});
 
 const { mountController, mountMultipleControllers } = await import("../../resources/js/helpers/test_stimulus.js");
 const { default: ToasterController } = await import(
@@ -27,7 +28,7 @@ class TestToasterController extends ToasterController {
     createToaster(options) {
         createCalls.push(options);
 
-        return { destroy: destroyMock, element: this.element };
+        return { destroy: destroyMock, error: errorMock, element: this.element };
     }
 }
 
@@ -46,6 +47,7 @@ let mounted;
 beforeEach(() => {
     createCalls.length = 0;
     destroyMock.mockClear();
+    errorMock.mockClear();
     if (typeof window !== "undefined") window.toaster = null;
 });
 
@@ -241,6 +243,63 @@ test.serial("fails before publishing the manager or entering the top layer witho
     expect(mounted.root.hasAttribute("role")).toBe(false);
     expect(mounted.root.hasAttribute("popover")).toBe(false);
     expect(mounted.root.hasAttribute("data-hotwire-top-layer")).toBe(false);
+});
+
+// --- submit failures ---
+
+function failSubmission(form) {
+    const formSubmission = {};
+    form.dispatchEvent(new CustomEvent("turbo:submit-start", { bubbles: true, detail: { formSubmission } }));
+    form.dispatchEvent(new CustomEvent("turbo:submit-end", {
+        bubbles: true,
+        detail: { formSubmission, success: false, error: new TypeError("Failed to fetch") },
+    }));
+}
+
+async function mountWithForms(values = "") {
+    await mount(`
+        <div data-controller="toaster" ${values}>${toasterTemplate()}</div>
+        <form id="plain"></form>
+        <form id="inline"><div data-controller="submit-failure" hidden></div></form>
+    `);
+}
+
+test.serial("shows a toast when a form submission gets no answer", async () => {
+    await mountWithForms('data-toaster-submit-failures-value="true" data-toaster-submit-failure-title-value="Não foi possível enviar" data-toaster-submit-failure-message-value="Verifique sua conexão."');
+
+    failSubmission(document.getElementById("plain"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(errorMock).toHaveBeenCalledTimes(1);
+    expect(errorMock).toHaveBeenCalledWith("Não foi possível enviar", { description: "Verifique sua conexão." });
+});
+
+test.serial("leaves forms with a notice of their own to it", async () => {
+    await mountWithForms('data-toaster-submit-failures-value="true"');
+
+    failSubmission(document.getElementById("inline"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(errorMock).not.toHaveBeenCalled();
+});
+
+test.serial("ignores submissions unless submit failures are turned on", async () => {
+    await mountWithForms();
+
+    failSubmission(document.getElementById("plain"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(errorMock).not.toHaveBeenCalled();
+});
+
+test.serial("stops reporting after disconnecting", async () => {
+    await mountWithForms('data-toaster-submit-failures-value="true"');
+    mounted.controller.disconnect();
+
+    failSubmission(document.getElementById("plain"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(errorMock).not.toHaveBeenCalled();
 });
 
 async function mount(html) {
