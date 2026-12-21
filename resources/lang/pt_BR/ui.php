@@ -142,6 +142,10 @@ return [
         'undo' => 'Desfazer',
         'redo' => 'Refazer',
     ],
+    'share_button' => [
+        'share' => 'Compartilhar',
+        'copied' => 'Link copiado',
+    ],
     'sheet' => [
         'close' => 'Fechar',
     ],

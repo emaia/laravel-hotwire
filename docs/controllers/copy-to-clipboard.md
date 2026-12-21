@@ -3,7 +3,8 @@
 Copies text to the clipboard when a button is clicked. Temporarily replaces the button label with a success message
 or updates a dedicated feedback region after copying.
 
-For a ready-made button that copies a value and confirms it, use the [Copy Button component](../components/copy-button.md).
+For a ready-made button that copies a value and confirms it, use the [Copy Button component](../components/copy-button.md);
+for one that shares a link, the [Share Button component](../components/share-button.md).
 
 **Identifier:** `copy-to-clipboard`  
 **Loaded by:** auto-loaded after `php artisan hotwire:install`; publish only to customize with
@@ -32,6 +33,8 @@ For a ready-made button that copies a value and confirms it, use the [Copy Butto
 | `success-content`  | `String` | —       | HTML to show inside the button after a successful copy                                  |
 | `success-message`  | `String` | —       | Text announced through the `status` target after a successful copy                      |
 | `success-duration` | `Number` | `2000`  | Milliseconds before the button reverts to its original content                          |
+| `share-title`      | `String` | —       | Title passed to the share sheet by `share`                                              |
+| `share-text`       | `String` | —       | Text passed to the share sheet by `share`                                               |
 
 Use the optional `feedback` target inside the button to replace only its contents. Without it, configured
 `success-content` still replaces the contents of the `button` target. If `success-content` is omitted, the markup
@@ -39,15 +42,19 @@ stays in place.
 
 ## Actions
 
-| Action                   | Description                             |
-|--------------------------|-----------------------------------------|
-| `copy-to-clipboard#copy` | Copies the source text to the clipboard |
+| Action                    | Description                                                                                                  |
+|---------------------------|--------------------------------------------------------------------------------------------------------------|
+| `copy-to-clipboard#copy`  | Copies the source text to the clipboard                                                                      |
+| `copy-to-clipboard#share` | Opens the device's share sheet for the `text` link, or the page address; copies the link where there is none |
 
 ## Events
 
 `copy-to-clipboard:copied` bubbles from the element that triggered `copy`. It fires after a successful write, even
 without button feedback, and does not include the copied text. A failed write does not emit the event or show
 success feedback.
+
+`copy-to-clipboard:shared` bubbles from the trigger when the share sheet completes. Closing the sheet without choosing
+a target fires nothing. When `share` copies the link instead, it fires `copied` and shows the same feedback as `copy`.
 
 ## Basic Usage — copy a code block
 

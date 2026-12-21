@@ -113,16 +113,16 @@
         aspect-ratio: var(--ratio);
     }
 
-    [data-slot="copy-button"] {
+    :is([data-slot="copy-button"], [data-slot="share-button"]) {
         display: inline-flex;
         vertical-align: middle;
     }
 
-    [data-slot="copy-button-icon"] {
+    :is([data-slot="copy-button-icon"], [data-slot="share-button-icon"]) {
         display: contents;
     }
 
-    [data-slot="copy-button-status"] {
+    :is([data-slot="copy-button-status"], [data-slot="share-button-status"]) {
         @apply sr-only;
     }
 

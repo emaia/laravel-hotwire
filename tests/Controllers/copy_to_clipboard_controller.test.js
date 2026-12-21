@@ -453,6 +453,137 @@ test.serial("connect stores the original button innerHTML", async () => {
     expect(button.innerHTML).toBe("<strong>Copy text</strong>");
 });
 
+// --- share action ---
+
+async function mountShare(extraAttrs = {}) {
+    await mount(`
+        <button type="button" aria-label="Share" data-copy-to-clipboard-target="button" data-action="copy-to-clipboard#share">
+            <span data-copy-to-clipboard-target="feedback">Share</span>
+        </button>
+        <span role="status" data-copy-to-clipboard-target="status"></span>
+    `, {
+        "data-copy-to-clipboard-success-content-value": "Checked",
+        "data-copy-to-clipboard-success-message-value": "Link copied",
+        ...extraAttrs,
+    });
+}
+
+test.serial("share opens the share sheet with the link, title and text", async () => {
+    const shared = [];
+    globalThis.navigator.share = mock(async (data) => shared.push(data));
+    await mountShare({
+        "data-copy-to-clipboard-text-value": "https://example.com/houses/42",
+        "data-copy-to-clipboard-share-title-value": "House 42",
+        "data-copy-to-clipboard-share-text-value": "Look at this one",
+    });
+    const events = [];
+    mounted.root.addEventListener("copy-to-clipboard:shared", () => events.push("shared"));
+
+    document.querySelector("button").click();
+    await wait(0);
+
+    expect(shared).toEqual([{ url: "https://example.com/houses/42", title: "House 42", text: "Look at this one" }]);
+    expect(events).toEqual(["shared"]);
+    expect(writeTextMock).not.toHaveBeenCalled();
+    expect(document.querySelector("[data-copy-to-clipboard-target='feedback']").textContent).toBe("Share");
+});
+
+test.serial("share treats a closed share sheet as nothing happening", async () => {
+    globalThis.navigator.share = mock(async () => {
+        throw new DOMException("Share canceled", "AbortError");
+    });
+    await mountShare({ "data-copy-to-clipboard-text-value": "https://example.com" });
+    const events = [];
+    mounted.root.addEventListener("copy-to-clipboard:shared", () => events.push("shared"));
+    mounted.root.addEventListener("copy-to-clipboard:copied", () => events.push("copied"));
+
+    document.querySelector("button").click();
+    await wait(0);
+
+    expect(events).toEqual([]);
+    expect(writeTextMock).not.toHaveBeenCalled();
+});
+
+test.serial("share copies the link when the share sheet fails for a reason other than closing it", async () => {
+    for (const failure of [new DOMException("Not allowed", "NotAllowedError"), new TypeError("Invalid data")]) {
+        globalThis.navigator.share = mock(async () => {
+            throw failure;
+        });
+        await mountShare({ "data-copy-to-clipboard-text-value": "https://example.com/houses/42" });
+
+        document.querySelector("button").click();
+        await wait(0);
+        resolveClipboard();
+        await wait(0);
+
+        expect(writeTextMock).toHaveBeenLastCalledWith("https://example.com/houses/42");
+        expect(document.querySelector("[data-copy-to-clipboard-target='feedback']").textContent).toBe("Checked");
+        await mounted.cleanup();
+        mounted = null;
+    }
+});
+
+test.serial("share copies the link when the browser cannot check it", async () => {
+    globalThis.navigator.share = mock(async () => {});
+    globalThis.navigator.canShare = () => {
+        throw new TypeError("Invalid URL");
+    };
+    await mountShare({ "data-copy-to-clipboard-text-value": "https://example.com" });
+
+    document.querySelector("button").click();
+    await wait(0);
+    resolveClipboard();
+    await wait(0);
+
+    expect(navigator.share).not.toHaveBeenCalled();
+    expect(writeTextMock).toHaveBeenCalledWith("https://example.com/");
+});
+
+test.serial("share resolves a relative link against the page", async () => {
+    await mountShare({ "data-copy-to-clipboard-text-value": "/houses/42" });
+
+    document.querySelector("button").click();
+    resolveClipboard();
+    await wait(0);
+
+    expect(writeTextMock).toHaveBeenCalledWith("http://localhost/houses/42");
+});
+
+test.serial("share copies the link and confirms it where there is no share sheet", async () => {
+    await mountShare({ "data-copy-to-clipboard-text-value": "https://example.com/houses/42" });
+
+    document.querySelector("button").click();
+    resolveClipboard();
+    await wait(0);
+
+    expect(writeTextMock).toHaveBeenCalledWith("https://example.com/houses/42");
+    expect(document.querySelector("[data-copy-to-clipboard-target='feedback']").textContent).toBe("Checked");
+});
+
+test.serial("share copies instead when the browser cannot share this link", async () => {
+    globalThis.navigator.share = mock(async () => {});
+    globalThis.navigator.canShare = () => false;
+    await mountShare({ "data-copy-to-clipboard-text-value": "https://example.com" });
+
+    document.querySelector("button").click();
+    resolveClipboard();
+    await wait(0);
+
+    expect(navigator.share).not.toHaveBeenCalled();
+    expect(writeTextMock).toHaveBeenCalledWith("https://example.com/");
+});
+
+test.serial("share uses the page address at the time of the click without a link", async () => {
+    await mountShare();
+    window.history.replaceState({}, "", "/houses/42?photo=3");
+
+    document.querySelector("button").click();
+    resolveClipboard();
+    await wait(0);
+
+    expect(writeTextMock).toHaveBeenCalledWith("http://localhost/houses/42?photo=3");
+});
+
 async function mount(html, extraAttrs = {}) {
     const attrs = Object.entries(extraAttrs)
         .map(([k, v]) => `${k}="${v}"`)

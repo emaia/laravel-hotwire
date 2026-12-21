@@ -77,6 +77,7 @@ use Emaia\LaravelHotwire\Components\RichText;
 use Emaia\LaravelHotwire\Components\ScrollProgress;
 use Emaia\LaravelHotwire\Components\Select;
 use Emaia\LaravelHotwire\Components\Separator;
+use Emaia\LaravelHotwire\Components\ShareButton;
 use Emaia\LaravelHotwire\Components\Sheet;
 use Emaia\LaravelHotwire\Components\Sidebar;
 use Emaia\LaravelHotwire\Components\SidePanel;
@@ -1123,6 +1124,19 @@ return [
                 ],
             ],
         ],
+        'share-button' => [
+            'class' => ShareButton::class,
+            'view' => 'hotwire::component-views.copy-button',
+            'docs' => 'docs/components/share-button.md',
+            'category' => 'display',
+            'description' => "Button that opens the device's share sheet for a link, or copies the link and confirms it where there is none",
+            'controllers' => ['copy-to-clipboard', 'tooltip'],
+            'styling' => [
+                'slots' => [
+                    ['class' => ShareButton::class],
+                ],
+            ],
+        ],
         'sheet' => [
             'class' => Sheet::class,
             'view' => 'hotwire::component-views.sheet',
@@ -1493,7 +1507,7 @@ return [
             'source' => 'resources/js/controllers/copy_to_clipboard_controller.js',
             'docs' => 'docs/controllers/copy-to-clipboard.md',
             'category' => 'utility',
-            'description' => 'Copies targeted text or input values and shows temporary success feedback',
+            'description' => "Copies text or input values, or shares a link through the device's share sheet, with temporary success feedback",
         ],
         'dev--duplicate-ids' => [
             'source' => 'resources/js/controllers/dev/duplicate_ids_controller.js',

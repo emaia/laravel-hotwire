@@ -10,6 +10,8 @@ export default class extends Controller {
         from: String,
         successContent: String,
         successMessage: String,
+        shareTitle: String,
+        shareText: String,
         successDuration: {
             type: Number,
             default: 2000,
@@ -67,6 +69,53 @@ export default class extends Controller {
         this.copied(trigger);
         this.announce();
         this.dispatch("copied", { target: trigger, cancelable: false });
+    }
+
+    // Open the device's share sheet for the link, or copy the link where there is none.
+    async share(event) {
+        event.preventDefault();
+        const trigger = event.currentTarget instanceof Element ? event.currentTarget : this.element;
+        const generation = this.generation;
+        const url = this.shareUrl();
+        const data = { url };
+        if (this.shareTitleValue) data.title = this.shareTitleValue;
+        if (this.shareTextValue) data.text = this.shareTextValue;
+
+        if (typeof navigator.share === "function") {
+            try {
+                if (navigator.canShare?.(data) ?? true) {
+                    await navigator.share(data);
+                    this.dispatch("shared", { target: trigger, cancelable: false });
+
+                    return;
+                }
+            } catch (error) {
+                // Closing the share sheet without choosing a target is not an error; any other failure copies instead.
+                if (error?.name === "AbortError") return;
+            }
+        }
+
+        try {
+            await navigator.clipboard.writeText(url);
+        } catch {
+            return;
+        }
+        if (generation !== this.generation || !trigger.isConnected || !this.element.contains(trigger)) return;
+
+        this.copied(trigger);
+        this.announce();
+        this.dispatch("copied", { target: trigger, cancelable: false });
+    }
+
+    // A relative link is resolved against the page, so the copied text works wherever it is pasted.
+    shareUrl() {
+        const page = this.element.ownerDocument.location.href;
+
+        try {
+            return new URL(this.textValue || page, page).href;
+        } catch {
+            return this.textValue || page;
+        }
     }
 
     currentSource() {
