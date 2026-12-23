@@ -156,13 +156,13 @@ test.serial("finds a control without a name by its id within the form", async ()
 
 test.serial("keeps to the matching form when several share a field name", async () => {
     const field = (id) => `<input id="${id}-q" name="q">`;
-    await mount(form("page-1", field("page-1"), "/other") + form("page-2", field("page-2")) + form("page-3", field("page-3")));
-    document.getElementById("page-3-q").focus();
+    await mount(form("hw-form-page-1", field("hw-form-page-1"), "/other") + form("hw-form-page-2", field("hw-form-page-2")) + form("hw-form-page-3", field("hw-form-page-3")));
+    document.getElementById("hw-form-page-3-q").focus();
 
     // The unrelated form is gone, so the position among all forms would be off by one.
-    await render(form("frame-1", field("frame-1")) + form("frame-2", field("frame-2"), "/search?page=2"));
+    await render(form("hw-form-frame-results-1", field("hw-form-frame-results-1")) + form("hw-form-frame-results-2", field("hw-form-frame-results-2"), "/search?page=2"));
 
-    expect(document.activeElement.id).toBe("frame-2-q");
+    expect(document.activeElement.id).toBe("hw-form-frame-results-2-q");
 });
 
 test.serial("keeps the position among fields with the same name in one form", async () => {
@@ -184,6 +184,15 @@ test.serial("does not move to a field of another form or record", async () => {
     await render(inFrame('<input id="quantity-1" name="quantity">'));
     document.getElementById("quantity-1").focus();
     await render(inFrame('<input id="quantity-2" name="quantity">'));
+    expect(document.activeElement).toBe(document.body);
+});
+
+test.serial("treats a missing id as a missing field when the app named the form", async () => {
+    await mount(form("filters", '<input id="filters-quantity-1" name="quantity"><input id="filters-quantity-2" name="quantity">'));
+    document.getElementById("filters-quantity-1").focus();
+
+    await render(form("filters", '<input id="filters-quantity-2" name="quantity">'));
+
     expect(document.activeElement).toBe(document.body);
 });
 

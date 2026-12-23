@@ -4,6 +4,9 @@ import { Controller } from "@hotwired/stimulus";
 // How long a control that its container reveals asynchronously (a popover, a details) gets to become focusable.
 const REVEAL_TIMEOUT = 500;
 
+// The id <hw:form> generates when the app sets none: "hw-form-page-1" in the page, "hw-form-frame-results-1" in a frame.
+const GENERATED_FORM_ID = /^hw-form-.+-\d+$/;
+
 // Re-rendering a frame replaces the control the visitor was using, so the focus falls back to <body>. This remembers
 // the focused control before the render and focuses its replacement afterwards, matched by id or, within the same form, by
 // name (and value for checkboxes and radios). Links are left out.
@@ -35,8 +38,8 @@ export default class extends Controller {
 
         const form = element.form ?? null;
         const formId = form?.getAttribute("id");
-        // <hw:form> generates another id for the frame response than for the page, and its fields' ids start with it.
-        const suffix = formId && element.id.startsWith(`${formId}-`) ? element.id.slice(formId.length) : null;
+        // A generated id differs between the page and the frame response, and so do the field ids that start with it.
+        const suffix = GENERATED_FORM_ID.test(formId ?? "") && element.id.startsWith(`${formId}-`) ? element.id.slice(formId.length) : null;
         const remembered = { id: element.id, suffix, form: form && this.#describeForm(form) };
         // Any other id was chosen by the app: when it is gone, so is the control.
         if (!element.name || (element.id && !suffix)) return remembered;
