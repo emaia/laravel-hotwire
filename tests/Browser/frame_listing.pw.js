@@ -26,7 +26,7 @@ test.beforeAll(async () => {
         // Slow enough for the loading mark to be observed.
         setTimeout(() => {
             response.writeHead(200, { "cache-control": "no-store", "content-type": "text/html; charset=utf-8" });
-            response.end(page(url));
+            response.end(page(url, request.headers["turbo-frame"]));
         }, 250);
     });
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -88,7 +88,20 @@ test("a pagination link brings the list's heading under the sticky header and fo
     expect(browserPage.url()).toBe(`${origin}/search?page=2`);
 });
 
-function page(url) {
+test("a field keeps the focus when the frame response gives its form another id", async ({ page: browserPage }) => {
+    await browserPage.goto(`${origin}/search`);
+    await expect(browserPage.locator("#results")).toHaveAttribute("data-controller", /turbo--keep-focus/);
+    await browserPage.locator("#hw-form-page-1-city").fill("Lisbon");
+
+    await browserPage.keyboard.press("Enter");
+
+    await expect(browserPage.locator("#hw-form-frame-results-1-city")).toBeFocused();
+    await expect(browserPage.locator("#hw-form-frame-results-1-city")).toHaveValue("Lisbon");
+});
+
+function page(url, frame) {
+    // The ids <hw:form> generates for a full page and for a frame response.
+    const formId = frame ? `hw-form-frame-${frame}-1` : "hw-form-page-1";
     const query = url.searchParams.get("q") || url.searchParams.get("kind") || "all";
     const pageNumber = Number(url.searchParams.get("page") ?? 1);
     const kind = url.searchParams.get("kind");
@@ -109,6 +122,9 @@ function page(url) {
             <input id="q" name="q" value="${url.searchParams.get("q") ?? ""}">
             <label><input type="radio" name="kind" value="house" ${kind === "house" ? "checked" : ""} onchange="this.form.requestSubmit()"> House</label>
             <label><input type="radio" name="kind" value="flat" ${kind === "flat" ? "checked" : ""} onchange="this.form.requestSubmit()"> Flat</label>
+        </form>
+        <form id="${formId}" action="/search" method="get">
+            <input id="${formId}-city" name="city" value="${url.searchParams.get("city") ?? ""}">
         </form>
         <h1 style="scroll-margin-top: 60px">Properties</h1>
         <p id="summary">Results for ${query}, page ${pageNumber}</p>
