@@ -1,8 +1,7 @@
 # Keep Focus
 
-Keeps the visitor on the control they were using when a Turbo Frame updates, such as a search field or a filter that
-applies as you type. Without it, the focus is lost with the old content and keyboard users start over from the top of
-the page.
+Keeps the focus on the field in use when a Turbo Frame updates, such as a search that applies as you type. Without it,
+the update drops the focus: typing stops and keyboard users start over from the top of the page.
 
 **Identifier:** `turbo--keep-focus`
 
@@ -10,6 +9,8 @@ Package controllers auto-load from the vendor directory. Run
 `php artisan hotwire:controllers turbo/keep-focus` only when you want to publish this controller for customization.
 
 ## Usage
+
+Add `keep-focus` to the frame:
 
 ```blade
 <hw:frame id="results" advance keep-focus>
@@ -27,20 +28,15 @@ On a plain frame:
 <turbo-frame id="results" data-controller="turbo--keep-focus">...</turbo-frame>
 ```
 
-The control is found in the new content by its `id`, or by its `name` (and `value`, for checkboxes and radios) in the
-same form. Fields inside `<hw:form>` need no `id` of their own. On a plain control, set an `id` or a `name`. Links are
-not kept: use [Scroll Top](./scroll-top.md) to bring visitors to the new content instead.
+Fields inside `<hw:form>` work as they are. Elsewhere, give the field an `id` or a `name`. If the frame repeats a form,
+such as one per record, give each form its own `id`.
 
-When several forms in the frame use the same field name, the form is recognized by its `id`, or by its `action` and its
-position among the forms with that `action`. Give the forms a fixed `id` if their number or order can change. An `id` you
-set on a field is always respected: if the new content does not have it, the focus is not moved to another field.
+Links do not keep the focus; use [Scroll Top](./scroll-top.md) for pagination. If the new content focuses something
+else, such as the first invalid field, that focus is kept.
 
-If the new content focuses something else, such as the first invalid field, that focus is kept.
+## Fields inside a popover
 
-## Controls inside a popover
-
-A control inside a closed popover or a collapsed section cannot be focused. Open its container when the focus comes
-back, with the `turbo--keep-focus:restore` event:
+A popover comes back closed after the update. Reopen it to return the focus to a field inside:
 
 ```blade
 <hw:popover id="type-filter" data-action="turbo--keep-focus:restore->popover#open">
@@ -50,6 +46,6 @@ back, with the `turbo--keep-focus:restore` event:
 
 ## Events
 
-| Event                       | Target                          | Description                                                  |
-|-----------------------------|---------------------------------|--------------------------------------------------------------|
-| `turbo--keep-focus:restore` | The control about to be focused | Bubbles. Call `preventDefault()` to move the focus yourself. |
+| Event                       | Target                    | Description                                                                    |
+|-----------------------------|---------------------------|--------------------------------------------------------------------------------|
+| `turbo--keep-focus:restore` | Field about to be focused | Fires before the focus returns. Call `preventDefault()` to handle it yourself. |
