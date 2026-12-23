@@ -120,6 +120,73 @@ test.serial("ignores renders of nested frames", async () => {
     expect(document.activeElement).toBe(document.body);
 });
 
+// --- Ids generated for the page and for the frame response ---
+
+const form = (id, content, action = "/search") => `<form id="${id}" action="${action}">${content}</form>`;
+const inPage = (content, action) => form("hw-form-page-1", content, action);
+const inFrame = (content, action) => form("hw-form-frame-results-1", content, action);
+
+test.serial("finds a field by name when its form got another id", async () => {
+    await mount(inPage('<input id="hw-form-page-1-q" name="q">'));
+    document.querySelector("[name=q]").focus();
+
+    await render(inFrame('<input type="hidden" name="q"><input id="hw-form-frame-results-1-q" name="q">'));
+
+    expect(document.activeElement.id).toBe("hw-form-frame-results-1-q");
+});
+
+test.serial.each(["checkbox", "radio"])("finds the same %s option when its form got another id", async (type) => {
+    const option = (id, value) => `<input type="${type}" id="${id}" name="kind[]" value="${value}">`;
+    await mount(inPage(option("hw-form-page-1-kind-a", "a") + option("hw-form-page-1-kind-2-b", "b")));
+    document.querySelector('[value="b"]').focus();
+
+    await render(inFrame(option("hw-form-frame-results-1-kind-c", "c") + option("hw-form-frame-results-1-kind-2-b", "b")));
+
+    expect(document.activeElement.value).toBe("b");
+});
+
+test.serial("finds a control without a name by its id within the form", async () => {
+    await mount(inPage('<button type="button" id="hw-form-page-1-city"></button>'));
+    document.querySelector("button").focus();
+
+    await render(inFrame('<button type="button" id="hw-form-frame-results-1-city"></button>'));
+
+    expect(document.activeElement.id).toBe("hw-form-frame-results-1-city");
+});
+
+test.serial("keeps to the matching form when several share a field name", async () => {
+    const field = (id) => `<input id="${id}-q" name="q">`;
+    await mount(form("page-1", field("page-1"), "/other") + form("page-2", field("page-2")) + form("page-3", field("page-3")));
+    document.getElementById("page-3-q").focus();
+
+    // The unrelated form is gone, so the position among all forms would be off by one.
+    await render(form("frame-1", field("frame-1")) + form("frame-2", field("frame-2"), "/search?page=2"));
+
+    expect(document.activeElement.id).toBe("frame-2-q");
+});
+
+test.serial("keeps the position among fields with the same name in one form", async () => {
+    await mount(inPage('<input id="hw-form-page-1-tag" name="tag[]"><input id="hw-form-page-1-tag-2" name="tag[]">'));
+    document.getElementById("hw-form-page-1-tag-2").focus();
+
+    await render(inFrame('<input id="hw-form-frame-results-1-tag" name="tag[]"><input id="hw-form-frame-results-1-tag-2" name="tag[]">'));
+
+    expect(document.activeElement.id).toBe("hw-form-frame-results-1-tag-2");
+});
+
+test.serial("does not move to a field of another form or record", async () => {
+    await mount(inPage('<input id="hw-form-page-1-q" name="q">', "/items/1"));
+    document.querySelector("[name=q]").focus();
+    await render(inFrame('<input id="hw-form-frame-results-1-q" name="q">', "/items/2"));
+    expect(document.activeElement).toBe(document.body);
+
+    // An id that does not come from the form was chosen by the app: without it, the control is gone.
+    await render(inFrame('<input id="quantity-1" name="quantity">'));
+    document.getElementById("quantity-1").focus();
+    await render(inFrame('<input id="quantity-2" name="quantity">'));
+    expect(document.activeElement).toBe(document.body);
+});
+
 async function mount(content) {
     mounted = await mountController(
         "turbo--keep-focus",

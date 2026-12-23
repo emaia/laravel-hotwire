@@ -27,9 +27,13 @@ On a plain frame:
 <turbo-frame id="results" data-controller="turbo--keep-focus">...</turbo-frame>
 ```
 
-The control is found in the new content by its `id`, or by its `name` (and `value`, for checkboxes and radios). Give
-the controls you want to keep an `id` or a `name`. Links are not kept: use [Scroll Top](./scroll-top.md) to bring
-visitors to the new content instead.
+The control is found in the new content by its `id`, or by its `name` (and `value`, for checkboxes and radios) in the
+same form. Fields inside `<hw:form>` need no `id` of their own. On a plain control, set an `id` or a `name`. Links are
+not kept: use [Scroll Top](./scroll-top.md) to bring visitors to the new content instead.
+
+When several forms in the frame use the same field name, the form is recognized by its `id`, or by its `action` and its
+position among the forms with that `action`. Give the forms a fixed `id` if their number or order can change. An `id` you
+set on a field is always respected: if the new content does not have it, the focus is not moved to another field.
 
 If the new content focuses something else, such as the first invalid field, that focus is kept.
 
