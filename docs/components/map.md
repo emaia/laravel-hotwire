@@ -150,9 +150,22 @@ rules beat layered ones whatever their specificity. The preset therefore keeps i
 and application overrides of those colours must be unlayered too. `--map-tile-filter` and the tile filter itself are
 not affected by this.
 
+## OpenStreetMap attribution
+
+By default, `<hw:map>` loads tiles from `https://tile.openstreetmap.org/{z}/{x}/{y}.png` and shows
+© [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors in the corner of the map.
+Keep the credit visible and let the browser send a valid `Referer` header. The
+[tile usage policy](https://operations.osmfoundation.org/policies/tiles/) prohibits bulk downloads and prefetching.
+
+Use the public server for development and light traffic. It has no uptime guarantee, and heavy use can be
+blocked without notice. For a commercial service or a busy site, choose a provider that supports your traffic
+or host your own tiles.
+
 ## Controller swap — subclass extensibility
 
-When you need a custom tile provider, marker icon, plugin (e.g. cluster), or post-init wiring, write a subclass:
+To switch providers, override `tileLayerUrl()` and `tileLayerOptions()` in a subclass. The `url` prop still
+points to your GeoJSON data. Setting `attribution` replaces the entire credit, so include every required source.
+This example uses [CARTO Voyager](https://carto.com/basemaps/). Replace `YOUR_KEY` with your public basemap key.
 
 ```js
 // resources/js/controllers/store_locator_controller.js
@@ -160,11 +173,16 @@ import MapController from "@hotwire/map_controller.js";
 
 export default class extends MapController {
     tileLayerUrl() {
-        return "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+        return "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=YOUR_KEY";
     }
 
     tileLayerOptions() {
-        return { attribution: "© CartoDB", maxZoom: 19 };
+        return {
+            attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ' +
+                '© <a href="https://carto.com/attribution/">CARTO</a>',
+            maxNativeZoom: 18,
+            maxZoom: 20,
+        };
     }
 
     afterInit() {
@@ -180,10 +198,6 @@ Then point the component at it via `controller`:
 ```blade
 <hw:map controller="store-locator" url="/api/stores" height="500px" />
 ```
-
-## OpenStreetMap attribution
-
-OSM's tile usage policy requires the attribution "© OpenStreetMap contributors" to be visible. The component does that automatically — you don't need to add anything. If you swap to a different tile provider via `tileLayerOptions()`, the override replaces the OSM attribution; make sure the new value satisfies the new provider's terms.
 
 ## Combining with other behavior
 

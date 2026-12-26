@@ -7,7 +7,12 @@ recipe focuses on complete pin, endpoint, pin-drop, and clustering tasks.
 
 ## Show a pin at an address
 
-The simplest case: known coordinates, single marker, default OSM tiles.
+For development and light use, the default map loads tiles from `tile.openstreetmap.org`. Follow the
+[OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/). Keep the linked
+credit visible, allow the browser to send `Referer`, and avoid bulk downloads and prefetching.
+
+The public server offers no uptime guarantee and can block heavy use without notice. For commercial services
+or high traffic, [switch providers](#switch-tile-providers) or host your own tiles.
 
 ```blade
 {{-- show.blade.php --}}
@@ -78,7 +83,12 @@ Use an app-owned subclass when a map click needs to update another part of the p
 package controller through `@hotwire`, then mount the subclass through the component's
 `controller` prop.
 
-### Subclass
+### Switch tile providers
+
+The store locator below uses [CARTO Voyager](https://carto.com/basemaps/). Replace `YOUR_KEY` with your public
+basemap key. Set the tile template in `tileLayerUrl()` and the credits and zoom limits in `tileLayerOptions()`.
+The new attribution replaces the default, so credit both the data source and the tile provider.
+To keep the default tiles and just handle clicks, omit both methods and keep `afterInit()`.
 
 ```js
 // resources/js/controllers/store_locator_controller.js
@@ -86,15 +96,15 @@ import MapController from "@hotwire/map_controller.js";
 
 export default class extends MapController {
     tileLayerUrl() {
-        // CartoDB Positron — a clean light basemap that doesn't fight your UI
-        return "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+        return "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=YOUR_KEY";
     }
 
     tileLayerOptions() {
         return {
-            attribution: "© <a href='https://carto.com/attributions'>CARTO</a>",
-            maxZoom: 19,
-            subdomains: "abcd",
+            attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ' +
+                '© <a href="https://carto.com/attribution/">CARTO</a>',
+            maxNativeZoom: 18,
+            maxZoom: 20,
         };
     }
 
