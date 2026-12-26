@@ -40,6 +40,7 @@ controller targets/actions, and can server-render the active tab for progressive
 | `tabs` | `selectedIndex` | `null` | Zero-based fallback passed to the controller as `selected-index`. |
 | `tabs` | `controller` | `tabs` | Stimulus identifier, useful for subclasses. |
 | `tabs` | `orientation` | `horizontal` | Set `vertical` for a vertical tab layout and Up/Down keyboard navigation. |
+| `tabs` | `class` | `''` | Extra CSS classes on the root wrapping the tab list and panels. |
 | `tabs` | `stimulus` | `null` | Optional extra Stimulus binding merged into the root element. |
 | `tabs.list` | `variant` | `default` | Use `line` for an underline-style tab list. |
 | `tabs.list` | `stimulus` | `null` | Optional extra Stimulus binding merged into the list element. |

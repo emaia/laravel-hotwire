@@ -271,7 +271,9 @@ integrations shared across components, such as `auto-submit`. Props belong in th
 5. If new controllers are needed, add their entries too (see [Adding a new controller](#adding-a-new-controller)).
 6. Create `tests/Components/<Name>Test.php` covering rendering and props (follow `tests/Components/ModalTest.php` as
    reference).
-7. Create `docs/components/<name>.md`.
+7. Create `docs/components/<name>.md`. Document each constructor prop as a standalone name in backticks,
+   using Blade kebab-case or PHP camelCase. Subcomponents without their own catalog entry share the family's page.
+   List components that accept `stimulus` in the [Stimulus guide](stimulus-helpers.md#components-that-accept-stimulus).
 8. Run `composer test`.
 
 ## Adding a new controller

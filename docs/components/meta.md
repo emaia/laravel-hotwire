@@ -73,6 +73,8 @@ Each one renders on its own, with the same default the umbrella uses:
 <hw:meta.color-scheme />
 ```
 
+Use `path` on `<hw:meta.root>` to limit Turbo Drive to a URL prefix. It defaults to `/`.
+
 The granular `meta.color-scheme` component only advertises the schemes the document supports. When a Hotwire preset is
 loaded, its root `color-scheme` CSS property owns the active native-control scheme and takes precedence over this meta.
 To select dark mode, set `data-theme="dark"` on `<html>` or use `<hw:color-scheme.script>`; use the umbrella
@@ -88,14 +90,15 @@ supported, rather than rendering a meta the browser silently ignores:
 {{-- Unsupported meta.refresh method value. Supported values: replace, morph. --}}
 ```
 
-| Component              | Supported values                                                    |
-|------------------------|---------------------------------------------------------------------|
-| `meta.prefetch`        | `true`, `false`                                                     |
-| `meta.refresh`         | method `replace`, `morph` — scroll `reset`, `preserve`              |
-| `meta.cache`           | `no-cache`, `no-preview`                                            |
-| `meta.visit-control`   | `reload`                                                            |
-| `meta.view-transition` | `same-origin`                                                       |
-| `meta.color-scheme`    | `light`, `dark`, `light dark`, `dark light`, `normal`, `only light` |
+| Component              | Prop      | Supported values                                                    |
+|------------------------|-----------|---------------------------------------------------------------------|
+| `meta.prefetch`        | `enabled` | `true`, `false`                                                     |
+| `meta.refresh`         | `method`  | `replace`, `morph`                                                  |
+| `meta.refresh`         | `scroll`  | `reset`, `preserve`                                                 |
+| `meta.cache`           | `control` | `no-cache`, `no-preview`                                            |
+| `meta.visit-control`   | `control` | `reload`                                                            |
+| `meta.view-transition` | `scope`   | `same-origin`                                                       |
+| `meta.color-scheme`    | `schemes` | `light`, `dark`, `light dark`, `dark light`, `normal`, `only light` |
 
 Booleans accept the bare attribute, the bound bool and the string spelling alike — `prefetch`, `:prefetch="false"`
 and `prefetch="false"` all behave as you would expect.

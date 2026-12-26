@@ -28,6 +28,7 @@ Renders a sized `<div>` with the `map` Stimulus controller mounted and the cente
 | `zoom`              | `int`           | `13`      | Initial zoom level                                                                                       |
 | `markers`           | `array\|null`   | `null`    | Inline markers as `[[lat, lng, label?], ...]`; serialized to JSON and embedded as a data attribute       |
 | `url`               | `string\|null`  | `null`    | Endpoint that returns a GeoJSON `FeatureCollection`; fetched on connect                                  |
+| `fit`               | `bool\|null`    | `null`    | Fit the view to the data. By default, [auto-fit](#auto-fit) applies when you omit `center`.             |
 | `scroll-wheel-zoom` | `bool`          | `true`    | Whether mouse-wheel scrolling controls zoom. Disable with `:scroll-wheel-zoom="false"` for long pages    |
 | `height`            | `string`        | `'400px'` | CSS height applied inline                                                                                |
 | `width`             | `string\|null`  | `null`    | CSS width applied inline; defaults to `100%` when omitted                                                |
