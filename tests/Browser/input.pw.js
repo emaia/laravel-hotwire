@@ -7,7 +7,7 @@ let html;
 let bundle;
 
 test.beforeAll(async () => {
-    html = execFileSync(process.env.PHP_BINARY ?? "php", ["tests/Browser/fixtures/render_input.php"]).toString();
+    html = execFileSync(process.env.PHP_BINARY ?? "php", ["tests/Browser/fixtures/render_control.php", "input"]).toString();
     bundle = execFileSync("bun", [
         "build",
         "tests/Browser/fixtures/input.js",

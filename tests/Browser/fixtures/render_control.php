@@ -13,18 +13,18 @@ $testCase = new class('runTest') extends TestCase
     public function getEnvironmentSetUp($app): void
     {
         parent::getEnvironmentSetUp($app);
-        config()->set('view.compiled', sys_get_temp_dir().'/hotwire-input-browser-'.bin2hex(random_bytes(8)));
+        config()->set('view.compiled', sys_get_temp_dir().'/hotwire-control-browser-'.bin2hex(random_bytes(8)));
     }
 
     /** Render the real package components for browser contract tests. */
-    public function renderFixture(): string
+    public function renderFixture(string $name): string
     {
         $this->setUp();
         view()->share('errors', new ViewErrorBag);
         request()->setLaravelSession($this->app['session.store']);
 
         try {
-            return Blade::render(file_get_contents(__DIR__.'/input.blade.php'));
+            return Blade::render(file_get_contents(__DIR__.'/'.basename($name).'.blade.php'));
         } finally {
             File::deleteDirectory(config('view.compiled'));
         }
@@ -33,4 +33,4 @@ $testCase = new class('runTest') extends TestCase
     public function runTest(): void {}
 };
 
-echo $testCase->renderFixture();
+echo $testCase->renderFixture($argv[1]);
