@@ -52,7 +52,9 @@ restoration behavior and the published Turbo notification limitation.
 ></div>
 ```
 
-The controller mounts a Leaflet map with OpenStreetMap tiles, an `attribution` automatically set to "© OpenStreetMap contributors" (required by the OSM tile usage policy), and a marker bound to a popup.
+The controller mounts a Leaflet map with a marker and popup. The default tile layer shows
+© [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. See
+[OpenStreetMap attribution](../components/map.md#openstreetmap-attribution) for public server usage limits.
 
 ## GeoJSON URL
 
@@ -95,7 +97,8 @@ When Turbo morph preserves the host element but replaces its inner content (`<hw
 
 ## Custom tiles — `tileLayerUrl` / `tileLayerOptions` hooks
 
-Subclass to point at a different tile provider (CartoDB, Mapbox, Stadia, your own tile server):
+Subclass to point at a different tile provider. For [CARTO Voyager](https://carto.com/basemaps/), replace
+`YOUR_KEY` with your public basemap key and include both credits because `attribution` replaces the default.
 
 ```js
 // resources/js/controllers/store_locator_controller.js
@@ -103,11 +106,16 @@ import MapController from "@hotwire/map_controller.js";
 
 export default class extends MapController {
     tileLayerUrl() {
-        return "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+        return "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=YOUR_KEY";
     }
 
     tileLayerOptions() {
-        return { attribution: "© CartoDB", maxZoom: 19 };
+        return {
+            attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ' +
+                '© <a href="https://carto.com/attribution/">CARTO</a>',
+            maxNativeZoom: 18,
+            maxZoom: 20,
+        };
     }
 }
 ```

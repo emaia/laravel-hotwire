@@ -171,8 +171,14 @@ test.serial("adds OSM tile layer by default with attribution", async () => {
     await mount(`<div data-controller="map" data-map-center-value="[0,0]"></div>`);
 
     expect(tileLayerFn).toHaveBeenCalledTimes(1);
-    expect(mapState.tileLayerCalls[0].url).toContain("openstreetmap.org");
-    expect(mapState.tileLayerCalls[0].options.attribution).toContain("OpenStreetMap");
+    expect(mapState.tileLayerCalls[0].url).toBe("https://tile.openstreetmap.org/{z}/{x}/{y}.png");
+
+    const credit = document.createElement("div");
+    credit.innerHTML = mapState.tileLayerCalls[0].options.attribution;
+    expect(credit.textContent).toBe("© OpenStreetMap contributors");
+    const link = credit.querySelector("a");
+    expect(link?.href).toBe("https://www.openstreetmap.org/copyright");
+    expect(link.textContent).toContain("OpenStreetMap");
 });
 
 // --- markers ---
