@@ -58,6 +58,7 @@ Use the composed components when an item needs custom markup or HTML attributes:
 | `accordion`         | `type`       | `single`    | Use `multiple` to allow more than one item open.                                         |
 | `accordion`         | `value`      | `null`      | Open value, or array of values when `type="multiple"`.                                   |
 | `accordion`         | `controller` | `accordion` | Stimulus identifier, useful for subclasses.                                              |
+| `accordion`         | `class`      | `''`        | Extra CSS classes on the accordion root.                                                |
 | `accordion`         | `stimulus`   | `null`      | Optional extra Stimulus binding merged into the root.                                    |
 | `accordion`         | `items`      | `[]`        | Plain item descriptors rendered before composed slot items.                              |
 | `accordion.item`    | `value`      | required    | Stable item value.                                                                       |

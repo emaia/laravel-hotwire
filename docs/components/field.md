@@ -377,6 +377,7 @@ orientation state for the preset.
 | `name`           | `string\|null`                     | `null`     | Field name propagated to nested field-aware children.                                        |
 | `id`             | `string\|null`                     | `null`     | Control id base propagated to labels, controls, selection groups, and errors.                |
 | `wrapper-id`     | `string\|null`                     | `null`     | Optional id for the Field wrapper itself.                                                     |
+| `class`          | `string`                           | `''`       | Extra CSS classes on the Field wrapper.                                                      |
 | `label`          | `string\|null`                     | `null`     | Auto-renders `field.label` before the slot. Empty string skips it.                           |
 | `label-id`       | `string\|null`                     | `null`     | Id for an automatic or external set label, typically paired with `set`.                      |
 | `set`            | `group\|radiogroup\|null`         | `null`     | Explicit set semantics for raw HTML or application controls.                                 |
@@ -421,6 +422,7 @@ Form `<label>` that derives `for` from the surrounding field and renders an opti
 | `set`            | `bool\|null`   | inherited           | Labels a control set with `aria-labelledby` instead of `for`. |
 | `name`           | `string\|null` | inherited           | Used to derive `for` when `for` is omitted.           |
 | `value`          | `string\|null` | `null`              | Label text as an alternative to slot content.         |
+| `class`          | `string`       | `''`                | Extra CSS classes on the label.                       |
 | `required`       | `bool\|null`   | inherited           | Shows the required marker.                            |
 | `required-label` | `string`       | `"*"`               | Required marker text.                                 |
 
@@ -479,6 +481,7 @@ multiple messages as a list.
 | `name`      | `string\|null`        | inherited                 | Drives `errorKey` and `id` derivation.                                 |
 | `error-key` | `string\|null`        | derived from `name`       | Overrides Laravel validation key lookup.                               |
 | `messages`  | `string\|array\|null` | `$errors->get($errorKey)` | Overrides the message source.                                          |
+| `class`     | `string`               | `''`                      | Extra CSS classes on the error container.                              |
 | `id`        | `string\|null`        | `{derivedId}-error`       | Overrides the element id. Must match the control's `aria-describedby`. |
 
 ```blade

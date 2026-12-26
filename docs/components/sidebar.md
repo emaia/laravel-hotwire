@@ -204,6 +204,14 @@ right-hand Sidebar.
 
 `sidebar.menu-sub-button` accepts `href`, `active`, `size`, `type`, and `frame`, with the same native button type allowlist.
 
+### Menu actions and loading placeholders
+
+On `sidebar.menu-action`, set `show-on-hover` to reveal the action when the user hovers over the menu item or
+focuses a control inside it. Both presets keep the action visible below the `md` breakpoint.
+
+On `sidebar.menu-skeleton`, set `show-icon` to reserve space for an icon alongside the text placeholder.
+The `width` prop sets the text placeholder's width and defaults to `70%`.
+
 ### Brand
 
 `sidebar.brand` accepts `href`, `label`, and `frame`. `label` provides the accessible name when `href` makes the brand a
