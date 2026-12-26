@@ -315,14 +315,16 @@ export default class extends Controller {
         const option = eventOrOption?.currentTarget ?? eventOrOption;
         if (option.getAttribute("aria-disabled") === "true") return;
 
-        const selected = option.dataset.selected === "true";
-        selected ? this.setSelected(option, false) : this.setSelected(option, true);
+        const selecting = option.dataset.selected !== "true";
+        this.setSelected(option, selecting);
         this.afterSelectionChange();
-        this.dispatch(selected ? "unselect" : "select", { detail: { value: option.dataset.value, label: labelFor(option), option } });
+        this.dispatch(selecting ? "select" : "unselect", { detail: { value: option.dataset.value, label: labelFor(option), option } });
         this.dispatch("change", { detail: { values: this.selectedValues() } });
         this.dispatchNativeChange();
 
-        if (this.closeListOnItemSelectValue) this.close();
+        if (selecting && this.closeListOnItemSelectValue) {
+            this.close({ focusTrigger: this.presenceElement?.contains(document.activeElement) });
+        }
     }
 
     toggleSelectAll() {

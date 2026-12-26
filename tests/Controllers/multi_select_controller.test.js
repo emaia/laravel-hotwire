@@ -301,6 +301,37 @@ test.serial("selects and deselects options while syncing the native select", asy
     expect(value().textContent).toBe("Select options");
 });
 
+for (const max of [1, 2]) {
+    for (const closeOnSelect of [false, true]) {
+        test.serial(`only an individual selection can close the list (max=${max}, closeOnSelect=${closeOnSelect})`, async () => {
+            await mount({
+                values: `data-multi-select-max-value="${max}" data-multi-select-close-list-on-item-select-value="${closeOnSelect}"`,
+            });
+            const changes = countNativeChanges();
+            clickTrigger();
+            await wait(0);
+
+            option("active").click();
+            expect(isOpen()).toBe(!closeOnSelect);
+            expect(option("paused").getAttribute("aria-disabled")).toBe(String(max === 1));
+
+            if (closeOnSelect) {
+                clickTrigger();
+                await wait(0);
+            }
+            pressTarget(option("active"), " ");
+            expect(selectedValues()).toEqual([]);
+            expect(isOpen()).toBe(true);
+            expect(option("paused").getAttribute("aria-disabled")).toBe("false");
+
+            pressTarget(option("paused"), "Enter");
+            expect(selectedValues()).toEqual(["paused"]);
+            expect(isOpen()).toBe(!closeOnSelect);
+            expect(changes.count).toBe(3);
+        });
+    }
+}
+
 test.serial("keeps selected attributes as the form state baseline", async () => {
     await mount({
         options: '<option value="active" selected>Active</option>',
@@ -1360,17 +1391,21 @@ test.serial("dispatches one bubbling native change per toggle and no input", asy
     ]);
 });
 
-test.serial("dispatches one native change for select all and one for clear all", async () => {
-    await mount();
+test.serial("select all and clear all each dispatch one change and keep the list open even with close on selection", async () => {
+    await mount({ values: 'data-multi-select-close-list-on-item-select-value="true"' });
+    clickTrigger();
+    await wait(0);
     const changes = countNativeChanges();
     const selectAll = document.querySelector('[data-multi-select-target="selectAll"]');
 
     selectAll.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(changes.count).toBe(1);
+    expect(isOpen()).toBe(true);
     expect(selectedValues()).toEqual(["active", "paused", "archived"]);
 
     selectAll.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(changes.count).toBe(2);
+    expect(isOpen()).toBe(true);
     expect(selectedValues()).toEqual([]);
 });
 
