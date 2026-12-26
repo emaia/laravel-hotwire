@@ -169,10 +169,17 @@ configuration stays protected. Use the component's explicit props for those valu
 </hw:tabs>
 ```
 
-The `stimulus` prop is available on controller-backed components and primitives: `alert-dialog`,
-`button`, `carousel`, `chart`, `checkbox-group`, `conditional-field`, `dropdown`, `file`,
-`file-upload`, `form`, `input`, `map`, `modal`, `read-more`, `reveal`, `rich-text`, `side-panel`,
-`scroll-progress`, `tabs`, `textarea`, `timeago`, `toast`, and `toaster`.
+## Components that accept `stimulus`
+
+Pass `:stimulus` directly to the component or subcomponent that should receive the attributes.
+
+| Group | Components |
+| --- | --- |
+| Actions | `back-to-top`, `button`, `color-scheme.toggle`, `copy-button`, `share-button`, `toggle`, `toggle-group`, `toggle-group.item` |
+| Forms | `checkbox`, `checkbox-group`, `conditional-field`, `file`, `file-upload`, `form`, `form.failure`, `input`, `input-otp`, `multi-select`, `radio-group`, `repeater`, `rich-text`, `slider`, `switch`, `textarea` |
+| Navigation | `dropdown`, `navigation-menu`, `pagination`, `sidebar.provider`, `side-panel`, `tabs`, `tabs.list`, `tabs.panel`, `tabs.trigger` |
+| Overlays and feedback | `alert-dialog`, `alert-dialog.host`, `drawer`, `hover-card`, `image-viewer`, `modal`, `popover`, `sheet`, `toast`, `toaster` |
+| Display | `accordion`, `accordion.content`, `accordion.item`, `accordion.trigger`, `carousel`, `chart`, `lazy-image`, `map`, `read-more`, `reveal`, `scroll-progress`, `timeago` |
 
 ## Escaping
 

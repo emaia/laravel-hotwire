@@ -46,6 +46,7 @@ or another format in intentional application markup and style that composition y
 | `item` | `as` | `div` | Render `div`, `a`, or `button`. Values are normalized and validated. |
 | `item` | `type` | `button` | Native button type: `button`, `submit`, or `reset`. |
 | `item.media` | `variant` | `default` | `default`, `icon` or `image`. |
+| `item.separator` | `orientation` | `horizontal` | Use `vertical` to separate items arranged side by side. |
 
 ## Components
 

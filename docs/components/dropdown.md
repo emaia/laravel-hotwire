@@ -312,6 +312,7 @@ A button anywhere on the page can open, close or toggle the dropdown by its `id`
 | `dropdown.content` | `shift` | `true` | Shift within the viewport when the content would overflow. |
 | `dropdown.content` | `motion` | `default` | Presence motion: `default` or `none`. |
 | `dropdown.content` | `width` | `''` | Content width classes; overrides the trigger-width default when set. |
+| `dropdown.content` | `menu-class` | `''` | Extra CSS classes on the floating menu, merged with `width` and any HTML classes. |
 | `dropdown.label` | `inset` | `false` | Align the label with inset items. |
 | `dropdown.item` | `href` | `null` | Render an anchor instead of a button. |
 | `dropdown.item` | `frame` | `null` | Turbo Frame target for an enabled anchor item. |

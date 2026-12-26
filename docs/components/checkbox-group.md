@@ -88,6 +88,10 @@ wrapped in `data-slot="checkbox-group-item-content"`, matching the item spacing 
 Use `<hw:checkbox-group.item>` when each option needs custom markup. The item inherits `name`, `selected`, `old`,
 `errorKey`, `select-all`, and `auto-submit` from the parent group.
 
+Give each item a `value` to submit. An item starts checked if you pass `checked` or its value appears in the
+group's `selected` array. When `old` is enabled and the session has old input, the submitted values take precedence
+over both defaults, including when the user cleared every checkbox.
+
 Explicit `name`, `id`, `error-key`, and `disabled` props on an item take precedence over inherited group and Field
 context.
 
