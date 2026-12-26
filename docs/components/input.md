@@ -28,6 +28,9 @@ Renders an `<input>` with:
 | `errorKey`          | `string\|null`      | derived from `name` | Override for arrays where HTML `name` ≠ validation key       |
 | `old`               | `bool`              | `true`              | Disable `old()` auto-merge                                   |
 | `clearable`         | `bool\|null`        | `null`              | Clear button; defaults to enabled for `type="search"`, disabled otherwise |
+| `copyable`          | `bool`              | `false`             | Make a text-like input read-only and add a [copy button](#copying-a-value). |
+| `copy-label`        | `string\|null`      | translated `Copy`   | Copy button tooltip and accessible name. |
+| `copy-labels`       | `array`             | `[]`                | Override `copied` for the confirmation tooltip and screen reader announcement. |
 | `clear-tabbable`    | `bool\|null`        | `null`              | Clear button in the tab order; defaults to disabled for `type="search"`, enabled otherwise |
 | `auto-select`       | `bool`              | `false`             | Selects content on focus (controller `auto-select`)          |
 | `mask`              | `string\|null`      | `null`              | Preset (`cpf`, `phone-br`, ...) or raw Maska string          |
@@ -100,6 +103,23 @@ desired; see [Auto-submit](#auto-submit). A search icon remains optional composi
 
 For range selection, prefer the dedicated [`<hw:slider>`](./slider.md). It keeps the native input behavior while adding
 Slider-specific orientation, visual fill and documentation without exposing text-input-only props.
+
+## Copying a value
+
+```blade
+<hw:field label="Invitation link" name="invite">
+    <hw:input :value="$inviteUrl" copyable copy-label="Copy invitation link"
+        :copy-labels="['copied' => 'Link copied']" />
+</hw:field>
+```
+
+The [Copy Button](copy-button.md) reads the field's current value on click or keyboard activation. On success
+the icon changes to a check, the tooltip confirms the copy and a live region announces it. Leave both labels
+unset to use the application's locale. Clipboard access requires HTTPS or localhost.
+
+`copyable` sets `readonly` and takes precedence over `clearable`, including the default clear button on search
+inputs. Types without an input wrapper, such as checkboxes and hidden inputs, ignore `copyable`. For an editable
+field, place a separate Copy Button next to it with `from` pointing to the input.
 
 ## Addons And Icons
 
@@ -233,7 +253,7 @@ error reference derives from that id.
 
 ## Controller integrations
 
-`hotwire:check` detects the enabled `auto-select`, `clear-input`, `input-mask`, and `auto-submit` integrations. These
+The copy action uses `copy-to-clipboard` and `tooltip`. Input also supports `auto-select`, `clear-input`, `input-mask`, and `auto-submit`. These
 controllers auto-load from the package; publish one only when you want to customize its source.
 
 ## Styling hooks

@@ -20,7 +20,12 @@ class Select extends Component
         'icon' => ['name' => 'select-icon', 'kind' => 'visual'],
     ];
 
-    /** @param  array<int|string, string>  $options */
+    /**
+     * Render a native select with optional per-value restrictions.
+     *
+     * @param  array<int|string, string>  $options
+     * @param  array<int|string, int|string>  $disabledOptions  Values to disable, excluding the empty choice.
+     */
     public function __construct(
         public ?string $name = null,
         public ?string $id = null,
@@ -33,6 +38,7 @@ class Select extends Component
         public bool|string $autoSubmit = false,
         public int|string|null $autoSubmitDelay = null,
         public string $class = '',
+        public array $disabledOptions = [],
     ) {}
 
     public function render()
@@ -101,6 +107,7 @@ class Select extends Component
             'resolvedSelected' => $resolvedSelected,
             'isMultiple' => $isMultiple,
             'selectedSet' => $selectedSet,
+            'disabledSet' => array_fill_keys($this->disabledOptions, true),
             'placeholderSelected' => $placeholderSelected,
             'hasErrors' => $hasErrors,
             'isRequired' => $isRequired,

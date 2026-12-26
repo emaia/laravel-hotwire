@@ -316,6 +316,34 @@ test("ignores a pending callback invalidated by a sibling instance", async () =>
 
 // --- synchronization ---
 
+test("a native select reflects the saved mode and shares changes with the toggle", async () => {
+    await mount(`
+        <select data-controller="color-scheme" data-action="change->color-scheme#set">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="system">System</option>
+        </select>
+        <button data-controller="color-scheme"></button>
+    `, ({ window }) => window.localStorage.setItem("hotwire.colorScheme", "dark"));
+
+    const [select, toggle] = mounted.roots;
+    expect(select.value).toBe("dark");
+    select.value = "system";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(window.localStorage.getItem("hotwire.colorScheme")).toBe("system");
+    expect(toggle.dataset.mode).toBe("system");
+
+    media.matches = true;
+    media.dispatch();
+    expect(select.value).toBe("system");
+    expect(select.dataset.scheme).toBe("dark");
+
+    mounted.controllers[1].light();
+    expect(select.value).toBe("light");
+    window.dispatchEvent(new StorageEvent("storage", { key: "hotwire.colorScheme", newValue: "dark" }));
+    expect(select.value).toBe("dark");
+});
+
 test("synchronizes multiple connected instances", async () => {
     await mount(`
         <button id="a" data-controller="color-scheme"></button>
@@ -455,6 +483,8 @@ function installGlobals(testWindow) {
     globalThis.document = testWindow.document;
     globalThis.CustomEvent = testWindow.CustomEvent;
     globalThis.Event = testWindow.Event;
+    globalThis.KeyboardEvent = testWindow.KeyboardEvent;
+    globalThis.MouseEvent = testWindow.MouseEvent;
     globalThis.Element = testWindow.Element;
     globalThis.HTMLElement = testWindow.HTMLElement;
     globalThis.MutationObserver = testWindow.MutationObserver;

@@ -257,6 +257,38 @@ it('uses change events for checkable input auto-submit', function () {
     $view->assertSee('data-action="change->auto-submit#submit"', false);
 });
 
+// --- Wrapper: copyable ---
+
+it('makes a copyable input readonly and keeps the field label on the input', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-hw::field name="invite" label="Invitation">
+            <x-hw::input copyable value="first" data-controller="preview" />
+        </x-hw::field>
+        BLADE);
+    $xpath = new DOMXPath(dom($html));
+
+    expect($xpath->query('//label[@for="invite"]'))->toHaveCount(1)
+        ->and($xpath->query('//input[@id="invite" and @readonly and @data-controller="preview"]'))->toHaveCount(1)
+        ->and($xpath->query('//*[@data-slot="input-wrapper"]/*[@data-slot="copy-button" and @data-controller="copy-to-clipboard"]'))->toHaveCount(1)
+        ->and($xpath->query('//button[@type="button" and @aria-label="Copy" and @data-controller="tooltip"]'))->toHaveCount(1)
+        ->and($html)->not->toContain('data-copy-to-clipboard-text-value');
+});
+
+it('prefers copying over clearing and accepts custom button and confirmation text', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-hw::input type="search" clearable copyable copy-label="Copy link" :copy-labels="['copied' => 'Link copied']" />
+        BLADE);
+
+    expect($html)->toContain('aria-label="Copy link"', 'data-copy-to-clipboard-success-message-value="Link copied"')
+        ->not->toContain('clear-input', 'copy-label=');
+});
+
+it('ignores copyable on unwrapped inputs', function () {
+    $html = (string) $this->blade('<x-hw::input type="checkbox" copyable />');
+
+    expect($html)->not->toContain('readonly', 'copyable', 'copy-button');
+});
+
 // --- Wrapper: clearable ---
 
 it('enhances native search inputs with clearing without opting into submission', function (string $type) {

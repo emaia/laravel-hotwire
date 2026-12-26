@@ -7,7 +7,7 @@ let html;
 let bundle;
 
 test.beforeAll(async () => {
-    html = execFileSync(process.env.PHP_BINARY ?? "php", ["tests/Browser/fixtures/render_input.php"]).toString();
+    html = execFileSync(process.env.PHP_BINARY ?? "php", ["tests/Browser/fixtures/render_control.php", "input"]).toString();
     bundle = execFileSync("bun", [
         "build",
         "tests/Browser/fixtures/input.js",
@@ -48,6 +48,41 @@ async function mount(page, preset, enhance = true) {
 }
 
 for (const preset of ["nova", "bloom"]) {
+    test(`${preset}: copyable inputs keep the copy action inside the field and confirm the live value`, async ({ page }) => {
+        await mount(page, preset);
+        await page.evaluate(() => {
+            window.copies = [];
+            Object.defineProperty(navigator, "clipboard", { value: {
+                async writeText(value) { window.copies.push(value); },
+            } });
+        });
+        const section = page.locator("#copyable");
+        for (const wrapper of await section.locator('[data-slot="input-wrapper"]').all()) {
+            const input = wrapper.locator("input");
+            const button = wrapper.getByRole("button");
+            await expect(button).toBeVisible();
+            const field = await input.boundingBox();
+            const action = await button.boundingBox();
+            expect(action.x).toBeGreaterThanOrEqual(field.x);
+            expect(action.x + action.width).toBeLessThanOrEqual(field.x + field.width);
+            expect(action.y).toBeGreaterThanOrEqual(field.y);
+            expect(action.y + action.height).toBeLessThanOrEqual(field.y + field.height);
+            const padding = await input.evaluate(el => parseFloat(getComputedStyle(el).paddingInlineEnd));
+            expect(padding).toBeGreaterThanOrEqual(action.width);
+        }
+        const button = section.getByRole("button", { name: "Copy invite" });
+        await section.locator("#invite").evaluate(input => { input.value = "Updated"; });
+        await button.hover();
+        const tooltip = page.getByRole("tooltip");
+        await expect(tooltip).toHaveText("Copy invite");
+        await button.click();
+        await expect(tooltip).toHaveText("Copied");
+        await expect(section.getByRole("status").first()).toHaveText("Copied");
+        await expect(button.locator("svg path")).toHaveAttribute("d", "M20 6 9 17l-5-5");
+        await section.getByRole("button", { name: "Copy", exact: true }).press("Enter");
+        expect(await page.evaluate(() => window.copies)).toEqual(["Updated", "Second link"]);
+    });
+
     test(`${preset}: capture-phase overlays defer Escape only to a live editable search`, async ({ page }) => {
         await page.setViewportSize({ width: 600, height: 900 });
         await mount(page, preset);

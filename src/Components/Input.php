@@ -23,6 +23,11 @@ class Input extends Component
         'clear-button' => ['name' => 'clear-input-button', 'kind' => 'visual'],
     ];
 
+    /**
+     * Configure the native control and its optional actions.
+     *
+     * @param  array{copied?: string}  $copyLabels  Confirmation text for the Copy Button.
+     */
     public function __construct(
         public ?string $name = null,
         public ?string $id = null,
@@ -40,6 +45,9 @@ class Input extends Component
         public string $wrapperClass = '',
         public ?Htmlable $stimulus = null,
         public ?bool $clearTabbable = null,
+        public bool $copyable = false,
+        public ?string $copyLabel = null,
+        public array $copyLabels = [],
     ) {
         $this->type = strtolower($type);
     }
@@ -65,7 +73,8 @@ class Input extends Component
             $this->mask = null;
         }
 
-        $this->clearable = $hasWrapper && ($this->clearable ?? $this->type === 'search');
+        $this->copyable = $hasWrapper && $this->copyable;
+        $this->clearable = $hasWrapper && ! $this->copyable && ($this->clearable ?? $this->type === 'search');
         $this->clearTabbable ??= $this->type !== 'search';
 
         $data = parent::data();
