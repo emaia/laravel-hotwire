@@ -52,6 +52,9 @@ Set `aria-label`, `aria-labelledby`, `aria-description`, or `aria-describedby` o
 the accessible text. The component routes these attributes to the semantic dialog overlay for explicit and automatic
 frame content, and authored values take precedence over generated title and description references.
 
+The built-in close button has its own accessible name. To change it, override
+[`hotwire::ui.sheet.close`](../translations.md#accessible-labels) in the application locale.
+
 ## Frame Content
 
 Use `frame` when one sheet host in your layout should receive many server-rendered panels:
