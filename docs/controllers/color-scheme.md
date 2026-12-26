@@ -26,7 +26,7 @@ Persists a `light`, `dark` or `system` mode and synchronizes `html[data-theme]` 
 | --- | --- |
 | `color-scheme#cycle` | Moves to the next configured mode. |
 | `color-scheme#toggle` | Toggles between the resolved light and dark schemes. |
-| `color-scheme#set` | Sets `event.params.mode`, e.g. `data-color-scheme-mode-param="dark"`. |
+| `color-scheme#set` | Sets `event.params.mode` when supplied. On a single-value `<select>`, defaults to the selected value. |
 | `color-scheme#light` | Stores `light`. |
 | `color-scheme#dark` | Stores `dark`. |
 | `color-scheme#system` | Stores `system`. |
@@ -65,4 +65,6 @@ The controller listens for:
 
 Listeners are removed in `disconnect()` so Turbo visits and morphs do not leave duplicate handlers behind.
 
-Most apps should use `<hw:color-scheme.script>` and `<hw:color-scheme.toggle>` instead of wiring this controller manually.
+For a [direct mode selector](../components/color-scheme.md#choose-a-mode-directly), mount the controller on
+the `<select>` itself with `data-action="change->color-scheme#set"`. Give it options with values `light`, `dark`
+and `system`. The controller restores the stored mode after Turbo morphs the select.

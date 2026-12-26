@@ -23,6 +23,24 @@ The script reads `localStorage`, resolves `system` through `prefers-color-scheme
 `data-color-scheme-mode` on `<html>`, then updates `style.colorScheme` before CSS paints. The mode attribute lets the
 toggle show the correct icon before Stimulus connects.
 
+## Choose a mode directly
+
+Use a single-value [Select](select.md) with the `color-scheme` controller to offer all three modes alongside
+the toggle. The application supplies the labels and can translate them.
+
+```blade
+<hw:field name="mode" label="Appearance">
+    <hw:select :options="['light' => 'Light', 'dark' => 'Dark', 'system' => 'System']"
+        data-controller="color-scheme" data-action="change->color-scheme#set" />
+</hw:field>
+<hw:color-scheme.toggle aria-label="Cycle theme" />
+```
+
+The select follows the stored preference on load, after Turbo visits and when another tab changes it.
+Choosing System keeps that option selected while the page follows the device's light or dark appearance.
+If you customize the storage key, use the same `data-color-scheme-storage-key-value` on the select as the
+`storage-key` on the script and toggle.
+
 ## Script Props
 
 | Prop | Type | Default | Description |
