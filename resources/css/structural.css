@@ -322,6 +322,18 @@
         inline-size: 100%;
     }
 
+    [data-slot="input-wrapper"][data-copyable] > [data-slot="copy-button"] {
+        position: absolute;
+        inset-inline-end: 0.25rem;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    /* Keep text clear of the button even when an Input Group reduces the inline padding. */
+    [data-slot="input-wrapper"][data-copyable] > input {
+        padding-inline-end: 2.25rem !important;
+    }
+
     [data-slot="input-wrapper"][data-clearable="true"] > input[type="search"][data-clear-input-filled]::-webkit-search-cancel-button {
         display: none;
     }

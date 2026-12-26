@@ -38,6 +38,22 @@ test.serial("copy writes source target value to clipboard", async () => {
     expect(writeTextMock).toHaveBeenCalledWith("hello world");
 });
 
+test.serial("a copyable input reads its own live value even when other fields share its name", async () => {
+    mounted = await mountController("copy-to-clipboard", CopyToClipboardController, `
+        <input name="code" value="unrelated" />
+        <span data-slot="input-wrapper" data-copyable>
+            <input name="code" value="old" />
+            <span data-controller="copy-to-clipboard" data-copy-to-clipboard-from-value=":scope > input">
+                <button data-action="copy-to-clipboard#copy">Copy</button>
+            </span>
+        </span>
+    `);
+    document.querySelector("[data-copyable] input").value = "updated";
+    document.querySelector("button").click();
+
+    expect(writeTextMock).toHaveBeenCalledWith("updated");
+});
+
 test.serial("copy writes source target innerHTML when value is empty", async () => {
     await mount(`
         <span data-copy-to-clipboard-target="source">inner content</span>

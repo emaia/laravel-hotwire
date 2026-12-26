@@ -1,4 +1,11 @@
 <hw:input id="plain-input" aria-label="Plain text" />
+<div style="margin: 60px; width: 260px" id="copyable">
+    <hw:input name="invite" aria-label="Invite" copyable value="Original" copy-label="Copy invite" />
+    <hw:input-group dir="rtl">
+        <hw:input name="second" aria-label="Second" type="search" copyable value="Second link" />
+        <hw:input-group.addon align="inline-end">URL</hw:input-group.addon>
+    </hw:input-group>
+</div>
 <div id="default-flex-layout" class="fixture-wide-flex">
     <hw:input id="default-flex-input" aria-label="Default flexible" />
     <button class="fixture-sibling">Next</button>

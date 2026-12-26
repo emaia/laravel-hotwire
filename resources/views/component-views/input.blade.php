@@ -31,6 +31,7 @@
         'id' => $resolvedId,
         'name' => $name ?: null,
         'value' => $resolvedValue,
+        'readonly' => $copyable ? true : null,
         'checked' => $isCheckable && $isChecked ? true : null,
         'aria-describedby' => $errorReference,
         'aria-invalid' => $hasErrors ? 'true' : null,
@@ -50,6 +51,7 @@
 <span
     data-slot="{{ $wrapperSlotName }}"
     data-clearable="{{ $clearable ? 'true' : 'false' }}"
+    @if ($copyable) data-copyable @endif
     @if ($wrapperClass !== '') class="{{ $wrapperClass }}" @endif
     @if ($clearable) data-controller="clear-input" @endif
 >
@@ -60,7 +62,9 @@
 />
 
 @if ($hasWrapper)
-    @if ($clearable)
+    @if ($copyable)
+    <x-hw::copy-button from=":scope > input" size="icon-xs" :label="$copyLabel" :labels="$copyLabels" />
+    @elseif ($clearable)
     <button
         type="button"
         data-state="hidden"
