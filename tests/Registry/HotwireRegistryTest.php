@@ -1084,6 +1084,10 @@ it('keeps component controller dependencies in the registry', function () {
     ))->toBe(['toast']);
 });
 
+it('declares the controllers needed by a copyable input', function () {
+    expect(HotwireRegistry::make()->component('input')->controllers)->toContain('copy-to-clipboard', 'tooltip');
+});
+
 it('points every registered component class, view, docs and controller source to a real file', function () {
     $registry = HotwireRegistry::make();
     $basePath = $registry->basePath();

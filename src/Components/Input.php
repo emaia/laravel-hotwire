@@ -23,6 +23,11 @@ class Input extends Component
         'clear-button' => ['name' => 'clear-input-button', 'kind' => 'visual'],
     ];
 
+    /**
+     * Configure the native control and its optional actions.
+     *
+     * @param  array{copied?: string}  $copyLabels  Confirmation text for the Copy Button.
+     */
     public function __construct(
         public ?string $name = null,
         public ?string $id = null,
@@ -40,6 +45,9 @@ class Input extends Component
         public string $wrapperClass = '',
         public ?Htmlable $stimulus = null,
         public ?bool $clearTabbable = null,
+        public bool $copyable = false,
+        public ?string $copyLabel = null,
+        public array $copyLabels = [],
     ) {
         $this->type = strtolower($type);
     }
@@ -65,7 +73,8 @@ class Input extends Component
             $this->mask = null;
         }
 
-        $this->clearable = $hasWrapper && ($this->clearable ?? $this->type === 'search');
+        $this->copyable = $hasWrapper && $this->copyable;
+        $this->clearable = $hasWrapper && ! $this->copyable && ($this->clearable ?? $this->type === 'search');
         $this->clearTabbable ??= $this->type !== 'search';
 
         $data = parent::data();
@@ -159,6 +168,7 @@ class Input extends Component
         ])));
 
         return [
+            'copyDirection' => $this->copyDirection($attributes),
             'resolvedId' => $resolvedId,
             'resolvedErrorKey' => $resolvedErrorKey,
             'errorId' => $errorId,
@@ -170,6 +180,28 @@ class Input extends Component
             'elementAction' => $elementAction !== '' ? $elementAction : null,
             'autoSubmitDelayParam' => AutoSubmit::delayParam($this->autoSubmit, $this->autoSubmitDelay, $autoSubmitMode),
         ];
+    }
+
+    /**
+     * Resolve the wrapper direction that keeps the Copy Button over the padding reserved by the input.
+     *
+     * Return null for `auto`: it depends on the live value, so structural CSS reserves both sides instead.
+     */
+    private function copyDirection(ComponentAttributeBag $attributes): ?string
+    {
+        if (! $this->copyable) {
+            return null;
+        }
+
+        $direction = strtolower((string) $attributes->get('dir'));
+
+        return match (true) {
+            in_array($direction, ['ltr', 'rtl'], true) => $direction,
+            $direction === 'auto' => null,
+            // Browsers default telephone inputs to LTR instead of inheriting the page direction.
+            $this->type === 'tel' => 'ltr',
+            default => null,
+        };
     }
 
     private function isCheckable(): bool
