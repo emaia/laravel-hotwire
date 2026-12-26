@@ -16,6 +16,16 @@ Copy Button and Lazy Image used JSON keys (`Copy`, `Copied`, `Loading image…`,
 of those keys to `lang/vendor/hotwire/{locale}/ui.php` under `copy_button` and `lazy_image`, or keep passing `label`
 and `labels`.
 
+### Multi Select stays open after deselection
+
+Previously, `close-list-on-item-select` closed the list on both selection and deselection. It now closes only
+when you select an individual option. Focus returns to the trigger unless your app moved it outside the panel.
+With [`:max="1"`](components/multi-select.md#closing-after-selection), you can deselect and pick a replacement
+without reopening the list between those steps.
+
+If your app relies on closing after deselection too, keep `close-list-on-item-select` and add
+`data-action="multi-select:unselect->multi-select#close"` to `<hw:multi-select>`.
+
 ### Overlays keep their rendering and style state on the parts that move
 
 Modal, Alert Dialog, Drawer, Sheet and Image Viewer now start moving in the frame after the click, even around long

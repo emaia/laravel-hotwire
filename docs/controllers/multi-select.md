@@ -47,7 +47,7 @@ Search navigation and Escape dismissal are suspended while the search field is c
 | `list-all-limit` | `3` | Maximum labels shown when `list-all` is enabled before appending the hidden count text; use `0` to show every label. |
 | `list-all-more-text` | `+:count more` | Template appended after the visible labels when `list-all-limit` is exceeded; use `:count` for the hidden count. |
 | `sort-selected` | `false` | Move selected options to the top of the list while preserving their original relative order. |
-| `close-list-on-item-select` | `false` | Close after option selection. |
+| `close-list-on-item-select` | `false` | Close on individual selection and return focus to the trigger if focus is still in the panel. Deselecting and bulk actions keep it open. |
 | `open` | `false` | Initial/reflected open state. |
 | `side` | `bottom` | Preferred side for the floating listbox: `top`, `right`, `bottom` or `left`. |
 | `align` | `start` | Alignment on the selected side: `start`, `center` or `end`. |
