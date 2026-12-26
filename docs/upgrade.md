@@ -6,6 +6,15 @@ Manual steps required when upgrading to a release that introduces a breaking cha
 
 ## Unreleased
 
+### OpenStreetMap tile host
+
+`<hw:map>` now requests tiles from `https://tile.openstreetmap.org` and links the credit to OpenStreetMap's
+copyright page. If your Content Security Policy allows only `*.tile.openstreetmap.org`, add
+`https://tile.openstreetmap.org` to `img-src`. The wildcard covers subdomains only.
+
+Custom tile URLs and attribution overrides still work. See the [Map guide](components/map.md#openstreetmap-attribution)
+for usage limits and how to switch providers.
+
 ### Built-in interface text follows the application locale
 
 Components now translate their built-in text through `hotwire::ui` (see [Translations](translations.md)). An app whose
