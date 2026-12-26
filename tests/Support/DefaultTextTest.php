@@ -103,6 +103,20 @@ it('renders component defaults in the app locale', function () {
         ->and(substr_count($html, '>Anterior<'))->toBe(1);
 });
 
+it('lets a locale JSON file override the Sheet close label independently of the dialog name', function () {
+    app('translator')->addJsonPath(__DIR__.'/../Fixtures/lang');
+
+    $html = withLocale('pt_BR', fn () => (string) $this->blade(<<<'BLADE'
+        <x-hw::sheet aria-label="Preferências">
+            <x-hw::sheet.content>Body</x-hw::sheet.content>
+        </x-hw::sheet>
+    BLADE));
+
+    $xpath = new DOMXPath(dom($html));
+    expect($xpath->evaluate('string(//*[@role="dialog"]/@aria-label)'))->toBe('Preferências')
+        ->and($xpath->evaluate('string(//button[@data-slot="sheet-close-icon"]/@aria-label)'))->toBe('Fechar painel');
+});
+
 it('lets an app label override the translated spinner label', function () {
     $html = withLocale('pt_BR', fn () => (string) $this->blade('<x-hw::spinner aria-label="Enviando" />'));
 
