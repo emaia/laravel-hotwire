@@ -34,6 +34,21 @@ message is a status message shown next to the list rather than a listbox option.
 />
 ```
 
+## Closing after selection
+
+By default, the list stays open when you select or deselect an option. With `close-list-on-item-select`,
+selecting an individual option closes the list and returns focus to the trigger. Deselecting keeps the list
+open and the option focused, so you can pick a replacement immediately. Select all and Clear all keep the list open.
+
+```blade
+<hw:multi-select name="reviewers[]" :options="$reviewers" :max="1" close-list-on-item-select />
+```
+
+With `:max="1"`, the underlying `<select multiple>` still uses an array field name. The limit disables the
+other options while one is selected.
+To change reviewers, reopen the list, deselect the current reviewer, then select another. Use
+[Select](select.md) when choosing a new option should replace the current one directly.
+
 ## Auto-submit
 
 Each selection change submits the enclosing auto-submit form once, including select all and clear all:
@@ -152,7 +167,7 @@ specific icon set:
 | `list-all-more-text` | `+:count more` | Template appended after the visible labels when `list-all-limit` is exceeded; use `:count` for the hidden count. |
 | `selected-text` | `:count selected` | Summary shown when `list-all` is off and options are selected; use `:count` for the number selected. Give `singular\|plural` forms, as in `:count item\|:count items`, to pick by count; `list-all-more-text` accepts the same. |
 | `sort-selected` | `false` | Move selected options to the top of the list while preserving their original relative order. |
-| `close-list-on-item-select` | `false` | Close after selecting an option. |
+| `close-list-on-item-select` | `false` | Close when selecting an individual option. Deselecting keeps the list open. |
 | `side` | `bottom` | Preferred side for the floating listbox: `top`, `right`, `bottom` or `left`. |
 | `align` | `start` | Alignment on the selected side: `start`, `center` or `end`. |
 | `side-offset` | `4` | Distance between the trigger and listbox on the main axis. |

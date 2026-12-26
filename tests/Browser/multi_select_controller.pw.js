@@ -344,16 +344,16 @@ test("list-all summaries are capped before they can size the trigger", async ({ 
     expect(Math.round((await trigger.boundingBox()).width)).toBe(220);
 });
 
-test("sort-selected keeps the menu open after selecting an option", async ({ page }) => {
+async function mountSortedOptions(page, attributes = "") {
     await page.setContent(`
         <style>.hidden { display: none; }</style>
-        <div data-controller="multi-select" data-multi-select-sort-selected-value="true">
+        <div data-controller="multi-select" data-multi-select-sort-selected-value="true" ${attributes}>
             <select data-multi-select-target="select" name="status[]" multiple hidden>
                 <option value="active">Active</option>
                 <option value="paused">Paused</option>
                 <option value="archived">Archived</option>
             </select>
-            <button type="button" data-multi-select-target="trigger" data-action="multi-select#toggle" aria-expanded="false">
+            <button type="button" data-multi-select-target="trigger" data-action="multi-select#toggle keydown->multi-select#onTriggerKeydown" aria-expanded="false">
                 <span data-multi-select-target="value">Select status</span>
             </button>
             <div data-multi-select-target="content" data-state="closed" data-motion="default" hidden inert>
@@ -368,7 +368,10 @@ test("sort-selected keeps the menu open after selecting an option", async ({ pag
     `);
 
     await installControllers(page);
+}
 
+test("sort-selected keeps the menu open after selecting an option", async ({ page }) => {
+    await mountSortedOptions(page);
     const content = page.locator('[data-multi-select-target="content"]');
     const archived = page.locator('[data-value="archived"]');
 
@@ -378,6 +381,54 @@ test("sort-selected keeps the menu open after selecting an option", async ({ pag
     await expect(content).toBeVisible();
     await expect(archived).toBeFocused();
     await expect(page.locator('[data-multi-select-target="option"]').first()).toHaveAttribute("data-value", "archived");
+});
+
+test("close-list-on-item-select returns focus on selection and keeps the list open for a replacement", async ({ page }) => {
+    await mountSortedOptions(page, 'data-multi-select-max-value="1" data-multi-select-close-list-on-item-select-value="true"');
+    const trigger = page.locator('[data-multi-select-target="trigger"]');
+    const search = page.getByRole("textbox");
+    const archived = page.getByRole("option", { name: "Archived" });
+    const paused = page.getByRole("option", { name: "Paused" });
+
+    await trigger.click();
+    await archived.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect(search).toBeFocused();
+    await expect(paused).toBeDisabled();
+    await page.keyboard.press("ArrowDown");
+    await expect(archived).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(archived).toHaveAttribute("aria-selected", "false");
+    await expect(archived).toBeFocused();
+    await expect(paused).toBeEnabled();
+
+    await page.keyboard.press("ArrowUp");
+    await expect(paused).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    await paused.click();
+    await expect(paused).toHaveAttribute("aria-selected", "false");
+    await expect(paused).toBeFocused();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+});
+
+test("close-list-on-item-select respects focus moved by a change listener", async ({ page }) => {
+    await mountSortedOptions(page, 'data-multi-select-close-list-on-item-select-value="true"');
+    await page.locator("select").evaluate((select) => {
+        const next = document.body.appendChild(document.createElement("button"));
+        next.textContent = "Continue";
+        select.addEventListener("change", () => next.focus());
+    });
+
+    await page.locator('[data-multi-select-target="trigger"]').click();
+    await page.getByRole("option", { name: "Paused" }).click();
+    await expect(page.getByRole("button", { name: "Continue" })).toBeFocused();
 });
 
 async function installControllers(page) {
