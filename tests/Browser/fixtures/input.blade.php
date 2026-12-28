@@ -1,4 +1,11 @@
 <hw:input id="plain-input" aria-label="Plain text" />
+<div style="margin: 60px; width: 260px" id="copyable">
+    <hw:input name="invite" aria-label="Invite" copyable value="Original" copy-label="Copy invite" />
+    <hw:input-group dir="rtl">
+        <hw:input name="second" aria-label="Second" type="search" copyable value="Second link" />
+        <hw:input-group.addon align="inline-end">URL</hw:input-group.addon>
+    </hw:input-group>
+</div>
 <div id="default-flex-layout" class="fixture-wide-flex">
     <hw:input id="default-flex-input" aria-label="Default flexible" />
     <button class="fixture-sibling">Next</button>
@@ -75,3 +82,11 @@
 <span id="missing-input" data-controller="clear-input">
     <button type="button" data-clear-input-target="clearButton">Clear missing input</button>
 </span>
+<div dir="rtl" style="width: 260px" id="copyable-directions">
+    <hw:input dir="ltr" aria-label="Explicit ltr" copyable value="https://example.com/invite" />
+    <hw:input type="tel" aria-label="Implicit ltr" copyable value="+55 11 99999-9999" />
+    <hw:input dir="auto" aria-label="Automatic" copyable value="https://example.com/invite" />
+</div>
+<div style="width: 260px" id="copyable-rtl">
+    <hw:input dir="rtl" aria-label="Explicit rtl" copyable value="Invitation" />
+</div>

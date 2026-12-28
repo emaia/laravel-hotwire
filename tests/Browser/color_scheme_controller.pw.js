@@ -1,6 +1,58 @@
 import { expect, test } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
+
+test("a theme select stays in sync across toggles, tabs, system changes and Turbo visits", async ({ page, context }) => {
+    const html = execFileSync(process.env.PHP_BINARY ?? "php", ["tests/Browser/fixtures/render_control.php", "color_scheme"]).toString();
+    await context.route("https://theme.test/**", route => route.fulfill({
+        contentType: "text/html",
+        body: `<!doctype html><body><main id="controls">${html}</main></body>`,
+    }));
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("https://theme.test/");
+    const other = await context.newPage();
+    await other.goto("https://theme.test/");
+    await other.evaluate(() => localStorage.setItem("hotwire.colorScheme", "dark"));
+    await page.addScriptTag({ path: "node_modules/@hotwired/turbo/dist/turbo.es2017-umd.js" });
+    await page.addScriptTag({ path: "node_modules/@hotwired/stimulus/dist/stimulus.umd.js" });
+    await page.addScriptTag({ content: await browserControllerScript() });
+    await page.evaluate(() => window.Stimulus.Application.start().register("color-scheme", window.ColorSchemeController));
+
+    const select = page.getByRole("combobox", { name: "Appearance" });
+    const toggle = page.getByRole("button", { name: "Cycle theme" });
+    await expect(select).toHaveValue("dark");
+    await select.press("ArrowDown");
+    await expect(toggle).toHaveAttribute("data-mode", "system");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(select).toHaveValue("system");
+
+    await toggle.click();
+    await expect(select).toHaveValue("light");
+    await other.evaluate(() => localStorage.setItem("hotwire.colorScheme", "dark"));
+    await expect(select).toHaveValue("dark");
+    await page.evaluate(() => {
+        const controls = document.querySelector("#controls");
+        const replacement = controls.cloneNode(true);
+        replacement.querySelector('[value="light"]').setAttribute("selected", "");
+        replacement.querySelector("a").textContent = "Open settings";
+        window.Turbo.renderStreamMessage(`<turbo-stream action="update" method="morph" target="controls">
+            <template>${replacement.innerHTML}</template>
+        </turbo-stream>`);
+    });
+    const settings = page.getByRole("link", { name: "Open settings" });
+    await expect(settings).toBeVisible();
+    await expect(select).toHaveValue("dark");
+    await settings.click();
+    await expect(page).toHaveURL("https://theme.test/settings");
+    await expect(page.getByRole("link", { name: "Settings", exact: true })).toBeVisible();
+    await expect(select).toHaveValue("dark");
+    await select.selectOption("system");
+    await expect(toggle).toHaveAttribute("data-mode", "system");
+    await other.close();
+});
 
 test("token scopes expose the nearest browser color scheme", async ({ page }) => {
     const tokens = await readFile("resources/css/tokens.css", "utf8");

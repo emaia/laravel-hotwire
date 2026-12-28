@@ -129,7 +129,9 @@ export default class extends Controller {
 
         let element;
         try {
-            element = this.element.ownerDocument.querySelector(this.fromValue);
+            // Repeated fields can share a name or change ids when a form is rendered again.
+            const root = this.element.closest('[data-slot="input-wrapper"][data-copyable]') ?? this.element.ownerDocument;
+            element = root.querySelector(this.fromValue);
         } catch {
             return null;
         }

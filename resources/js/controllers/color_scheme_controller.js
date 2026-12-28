@@ -18,6 +18,7 @@ export default class extends Controller {
 
         window.addEventListener("storage", this.boundStorageChanged);
         window.addEventListener("color-scheme:change", this.boundGlobalChanged);
+        if (this.isModeSelect) this.element.addEventListener("turbo:morph-element", this.restoreMode);
         this.mediaQuery?.addEventListener?.("change", this.boundMediaChanged);
 
         this.apply(this.currentMode, { dispatch: false });
@@ -27,6 +28,7 @@ export default class extends Controller {
         this.restoreTransitions();
         window.removeEventListener("storage", this.boundStorageChanged);
         window.removeEventListener("color-scheme:change", this.boundGlobalChanged);
+        this.element.removeEventListener("turbo:morph-element", this.restoreMode);
         this.mediaQuery?.removeEventListener?.("change", this.boundMediaChanged);
     }
 
@@ -49,8 +51,16 @@ export default class extends Controller {
     }
 
     set(event) {
-        this.setMode(event?.params?.mode);
+        this.setMode(event?.params?.mode ?? (this.isModeSelect ? this.element.value : undefined));
     }
+
+    get isModeSelect() {
+        return this.element.matches("select:not([multiple])");
+    }
+
+    restoreMode = (event) => {
+        if (event.target === this.element) this.apply(this.currentMode, { dispatch: false });
+    };
 
     light() {
         this.setMode("light");
@@ -83,6 +93,7 @@ export default class extends Controller {
             document.documentElement.style.colorScheme = scheme;
             this.element.dataset.mode = nextMode;
             this.element.dataset.scheme = scheme;
+            if (this.isModeSelect) this.element.value = nextMode;
 
             if (dispatch) {
                 window.dispatchEvent(new CustomEvent("color-scheme:change", {

@@ -630,7 +630,7 @@ return [
             'docs' => 'docs/components/input.md',
             'category' => 'forms',
             'description' => 'Native input with Laravel validation, masks, content selection on focus and accessible search clearing',
-            'controllers' => ['auto-select', 'clear-input', 'input-mask', 'auto-submit'],
+            'controllers' => ['auto-select', 'clear-input', 'input-mask', 'auto-submit', 'copy-to-clipboard', 'tooltip'],
             'styling' => [
                 'slots' => [
                     ['class' => Input::class],

@@ -48,6 +48,40 @@ it('renders empty select when no options', function () {
     $view->assertSee('</select>', false);
 });
 
+// --- Disabled options ---
+
+it('disables options by their submitted values without disabling the field or empty choice', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-hw::field name="price" label="Price">
+            <x-hw::select :options="[0 => 'Free', '01' => 'Special', 1 => 'One', 2 => 'Two']"
+                :disabled-options="['0', 1, '']" nullable selected="0" />
+        </x-hw::field>
+        BLADE);
+
+    $xpath = new DOMXPath(dom($html));
+    expect($xpath->query('//label[@for="price"]'))->toHaveCount(1)
+        ->and($xpath->query('//select[@id="price" and not(@disabled)]'))->toHaveCount(1)
+        ->and($xpath->query('//option[@disabled]'))->toHaveCount(2)
+        ->and($xpath->query('//option[@value="0" and @selected and @disabled]'))->toHaveCount(1)
+        ->and($xpath->query('//option[@value="1" and @disabled]'))->toHaveCount(1)
+        ->and($xpath->query('//option[@value="" and not(@disabled)]'))->toHaveCount(1);
+});
+
+it('preserves old multiple selections even when an option becomes unavailable', function () {
+    session()->put('_old_input', ['roles' => ['staff', 'admin']]);
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-hw::select name="roles[]" multiple placeholder="Choose"
+            :options="['staff' => 'Staff', 'admin' => 'Admin', 'guest' => 'Guest']"
+            :selected="['guest']" :disabled-options="['admin']" />
+        BLADE);
+
+    $xpath = new DOMXPath(dom($html));
+    expect($xpath->query('//option'))->toHaveCount(3)
+        ->and($xpath->query('//option[@selected]'))->toHaveCount(2)
+        ->and($xpath->query('//option[@value="admin" and @selected and @disabled]'))->toHaveCount(1)
+        ->and($xpath->query('//option[@value="staff" and @selected and not(@disabled)]'))->toHaveCount(1);
+});
+
 // --- Id derivation ---
 
 it('derives id from name', function () {

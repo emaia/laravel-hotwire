@@ -45,8 +45,9 @@
             $isSelected = $isMultiple
                 ? in_array((string) $value, $selectedSet, true)
                 : (! $placeholderSelected && (string) $resolvedSelected === (string) $value);
+            $isDisabled = $value !== '' && isset($disabledSet[$value]);
         @endphp
-        <option value="{{ $value }}"@if ($isSelected) selected @endif>{{ $label }}</option>
+        <option value="{{ $value }}"@if ($isSelected) selected @endif{{ $isDisabled ? ' disabled' : '' }}>{{ $label }}</option>
     @endforeach
 </select>
 

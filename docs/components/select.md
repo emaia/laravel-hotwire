@@ -16,6 +16,7 @@ placeholder.
 | `name`              | `string\|null`      | —                   | Pass-through. Drives `id` and `errorKey` if those aren't set                                                   |
 | `id`                | `string\|null`      | derived from `name` | Override the auto-derived id                                                                                   |
 | `options`           | `array`             | `[]`                | `[value => label]` pairs                                                                                       |
+| `disabled-options`  | `array`             | `[]`                | Values to mark as unavailable on individual options. See [Disabled options](#disabled-options).                |
 | `selected`          | `mixed`             | `null`              | Selected value (or array when `multiple` — see [Multiple](#multiple)), merged with `old($errorKey, $selected)` |
 | `errorKey`          | `string\|null`      | derived from `name` | Override for arrays where HTML `name` ≠ validation key                                                         |
 | `old`               | `bool`              | `true`              | Disable `old()` auto-merge                                                                                     |
@@ -58,6 +59,38 @@ Combine with `placeholder` for a labeled empty choice:
 
 ```blade
 <hw:select name="status" :options="$statuses" :nullable="true" placeholder="No status" />
+```
+
+## Disabled options
+
+Pass values from the keys of `options`. The component compares their submitted string values, so `0` matches
+`"0"` and `"01"` stays distinct from `1`. The empty value stays available, including a placeholder or nullable choice.
+
+```blade
+<hw:select name="plan" :options="$plans" :selected="$plan" :disabled-options="[0, 3]" nullable />
+```
+
+As usual, old input takes precedence over `selected` unless you pass `:old="false"`. A selected value that becomes
+unavailable stays selected and disabled so users can see their previous choice. Browsers skip disabled options
+when submitting the form, even with `multiple`. Validate the allowed values on the server.
+
+### Dependent limits
+
+Render both controls in the same Turbo Frame. Return the frame from the GET route after each change so both
+lists reflect the new limits. Here `$prices` is keyed by integer amounts and `$min` and `$max` are validated
+integers or `null`. Equal limits are allowed.
+
+```blade
+<hw:frame id="price-range">
+    <hw:form method="get" action="/prices" frame="price-range" auto-submit>
+        <hw:select name="min" aria-label="Minimum" placeholder="Any minimum" auto-submit
+            :options="$prices" :selected="$min"
+            :disabled-options="array_filter(array_keys($prices), fn ($n) => $max !== null && $n > $max)" />
+        <hw:select name="max" aria-label="Maximum" placeholder="Any maximum" auto-submit
+            :options="$prices" :selected="$max"
+            :disabled-options="array_filter(array_keys($prices), fn ($n) => $min !== null && $n < $min)" />
+    </hw:form>
+</hw:frame>
 ```
 
 ## Multiple

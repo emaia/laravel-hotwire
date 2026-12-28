@@ -1,5 +1,7 @@
 import { Application } from "@hotwired/stimulus";
 import ClearInputController from "../../../resources/js/controllers/clear_input_controller.js";
+import CopyToClipboardController from "../../../resources/js/controllers/copy_to_clipboard_controller.js";
+import TooltipController from "../../../resources/js/controllers/tooltip_controller.js";
 import AutoSubmitController from "../../../resources/js/controllers/auto_submit_controller.js";
 import ModalController from "../../../resources/js/controllers/modal_controller.js";
 import DropdownController from "../../../resources/js/controllers/dropdown_controller.js";
@@ -13,6 +15,8 @@ installSnapshotNormalization(document);
 window.app = Application.start();
 for (const [name, controller] of Object.entries({
     "clear-input": ClearInputController,
+    "copy-to-clipboard": CopyToClipboardController,
+    tooltip: TooltipController,
     "auto-submit": AutoSubmitController,
     modal: ModalController,
     dropdown: DropdownController,
